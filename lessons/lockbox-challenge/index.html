@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}html,body{margin:0}body{font:14px system-ui,sans-serif}</style>
+<script>window.EMA_SITE = true;</script>
+</head><body>
+<title>Lockbox Key Hunt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Permanent+Marker&display=swap">
+<style>
+/* Layout: 3D lockbox wall on the left, one task card on the right; stacks on phones. Warm-neutral system shared with the academy lessons. */
+:root {
+  --canvas: #ebe7de; --paper: #f8f6f1; --ink: #1b2a41; --ink-2: #4b5870; --line: #d3ccbe;
+  --accent: #3f7f7a; --accent-soft: #dde9e6; --hi: #f0662b; --hi-ink: #a8400f; --ok: #2f7d4f; --warn: #9a5b00; --hazard: #f2b705;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif; --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif; --f-mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { background: var(--canvas); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 18px; }
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--hi); outline-offset: 2px; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: end; padding-block: 4px 12px; border-bottom: 2px solid var(--ink); }
+.eyebrow { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.top h1 { margin: 2px 0 0; font: 800 clamp(24px, 3.4vw, 34px)/1.05 var(--f-display); letter-spacing: -0.01em; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.chip { font: 600 12px/1 var(--f-mono); padding: 7px 9px; border-radius: 3px; border: 1px solid var(--ink); white-space: nowrap; }
+.chip.train { background: var(--ink); color: var(--paper); }
+.chip.clock { font-variant-numeric: tabular-nums; }
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 16px; margin-top: 14px; align-items: start; }
+.stage { position: relative; height: clamp(380px, calc(100vh - 150px), 820px); background: #d9d4c8; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.stage canvas.hover { cursor: pointer; }
+.caption { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); background: rgba(27, 42, 65, 0.92); color: var(--paper); padding: 8px 12px; border-radius: 4px; font-size: 15px; text-align: center; }
+.caption:empty { display: none; }
+.stamp { position: absolute; left: 10px; top: 10px; font: 500 11px/1.3 var(--f-mono); color: var(--ink-2); background: rgba(248, 246, 241, 0.85); padding: 3px 6px; border-radius: 3px; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; display: grid; min-width: 0; position: sticky; top: 12px; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 6px; font: 700 14px/1.1 var(--f-display); color: var(--ink-2); cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--hi); }
+.card { padding: 16px 18px 18px; display: grid; gap: 12px; min-width: 0; }
+.card h2 { margin: 0; font: 700 23px/1.12 var(--f-display); text-wrap: balance; }
+.card h3 { margin: 2px 0 0; font: 700 16px/1.2 var(--f-display); }
+.card p { margin: 0; }
+.sheet { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--hi); border-radius: 3px; padding: 10px 12px; font-size: 14.5px; display: grid; gap: 4px; }
+.sheet .k { font: 600 11px/1.2 var(--f-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--hi-ink); }
+.sheet ul { margin: 2px 0 0; padding-left: 18px; }
+.box { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 12px; display: grid; gap: 8px; }
+.box .k { font: 600 11px/1.2 var(--f-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+.box b.name { font: 700 18px/1.2 var(--f-display); }
+.keys, .locks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.keys li::before { content: "🔑 "; }
+.locks li { display: flex; gap: 8px; align-items: center; }
+.locks i { width: 14px; height: 16px; border-radius: 3px; flex: 0 0 14px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row .sp { flex: 1; }
+.btn { min-height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--ink); background: var(--paper); font: 600 15px/1 var(--f-display); cursor: pointer; }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn.warn { border-color: var(--hi-ink); color: var(--hi-ink); }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.msg { padding: 8px 10px; border-radius: 4px; font-size: 14.5px; }
+.msg.ok { background: #e1f0e6; color: #1d5a35; }
+.msg.no { background: #fde6da; color: #8a3410; }
+.msg.info { background: var(--accent-soft); color: var(--ink); }
+.dots { display: flex; gap: 4px; }
+.dots i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+.dots i.ok { background: var(--ok); } .dots i.no { background: var(--hi); } .dots i.now { background: var(--ink); }
+.score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.score div { border: 1px solid var(--line); border-radius: 5px; padding: 10px; background: #fff; }
+.score b { display: block; font: 700 24px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.score span { font-size: 12.5px; color: var(--ink-2); }
+.board { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: r; }
+.board li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; counter-increment: r; }
+.board li::before { content: counter(r); font: 700 15px/1 var(--f-display); color: var(--ink-2); text-align: center; }
+.board li.me { background: #fff4d6; }
+.board b { font-variant-numeric: tabular-nums; font-family: var(--f-mono); font-weight: 500; }
+.note { font-size: 13.5px; color: var(--ink-2); }
+.list { display: grid; gap: 6px; }
+.list button { text-align: left; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; background: #fff; cursor: pointer; display: grid; gap: 2px; }
+.list button:hover { border-color: var(--ink); }
+.list small { color: var(--ink-2); font-size: 13px; }
+.review { padding: 10px 18px 14px; border-top: 1px solid var(--line); font: 500 12px/1.45 var(--f-mono); color: var(--ink-2); }
+@media (max-width: 880px) { .wrap { grid-template-columns: minmax(0, 1fr); } .panel { position: static; } .stage { height: clamp(300px, 52vh, 520px); } .top { grid-template-columns: minmax(0, 1fr); } .meta { justify-content: flex-start; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="top">
+  <div><div class="eyebrow">Energy Marshall Academy · lockbox challenge</div><h1>Lockbox key hunt</h1></div>
+  <div class="meta"><span class="chip train">Training only · fictional site</span><span class="chip clock" id="clock" hidden>0:00</span></div>
+</header>
+<main class="wrap">
+  <section class="stage" id="stage" tabindex="0" aria-label="Wall of group lockboxes. Drag to look, tap a lockbox to inspect it.">
+    <div class="stamp">EMA training site · lockbox station · Level 2</div>
+    <div class="caption" id="caption" aria-live="polite"></div>
+  </section>
+  <aside class="panel">
+    <div class="tabs" role="tablist"><button role="tab" id="tPlay" aria-selected="true">Play</button><button role="tab" id="tBoard" aria-selected="false">Today's leaderboard</button></div>
+    <article class="card" id="card"></article>
+    <div class="review">Draft · reviewer not yet assigned. Fictional lockboxes and LOTO numbers. Follow your site's energy control program on the job.</div>
+  </aside>
+</main>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ------------------------------------------------------------------ lockbox wall (fictional site)
+const PEOPLE = { coord: ['Coordinator · D. Ortiz', '#1b2a41'], c2: ['Coordinator · L. Brooks', '#1b2a41'], ops: ['Operations · R. Patel', '#6b3fa0'], a: ['Electrician · T. Nguyen', '#e8741c'], b: ['Electrician · K. Moss', '#2457c9'], c: ['Commissioning · J. Hale', '#2f8a52'], you: ['You · TRN-07', '#f2b705'] };
+const BOXES = [
+  { id: 'b1', tape: 'CATCHER 2.1C', loto: '2210', keys: ['USB-2.1C catcher main 4000A', 'COP-2.1C-A catcher breaker', 'COP-2.1C-B catcher breaker'], locks: ['coord', 'a'] },
+  { id: 'b2', tape: 'CPP-XFMR MSDB-2.1B2', loto: '2215', keys: ['MSDB-2.1B2 ckt 13-15-17', 'CPP-2.1B main'], locks: ['coord', 'a', 'b'] },
+  { id: 'b3', tape: 'CPP-XFMR MSDB-2.2B2', loto: '2216', keys: ['MSDB-2.2B2 ckt 13-15-17', 'CPP-2.2B main'], locks: ['c2', 'c'] },
+  { id: 'b4', tape: 'PDC-2.1B3', loto: '2222', keys: ['COP-2.1B PDC 3 breaker'], locks: ['coord'] },
+  { id: 'b5', tape: 'ATS-2.1B1', loto: '2230', keys: ['COP-2.1B ATS 1 breaker', 'USB-2.1B ATS 1 breaker'], locks: ['coord', 'b'] },
+  { id: 'b6', tape: 'UPS-2.1A MASTER', loto: '2241', keys: ['UPS-2.1A input (MIB)', 'Bypass input (BIB)', 'Output (MOB)', 'Battery breaker', 'Satellite box key · L. Brooks'], locks: ['ops'], master: true },
+  { id: 'b7', tape: 'UPS-2.1A SAT', loto: '2241', keys: ['Coordinator key · L. Brooks'], locks: ['c2', 'c'], sat: true },
+  { id: 'b8', tape: 'SPARE', loto: '', keys: [], locks: [] },
+];
+const BOX = Object.fromEntries(BOXES.map(b => [b.id, b]));
+const SCEN = [
+  { id: 's1', title: 'Join the transformer crew', brief: 'You\'re joining the crew replacing a control relay in the CPP transformer fed from MSDB-2.1B2.', sheet: { loto: '2215', equip: 'CPP-XFMR-2.1B', points: ['MSDB-2.1B2 ckt 13-15-17', 'CPP-2.1B main'] }, answer: { box: 'b2', act: 'lock' }, why: 'Box LOTO 2215 matches the sheet, and both isolation keys are inside. The 2.2B2 box next to it is a different transformer.' },
+  { id: 's2', title: 'PDC maintenance', brief: 'You\'re assigned to the crew servicing PDC-2.1B3.', sheet: { loto: '2222', equip: 'PDC-2.1B3', points: ['COP-2.1B PDC 3 breaker', 'COP-2.1C-B catcher breaker'] }, answer: { box: 'b4', act: 'report' }, why: 'The sheet lists two isolation points but the box holds one key. The catcher-side breaker may not be locked. Stop and tell the coordinator before you lock on.' },
+  { id: 's3', title: 'UPS battery work', brief: 'Your crew is changing batteries on UPS-2.1A. Your supervisor set up a satellite box at the UPS.', sheet: { loto: '2241', equip: 'UPS-2.1A', points: ['UPS-2.1A input (MIB)', 'Bypass input (BIB)', 'Output (MOB)', 'Battery breaker'], note: 'Crew locks on the satellite box' }, answer: { box: 'b7', act: 'lock' }, why: 'The isolation keys are in the master box under operations. Your supervisor\'s key moved to the satellite box at the UPS, so the crew locks there.' },
+  { id: 's4', title: 'ATS work', brief: 'You\'re on the crew working on ATS-2.1B1.', sheet: { loto: '2230', equip: 'ATS-2.1B1', points: ['COP-2.1B ATS 1 breaker', 'USB-2.1B ATS 1 breaker'] }, answer: { box: 'b5', act: 'lock' }, why: 'An ATS has two sources. Box 2230 holds keys for both the COP and USB sides, matching the sheet.' },
+  { id: 's5', title: 'Catcher work', brief: 'You\'re on the catcher crew. Your printed LOTO sheet says LOTO 2201.', sheet: { loto: '2201', equip: 'Catcher 2.1C', points: ['USB-2.1C catcher main 4000A', 'COP-2.1C-A catcher breaker', 'COP-2.1C-B catcher breaker'] }, answer: { box: 'b1', act: 'report' }, why: 'The keys match, but the box is LOTO 2210 and your sheet says 2201. Never lock on until the numbers agree. One of them is wrong, and you have to find out which.' },
+  { id: 's6', title: 'Shift change', brief: 'It\'s the end of your shift on the CPP transformer job (LOTO 2215). The oncoming electrician, K. Moss, has already put on a lock. Hand over.', sheet: { loto: '2215', equip: 'CPP-XFMR-2.1B', points: ['MSDB-2.1B2 ckt 13-15-17', 'CPP-2.1B main'], note: 'Your lock is on this box' }, answer: { box: 'b2', act: 'remove' }, why: 'The oncoming person is locked on, so you remove only your own lock from box 2215. Never touch anyone else\'s lock.', yourLockOn: 'b2' },
+];
+const dayKey = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+function seeded(seed) { let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507), h = Math.imul(h ^ (h >>> 13), 3266489909), (h ^= h >>> 16) >>> 0) / 4294967296); }
+function todaysSet() { const r = seeded(dayKey); return SCEN.map(s => [r(), s]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(x => x[1]); }
+
+// ------------------------------------------------------------------ 3D
+const stage = $('stage'); let renderer, webgl = true;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { webgl = false; }
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#d9d4c8');
+const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 50); camera.rotation.order = 'YXZ';
+if (webgl) { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; stage.prepend(renderer.domElement); }
+else { const f = document.createElement('div'); f.className = 'caption'; f.style.position = 'absolute'; f.style.top = '50%'; f.textContent = 'The 3D wall isn\'t available on this device. Use the box list in the panel.'; stage.append(f); }
+const M = (c, r = 0.6, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
+function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+await Promise.race([document.fonts.load('400 30px "Permanent Marker"').catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
+const key = new THREE.DirectionalLight('#fff6ea', 1.5); key.position.set(2, 4, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -5, right: 5, top: 4, bottom: -2 }); scene.add(key, new THREE.HemisphereLight('#ffffff', '#b8ad98', 1.3));
+const wallTex = tex(512, 512, (g, w, h) => { g.fillStyle = '#9aa1a0'; g.fillRect(0, 0, w, h); for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * 0.05})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12); });
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.4), M('#ffffff', 0.7, { map: wallTex })); wall.position.set(0, 1.7, 0); wall.receiveShadow = true; scene.add(wall);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), M('#b4ad9f', 0.9)); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const sign = tex(1024, 140, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#d32b24'; g.fillRect(20, 20, 300, 100); g.font = '900 64px Arial'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('DANGER', 170, 72); g.fillStyle = '#1b2a41'; g.textAlign = 'left'; g.font = '800 48px Arial'; g.fillText('LOTO REQUIRED · LOCKBOX STATION', 350, 54, 650); g.font = '600 28px Arial'; g.fillText('Match the LOTO number before you lock on', 350, 104, 650); });
+const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.49), new THREE.MeshBasicMaterial({ map: sign })); sg.position.set(0, 3.05, 0.01); scene.add(sg);
+
+const pickables = []; const boxObj = {};
+function lockMesh(color) {
+  const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.025), M(color, 0.45)); body.castShadow = true; g.add(body);
+  const sh = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0035, 8, 20, Math.PI), M('#d0d3d6', 0.2, { metalness: 1 })); sh.position.y = 0.03; sh.scale.y = 1.6; g.add(sh);
+  const tg = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.11), M('#d0302a', 0.7, { side: THREE.DoubleSide })); tg.position.set(0.03, -0.08, 0.004); tg.rotation.z = 0.25; g.add(tg); return g;
+}
+const OCT = new THREE.CylinderGeometry(0.22, 0.22, 0.07, 8);
+BOXES.forEach((b, i) => {
+  const col = i % 4, row = Math.floor(i / 4); const g = new THREE.Group(); g.position.set(-2.55 + col * 1.7, 2.15 - row * 1.15, 0.05); scene.add(g); boxObj[b.id] = g;
+  const body = new THREE.Mesh(OCT, M(b.sat ? '#c46a1d' : '#b21d1f', 0.35)); body.rotation.x = Math.PI / 2; body.rotation.y = Math.PI / 8; body.castShadow = true; g.add(body);
+  const win = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.01, 8), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transparent: true, opacity: 0.25 })); win.rotation.x = Math.PI / 2; win.rotation.y = Math.PI / 8; win.position.z = 0.058; g.add(win);
+  b.keys.forEach((k, j) => { const kk = new THREE.Group(); kk.position.set(-0.11 + (j % 5) * 0.055, 0.03 - Math.floor(j / 5) * 0.08, 0.045); const bow = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.004, 6, 14), M('#c9a24a', 0.3, { metalness: 1 })); bow.position.y = 0.02; kk.add(bow); kk.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.04, 0.004), M('#c9a24a', 0.3, { metalness: 1 })), {})); const t = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.022), M('#f8f6f1', 0.8)); t.position.set(0, -0.03, 0.003); kk.add(t); g.add(kk); });
+  const tapeTex = tex(512, 120, (cg, w, h) => { cg.fillStyle = '#3a7bd6'; cg.beginPath(); cg.moveTo(0, 8); for (let x = 0; x <= w; x += 32) cg.lineTo(x, 6 + Math.random() * 6); for (let x = w; x >= 0; x -= 32) cg.lineTo(x, h - 6 - Math.random() * 6); cg.fill(); cg.fillStyle = '#ffffff'; cg.font = '400 42px "Permanent Marker", cursive'; cg.textAlign = 'center'; cg.textBaseline = 'middle'; cg.fillText(b.tape, w / 2, h / 2 - 10, w - 30); cg.font = '400 28px "Permanent Marker", cursive'; cg.fillText(b.loto ? 'LOTO ' + b.loto : '', w / 2, h / 2 + 30); });
+  const tape = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.145), new THREE.MeshStandardMaterial({ map: tapeTex, roughness: 0.6, transparent: true })); tape.position.set(0, 0.37, 0.005); g.add(tape);
+  const hasp = new THREE.Group(); hasp.position.set(0, -0.29, 0.05); g.add(hasp); g.userData.hasp = hasp;
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.014, 8, 20, Math.PI), M('#b21d1f', 0.35)); handle.position.y = 0.21; handle.position.z = -0.02; g.add(handle);
+  g.userData.locks = [];
+  g.traverse(o => { if (o.isMesh) { o.userData.box = b.id; pickables.push(o); } });
+});
+function drawLocks(state) {
+  for (const b of BOXES) {
+    const h = boxObj[b.id].userData.hasp; h.clear();
+    state[b.id].forEach((p, j) => { const l = lockMesh(PEOPLE[p][1]); l.position.set(-0.17 + j * 0.07, 0, 0); h.add(l); });
+  }
+}
+const hl = new THREE.Mesh(new THREE.RingGeometry(0.25, 0.27, 8), new THREE.MeshBasicMaterial({ color: '#f0662b', transparent: true, opacity: 0.9 })); hl.rotation.z = Math.PI / 8; hl.visible = false; scene.add(hl);
+
+// camera, look, pick
+const base = { pos: new THREE.Vector3(0, 1.65, 4.4), yaw: 0, pitch: -0.05 }; const look = { yaw: 0, pitch: 0, zoom: 0 }; let camGoal = null;
+function frameBox(id) { const g = boxObj[id]; camGoal = { pos: new THREE.Vector3(g.position.x, g.position.y + 0.05, 1.9), yaw: 0, pitch: 0 }; }
+function frameWall() { camGoal = { pos: base.pos.clone(), yaw: 0, pitch: -0.05 }; }
+const cam = { pos: base.pos.clone(), yaw: 0, pitch: -0.05 };
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let drag = null;
+function hit(cx, cy) { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(pickables, false)[0]; return h ? h.object.userData.box : null; }
+if (webgl) {
+  const el = renderer.domElement;
+  el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (!drag) { el.classList.toggle('hover', !!hit(e.clientX, e.clientY)); return; } look.yaw = Math.max(-0.6, Math.min(0.6, look.yaw - (e.clientX - drag.x) * 0.004)); look.pitch = Math.max(-0.4, Math.min(0.4, look.pitch - (e.clientY - drag.y) * 0.004)); drag.x = e.clientX; drag.y = e.clientY; });
+  el.addEventListener('pointerup', e => { if (!drag) return; const m = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy); drag = null; if (m < 7) { const id = hit(e.clientX, e.clientY); if (id) inspect(id); else { frameWall(); } } });
+  el.addEventListener('wheel', e => { e.preventDefault(); look.zoom = Math.max(-1.5, Math.min(2.5, look.zoom + e.deltaY * 0.002)); }, { passive: false });
+}
+
+// ------------------------------------------------------------------ game state
+const G = { mode: null, list: [], i: 0, results: [], t0: 0, sel: null, msg: null, locks: null, penalty: 0, done: false };
+function freshLocks(s) { const L = Object.fromEntries(BOXES.map(b => [b.id, b.locks.slice()])); if (s && s.yourLockOn) L[s.yourLockOn].push('you'); return L; }
+const cur = () => G.list[G.i];
+function say(t) { $('caption').textContent = t; }
+function start(mode, one) {
+  G.mode = mode; G.list = mode === 'daily' ? todaysSet() : [one]; G.i = 0; G.results = []; G.t0 = performance.now(); G.done = false; G.penalty = 0;
+  loadScenario(); $('clock').hidden = mode !== 'daily';
+}
+function loadScenario() { const s = cur(); G.solved = false; G.sel = null; G.msg = null; G.tries = 0; G.locks = freshLocks(s); drawLocks(G.locks); hl.visible = false; frameWall(); say('Find the right lockbox. Tap a box to look inside.'); render(); }
+function inspect(id) { if (!G.mode || G.done) { G.sel = id; frameBox(id); hl.position.copy(boxObj[id].position).add(new THREE.Vector3(0, 0, 0.06)); hl.visible = true; render(); return; } G.sel = id; G.msg = null; frameBox(id); hl.position.copy(boxObj[id].position).add(new THREE.Vector3(0, 0, 0.06)); hl.visible = true; say(`${BOX[id].tape}${BOX[id].loto ? ' · LOTO ' + BOX[id].loto : ''}`); render(); }
+function act(a) {
+  const s = cur(), b = G.sel; const right = s.answer.box === b && s.answer.act === a;
+  if (right) {
+    if (a === 'lock') { G.locks[b].push('you'); drawLocks(G.locks); }
+    if (a === 'remove') { G.locks[b] = G.locks[b].filter(p => p !== 'you'); drawLocks(G.locks); }
+    G.results.push({ id: s.id, ok: G.tries === 0, tries: G.tries }); G.msg = { c: 'ok', t: (G.tries ? 'Got it. ' : 'Correct. ') + s.why }; say(a === 'report' ? 'Reported to the coordinator. Good stop.' : 'Done.'); G.solved = true;
+  } else {
+    G.tries++; G.penalty += 15;
+    let t;
+    if (a === 'remove' && !G.locks[b].includes('you')) t = 'Your lock isn\'t on that box. Never remove a lock you didn\'t put on.';
+    else if (a === 'lock' && s.answer.act === 'report' && s.answer.box === b) t = 'Look again before you lock on. Compare the box with your LOTO sheet line by line.';
+    else if (a === 'lock' && BOX[b].master) t = 'That\'s the master box. On a satellite setup the crew locks on the satellite box at the equipment.';
+    else if (b !== s.answer.box) t = 'Wrong box. Check the LOTO number and the equipment name on the tape.';
+    else t = 'Not the right call for this box. Read the sheet and the keys again.';
+    G.msg = { c: 'no', t };
+  }
+  render();
+}
+function next() { G.solved = false; if (G.i < G.list.length - 1) { G.i++; loadScenario(); } else finish(); }
+function finish() {
+  G.done = true; const secs = (performance.now() - G.t0) / 1000; const clean = G.results.filter(r => r.ok).length;
+  const pts = Math.max(0, Math.round(clean * 250 + Math.max(0, 300 - secs * 2) - G.penalty));
+  G.final = { pts, secs, clean, total: G.list.length };
+  if (G.mode === 'daily') submitScore(G.final);
+  say(G.mode === 'daily' ? 'Daily challenge complete.' : 'Scenario complete.'); render();
+}
+const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+setInterval(() => { if (G.mode === 'daily' && !G.done) $('clock').textContent = fmt((performance.now() - G.t0) / 1000); }, 500);
+
+// ------------------------------------------------------------------ panel
+let tab = 'play';
+function render() {
+  $('tPlay').setAttribute('aria-selected', String(tab === 'play')); $('tBoard').setAttribute('aria-selected', String(tab === 'board'));
+  if (tab === 'board') return renderBoard();
+  const c = $('card'); let h = '';
+  if (!G.mode) {
+    h = `<div class="eyebrow">How it works</div><h2>Find the right lockbox, every time</h2>
+      <p>On a real site the coordinator locks every isolation point and drops the keys in a group lockbox. You lock onto that box, or onto a satellite box at the equipment. Locking onto the wrong box protects nobody.</p>
+      <p>Each round gives you a LOTO sheet. Find the matching box, check the keys inside, then lock on, report a problem, or remove your lock.</p>
+      <div class="row"><button class="btn primary" data-a="daily">Today's challenge · ${todaysSet().length} rounds</button></div>
+      <h3>Practice one</h3><div class="list">${SCEN.map(s => `<button data-p="${s.id}"><b>${esc(s.title)}</b><small>${esc(s.brief)}</small></button>`).join('')}</div>`;
+  } else if (G.done) {
+    const f = G.final;
+    h = `<div class="eyebrow">${G.mode === 'daily' ? 'Daily challenge · ' + esc(dayKey) : 'Practice'}</div><h2>${f.clean === f.total ? 'Clean sweep' : 'Round over'}</h2>
+      <div class="score"><div><b>${f.pts}</b><span>points</span></div><div><b>${f.clean}/${f.total}</b><span>first try</span></div><div><b>${fmt(f.secs)}</b><span>time</span></div></div>
+      ${G.mode === 'daily' ? `<p class="note" id="saveNote">${scoreNote}</p>` : ''}
+      <div class="row"><button class="btn" data-a="menu">Back to menu</button>${G.mode === 'daily' ? '<button class="btn primary" data-a="board">See the leaderboard</button>' : ''}</div>`;
+  } else {
+    const s = cur(), b = G.sel && BOX[G.sel];
+    h = `<div class="eyebrow">${G.mode === 'daily' ? `Daily · round ${G.i + 1} of ${G.list.length}` : 'Practice'}</div>${G.mode === 'daily' ? `<div class="dots">${G.list.map((_, k) => `<i class="${k < G.results.length ? (G.results[k].ok ? 'ok' : 'no') : k === G.i ? 'now' : ''}"></i>`).join('')}</div>` : ''}
+      <h2>${esc(s.title)}</h2><p>${esc(s.brief)}</p>
+      <div class="sheet"><span class="k">Your LOTO sheet</span><b>LOTO ${esc(s.sheet.loto)} · ${esc(s.sheet.equip)}</b>Isolation points:<ul>${s.sheet.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${s.sheet.note ? `<i>${esc(s.sheet.note)}</i>` : ''}</div>`;
+    if (b) h += `<div class="box"><span class="k">${b.master ? 'Master lockbox' : b.sat ? 'Satellite lockbox' : 'Group lockbox'}</span><b class="name">${esc(b.tape)}${b.loto ? ' · LOTO ' + esc(b.loto) : ''}</b>
+      <span class="k">Keys inside (${b.keys.length})</span>${b.keys.length ? `<ul class="keys">${b.keys.map(k => `<li>${esc(k)}</li>`).join('')}</ul>` : '<p class="note">Empty.</p>'}
+      <span class="k">Locks on the box (${G.locks[G.sel].length})</span>${G.locks[G.sel].length ? `<ul class="locks">${G.locks[G.sel].map(p => `<li><i style="background:${PEOPLE[p][1]}"></i>${esc(PEOPLE[p][0])}</li>`).join('')}</ul>` : '<p class="note">No locks.</p>'}
+      ${G.solved ? '' : `<div class="row"><button class="btn primary" data-act="lock">Lock on</button><button class="btn warn" data-act="report">Stop and report</button><button class="btn" data-act="remove">Remove my lock</button></div>`}</div>`;
+    else h += `<p class="msg info">Tap a lockbox on the wall to look inside.</p>`;
+    if (G.msg) h += `<div class="msg ${G.msg.c}">${esc(G.msg.t)}</div>`;
+    h += `<div class="row">${G.solved ? `<span class="sp"></span><button class="btn primary" data-a="next">${G.i < G.list.length - 1 ? 'Next round' : 'Finish'}</button>` : `<button class="btn" data-a="wall">Back to the wall</button><span class="sp"></span><button class="btn" data-a="menu">Quit</button>`}</div>`;
+  }
+  c.innerHTML = h;
+}
+$('card').addEventListener('click', e => {
+  const a = e.target.closest('[data-a]')?.dataset.a, p = e.target.closest('[data-p]')?.dataset.p, x = e.target.closest('[data-act]')?.dataset.act;
+  if (p) return start('practice', SCEN.find(s => s.id === p));
+  if (x) return act(x);
+  if (a === 'daily') start('daily');
+  else if (a === 'next') next();
+  else if (a === 'wall') { G.sel = null; hl.visible = false; frameWall(); render(); }
+  else if (a === 'menu') { G.mode = null; G.done = false; $('clock').hidden = true; G.locks = freshLocks(); drawLocks(G.locks); frameWall(); say(''); render(); }
+  else if (a === 'board') { tab = 'board'; render(); }
+});
+$('tPlay').addEventListener('click', () => { tab = 'play'; render(); });
+$('tBoard').addEventListener('click', () => { tab = 'board'; render(); });
+
+// ------------------------------------------------------------------ leaderboard (shared db; each person writes only their own score doc)
+let db = null, user = null, meId = null, boardRows = [], boardState = 'loading', scoreNote = 'Saving your score…';
+async function submitScore(f) {
+  if (!db || !meId) { scoreNote = 'Sign in to this page to post your score to the leaderboard.'; return; }
+  try {
+    const ref = db.doc('scores/' + meId); const snap = await ref.get(); const prev = snap.exists ? snap.data() : {};
+    const best = prev.day === dayKey && prev.pts >= f.pts ? prev : { day: dayKey, pts: f.pts, secs: Math.round(f.secs), clean: f.clean };
+    if (best !== prev) await ref.set(best);
+    scoreNote = best === prev ? `Your best today is still ${prev.pts}.` : 'Score posted to today\'s leaderboard.';
+  } catch { scoreNote = 'Your score couldn\'t be saved. Check your connection.'; }
+  const n = document.getElementById('saveNote'); if (n) n.textContent = scoreNote;
+}
+async function renderBoard() {
+  const c = $('card');
+  const rows = boardRows.filter(r => r.day === dayKey).sort((a, b) => b.pts - a.pts || a.secs - b.secs).slice(0, 15);
+  let names = {}; if (user && rows.length) { try { names = await user.profiles(rows.map(r => r.id)); } catch {} }
+  if (tab !== 'board') return;
+  c.innerHTML = `<div class="eyebrow">Daily challenge · ${esc(dayKey)}</div><h2>Today's leaderboard</h2>
+    ${boardState === 'off' ? '<p class="note">Sign in to see and join the leaderboard.</p>' : boardState === 'loading' ? '<p class="note">Loading scores…</p>' : boardState === 'slow' ? '<p class="note">Scores can\'t be reached right now.</p>' : ''}
+    ${rows.length ? `<ol class="board">${rows.map(r => `<li class="${r.id === meId ? 'me' : ''}"><span>${esc((names[r.id] && names[r.id].name) || (r.id === meId ? 'You' : 'Trainee'))}</span><b>${r.pts} · ${fmt(r.secs)}</b></li>`).join('')}</ol>` : boardState === 'live' ? '<p class="note">No scores yet today. Be the first.</p>' : ''}
+    <p class="note">One best score per person per day. Ties go to the faster time. A new set of rounds every day.</p>
+    <div class="row"><button class="btn primary" data-a="daily">Play today's challenge</button></div>`;
+}
+(async () => {
+  if (!window.claude || !window.claude.use) { boardState = 'off'; scoreNote = 'Open this page in Claude to post scores.'; return; }
+  const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]);
+  if (!d || !u) { boardState = 'off'; scoreNote = 'Sign in to this page to post your score to the leaderboard.'; if (tab === 'board') render(); return; }
+  db = d; user = u; try { meId = await u.id(); } catch {}
+  const t = setTimeout(() => { if (boardState === 'loading') { boardState = 'slow'; if (tab === 'board') render(); } }, 10000);
+  db.collection('scores').onSnapshot(s => { if (!s.metadata.fromCache) clearTimeout(t); boardState = 'live'; boardRows = s.docs.map(x => ({ id: x.id, ...x.data() })); if (tab === 'board') render(); }, () => { clearTimeout(t); boardState = 'slow'; if (tab === 'board') render(); });
+})();
+
+// ------------------------------------------------------------------ loop
+G.locks = freshLocks(); drawLocks(G.locks); render();
+function resize() { if (!webgl) return; const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); base.pos.z = Math.max(4.4, 3.7 / (Math.tan(THREE.MathUtils.degToRad(25)) * camera.aspect)); if (!G.sel) { cam.pos.copy(base.pos); } }
+if (webgl) { new ResizeObserver(resize).observe(stage); resize(); }
+const clk = new THREE.Clock();
+if (webgl) renderer.setAnimationLoop(() => {
+  const dt = Math.min(clk.getDelta(), 0.05);
+  if (camGoal) { const a = reduce ? 1 : 1 - Math.pow(0.002, dt); cam.pos.lerp(camGoal.pos, a); cam.yaw += (camGoal.yaw - cam.yaw) * a; cam.pitch += (camGoal.pitch - cam.pitch) * a; if (cam.pos.distanceTo(camGoal.pos) < 0.002) camGoal = null; }
+  camera.position.copy(cam.pos); camera.position.z += look.zoom; camera.rotation.set(cam.pitch + look.pitch, cam.yaw + look.yaw, 0);
+  if (hl.visible && !reduce) hl.material.opacity = 0.6 + Math.sin(clk.elapsedTime * 4) * 0.3;
+  renderer.render(scene, camera);
+});
+window.__lb = { G, start, inspect, act, next, ready: true };
+</script>
+
+<a class="ema-back" href="../../room/electrical-room.html#bay" style="position:fixed;left:12px;bottom:12px;z-index:9999;padding:10px 14px;border-radius:6px;background:#1b2a41;color:#fff;font:700 13px/1 system-ui,sans-serif;text-decoration:none;border:1px solid #6f86ad">&larr; Back to the Equipment Bay</a></body></html>

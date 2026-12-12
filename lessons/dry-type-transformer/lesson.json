@@ -1,0 +1,83 @@
+{
+  "id": "EMA_LESSON_DryTypeTransformer_v001",
+  "asset": "EMA_PROP_GenericDryTypeXfmr_3Ph_v001",
+  "title": { "en": "Inside a dry-type transformer", "es": "Por dentro de un transformador seco" },
+  "module": { "en": "Power distribution awareness", "es": "Conciencia sobre distribución eléctrica" },
+  "equipmentTag": "EMA-TRN-XFMR-01",
+  "review": {
+    "status": "draft",
+    "trainingOnly": true,
+    "reviewer": null,
+    "reviewedOn": null,
+    "note": "AI-drafted content and narration. A named human reviewer must approve before publication."
+  },
+  "objectives": {
+    "en": ["Name the eight main parts of a dry-type transformer.", "Explain how power gets from one side to the other with no wire between them.", "Explain why a transformer has two sides to think about before work."],
+    "es": ["Nombrar las ocho partes principales de un transformador seco.", "Explicar cómo pasa la energía de un lado al otro sin ningún cable entre ellos.", "Explicar por qué un transformador tiene dos lados que considerar antes de trabajar."]
+  },
+  "steps": [
+    {
+      "id": "intro", "section": "overview", "explode": false, "objectives": true,
+      "title": { "en": "Meet the training transformer", "es": "Conoce el transformador de entrenamiento" },
+      "body": { "en": "This is a fictional, generic three-phase dry-type transformer built only for training. Transformers like it step power down for panels all over a data center. You'll take it apart and see how power crosses from one side to the other.", "es": "Este es un transformador seco trifásico ficticio y genérico, hecho solo para entrenamiento. Transformadores como este bajan la tensión para tableros en todo un centro de datos. Lo vas a desarmar y verás cómo pasa la energía de un lado al otro." },
+      "say": { "en": "Welcome. In this lesson you'll take apart a training transformer, the kind that steps power down for panels all over a data center. Knowing what's inside explains why every transformer has two sides you have to think about before anyone works on it.", "es": "Bienvenido. En esta lección vas a desarmar un transformador de entrenamiento, del tipo que baja la tensión para tableros en todo un centro de datos. Saber lo que hay adentro explica por qué cada transformador tiene dos lados que hay que considerar antes de que alguien trabaje en él." }
+    },
+    {
+      "id": "sections", "section": "overview", "explode": false,
+      "title": { "en": "Three main parts", "es": "Tres partes principales" },
+      "body": { "en": "The core is in the middle. The windings wrap around it. Terminals on each side connect it to the rest of the system. Drag to turn the model, and tap a numbered pin to look closer.", "es": "El núcleo está en el centro. Los devanados lo rodean. Las terminales de cada lado lo conectan con el resto del sistema. Arrastra para girar el modelo y toca un número para ver más de cerca." },
+      "say": { "en": "Every transformer comes down to three things: a steel core in the middle, windings wrapped around it, and terminals on each side. Drag the model to turn it. In a moment it will come apart so you can see each piece.", "es": "Todo transformador se reduce a tres cosas: un núcleo de acero en el centro, devanados enrollados a su alrededor y terminales en cada lado. Arrastra el modelo para girarlo. En un momento se va a desarmar para que veas cada pieza." }
+    },
+    { "id": "part-enclosure", "section": "components", "focus": "enclosure", "explode": true },
+    { "id": "part-core", "section": "components", "focus": "core", "explode": true },
+    { "id": "part-lv", "section": "components", "focus": "lv", "explode": true },
+    { "id": "part-hv", "section": "components", "focus": "hv", "explode": true },
+    { "id": "part-taps", "section": "components", "focus": "taps", "explode": true },
+    { "id": "part-hvterm", "section": "components", "focus": "hvterm", "explode": true },
+    { "id": "part-lvterm", "section": "components", "focus": "lvterm", "explode": true },
+    { "id": "part-frame", "section": "components", "focus": "frame", "explode": true },
+    {
+      "id": "flow-1", "section": "flow", "flow": 1, "explode": false,
+      "title": { "en": "Higher voltage in", "es": "Entra mayor tensión" },
+      "body": { "en": "Power arrives at the high-voltage terminals and flows through the outer winding. That alternating current builds a changing magnetic field in the core.", "es": "La energía llega a las terminales de alta tensión y pasa por el devanado exterior. Esa corriente alterna crea un campo magnético cambiante en el núcleo." },
+      "say": { "en": "Now the transformer is back together. Power comes in at the high-voltage terminals on top and runs through the outer winding. Because it's alternating current, it builds a magnetic field in the core that keeps changing direction.", "es": "Ahora el transformador está armado otra vez. La energía entra por las terminales de alta tensión de arriba y pasa por el devanado exterior. Como es corriente alterna, crea en el núcleo un campo magnético que cambia de dirección todo el tiempo." }
+    },
+    {
+      "id": "flow-2", "section": "flow", "flow": 2, "explode": false,
+      "title": { "en": "Lower voltage out", "es": "Sale menor tensión" },
+      "body": { "en": "The changing field passes through the inner winding and creates a lower voltage there, which leaves through the low-voltage terminals. No wire connects the two sides. It also works in reverse, so a transformer can be live from either side. Concept view only: no real values and no switching steps.", "es": "El campo cambiante pasa por el devanado interior y crea ahí una tensión más baja, que sale por las terminales de baja tensión. Ningún cable conecta los dos lados. También funciona al revés, así que un transformador puede estar energizado desde cualquiera de los dos lados. Solo vista conceptual: sin valores reales ni pasos de maniobra." },
+      "say": { "en": "That changing field passes through the inner winding and creates a lower voltage there, and it leaves through the low-voltage terminals. Notice that no wire connects the two sides. And here's the part that keeps people safe: it works in reverse too. If something downstream backfeeds the low-voltage side, the high-voltage side comes alive. That's why both sides get tested.", "es": "Ese campo cambiante pasa por el devanado interior y crea ahí una tensión más baja, que sale por las terminales de baja tensión. Fíjate que ningún cable conecta los dos lados. Y esta es la parte que mantiene segura a la gente: también funciona al revés. Si algo aguas abajo retroalimenta el lado de baja tensión, el lado de alta tensión se energiza. Por eso se prueban ambos lados." }
+    },
+    {
+      "id": "recall", "section": "recall", "quiz": true, "explode": false,
+      "title": { "en": "Recall check", "es": "Repaso" },
+      "body": { "en": "Two quick questions. Pick an answer for each, then check.", "es": "Dos preguntas rápidas. Elige una respuesta para cada una y luego revisa." },
+      "say": { "en": "Let's check what stuck. Two quick questions.", "es": "Veamos qué aprendiste. Dos preguntas rápidas." }
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1", "answer": 0,
+      "prompt": { "en": "What sets a transformer's voltage ratio?", "es": "¿Qué fija la relación de tensión de un transformador?" },
+      "options": { "en": ["The ratio of turns between the two windings", "The size of the enclosure", "The thickness of the base pads", "The color of the bus bars"], "es": ["La relación de vueltas entre los dos devanados", "El tamaño del gabinete", "El grosor de las bases", "El color de las barras"] },
+      "explain": { "en": "The turns ratio. The tap links adjust it slightly, and only with the transformer de-energized.", "es": "La relación de vueltas. Las derivaciones la ajustan un poco, y solo con el transformador desenergizado." }
+    },
+    {
+      "id": "q2", "answer": 0,
+      "prompt": { "en": "The breaker feeding a transformer is open and locked. Why are both sides still tested before work?", "es": "El interruptor que alimenta un transformador está abierto y bloqueado. ¿Por qué se prueban ambos lados antes de trabajar?" },
+      "options": { "en": ["Power can backfeed from the low-voltage side and come through the transformer", "The core stores a charge for hours", "Tap links only read correctly when energized"], "es": ["La energía puede retroalimentarse desde el lado de baja tensión y pasar por el transformador", "El núcleo guarda una carga por horas", "Las derivaciones solo se leen bien con energía"] },
+      "explain": { "en": "A transformer works in both directions. If anything downstream backfeeds the low-voltage side, the high-voltage terminals can be live too. Site procedures set exactly where and how you test.", "es": "Un transformador funciona en ambas direcciones. Si algo aguas abajo retroalimenta el lado de baja tensión, las terminales de alta tensión también pueden estar energizadas. Los procedimientos del sitio indican exactamente dónde y cómo se prueba." }
+    }
+  ],
+  "glossary": {
+    "enclosure": { "term": { "en": "Enclosure", "es": "Gabinete" }, "def": { "en": "A protective housing around equipment.", "es": "Una carcasa protectora alrededor del equipo." } },
+    "core": { "term": { "en": "Core", "es": "Núcleo" }, "def": { "en": "The laminated steel path that carries the magnetic field between windings.", "es": "El camino de acero laminado que lleva el campo magnético entre los devanados." } },
+    "secondary": { "term": { "en": "Secondary", "es": "Secundario" }, "def": { "en": "The output winding. In a step-down transformer, the lower-voltage side.", "es": "El devanado de salida. En un transformador reductor, el lado de menor tensión." } },
+    "primary": { "term": { "en": "Primary", "es": "Primario" }, "def": { "en": "The input winding, connected to the supply.", "es": "El devanado de entrada, conectado a la alimentación." } },
+    "turnsRatio": { "term": { "en": "Turns ratio", "es": "Relación de vueltas" }, "def": { "en": "Primary turns divided by secondary turns. It matches the voltage ratio.", "es": "Vueltas del primario divididas entre vueltas del secundario. Coincide con la relación de tensión." } },
+    "taps": { "term": { "en": "Taps", "es": "Derivaciones" }, "def": { "en": "Connection points that change the turns in use, to adjust output voltage. No-load taps are changed only de-energized.", "es": "Puntos de conexión que cambian las vueltas en uso para ajustar la tensión de salida. Las derivaciones sin carga solo se cambian desenergizadas." } },
+    "neutral": { "term": { "en": "Neutral (X0)", "es": "Neutro (X0)" }, "def": { "en": "The center point of a wye secondary, usually bonded to ground at the transformer.", "es": "El punto central de un secundario en estrella, normalmente unido a tierra en el transformador." } },
+    "bonding": { "term": { "en": "Bonding", "es": "Unión equipotencial" }, "def": { "en": "Connecting metal parts together and to ground so they stay at the same voltage.", "es": "Conectar partes metálicas entre sí y a tierra para que queden a la misma tensión." } },
+    "backfeed": { "term": { "en": "Backfeed", "es": "Retroalimentación" }, "def": { "en": "Power arriving from the load side instead of the normal source.", "es": "Energía que llega desde el lado de la carga en lugar de la fuente normal." } }
+  }
+}

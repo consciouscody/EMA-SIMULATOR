@@ -1,0 +1,16 @@
+{
+  "asset": "EMA_PROP_GenericDryTypeXfmr_3Ph_v001",
+  "lesson": "EMA_LESSON_DryTypeTransformer_v001",
+  "version": "0.1.0",
+  "sourceProject": "Energy Marshall Academy · equipment lesson viewer, Phase 1 prototype",
+  "provenance": "Original procedural geometry written in code (three.js). No third-party models, textures, logos or site data.",
+  "license": "Proprietary, Energy Marshall Academy",
+  "renderer": "three.js 0.160.0 (jsDelivr)",
+  "files": {
+    "index.html": "Viewer and lesson player",
+    "lesson.json": "Lesson steps, questions, glossary, review status",
+    "parts.json": "Part IDs, names, descriptions, explode offsets, pin anchors",
+    "scene.glb": "Not yet produced. Phase 1 uses procedural geometry; a Blender-authored GLB with the same part IDs replaces it later."
+  },
+  "review": { "status": "draft", "owner": null, "date": null, "trainingOnly": true }
+}

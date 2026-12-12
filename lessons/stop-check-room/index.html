@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}html,body{margin:0}body{font:14px system-ui,sans-serif}</style>
+</head><body>
+<title>Stop-Check Training Room</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: first-person 3D work area on the left with hands in view and a caption strip; one task card on the right; stacks on phones. Single warm-neutral look shared with the equipment lessons. */
+:root {
+  --canvas: #ebe7de;
+  --paper: #f8f6f1;
+  --ink: #1b2a41;
+  --ink-2: #4b5870;
+  --line: #d3ccbe;
+  --accent: #3f7f7a;
+  --accent-soft: #dde9e6;
+  --hi: #f0662b;
+  --hi-ink: #a8400f;
+  --ok: #2f7d4f;
+  --warn: #9a5b00;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { background: var(--canvas); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 18px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--hi); outline-offset: 2px; }
+
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: end; padding-block: 4px 12px; border-bottom: 2px solid var(--ink); }
+.eyebrow { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.top h1 { margin: 2px 0 0; font: 700 clamp(24px, 3.4vw, 34px)/1.05 var(--f-display); letter-spacing: -0.01em; text-wrap: balance; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.chip { font: 600 12px/1 var(--f-mono); letter-spacing: 0.03em; padding: 7px 9px; border-radius: 3px; border: 1px solid var(--ink); white-space: nowrap; }
+.chip.train { background: var(--ink); color: var(--paper); }
+.chip.draft { border-style: dashed; color: var(--warn); border-color: var(--warn); }
+
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 390px); gap: 16px; margin-top: 14px; align-items: start; }
+.stage { position: relative; height: clamp(380px, calc(100vh - 150px), 820px); background: #e4dfd4; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.stage canvas.hover { cursor: pointer; }
+.bar { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+.bar > * { pointer-events: auto; }
+.bar .sp { flex: 1; }
+.tool { background: var(--paper); border: 1px solid var(--ink); border-radius: 4px; padding: 8px 12px; min-height: 42px; font: 600 14px/1 var(--f-display); cursor: pointer; }
+.tool:hover { background: var(--accent-soft); }
+.tool[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.tool.hot { background: var(--hi); border-color: var(--hi-ink); color: #fff; }
+.tool:disabled { opacity: 0.4; cursor: default; }
+.caption { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); background: rgba(27, 42, 65, 0.9); color: var(--paper); padding: 8px 12px; border-radius: 4px; font-size: 15px; line-height: 1.4; text-align: center; }
+.stamp { position: absolute; left: 10px; bottom: 58px; font: 500 11px/1.3 var(--f-mono); color: var(--ink-2); background: rgba(248, 246, 241, 0.8); padding: 3px 6px; border-radius: 3px; }
+.fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-2); }
+
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; display: grid; min-width: 0; position: sticky; top: 12px; }
+.phases { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+.phases span { padding: 10px 4px 8px; font: 600 12.5px/1.15 var(--f-display); color: var(--ink-2); display: grid; gap: 4px; justify-items: center; text-align: center; border-bottom: 3px solid transparent; }
+.phases span i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; }
+.phases span.done i { background: var(--accent); border-color: var(--accent); }
+.phases span.current { color: var(--ink); border-bottom-color: var(--hi); }
+.phases span.current i { background: var(--hi); border-color: var(--hi); }
+.card { padding: 16px 18px 18px; display: grid; gap: 12px; min-width: 0; }
+.card h2 { margin: 0; font: 700 24px/1.1 var(--f-display); text-wrap: balance; }
+.card h3 { margin: 4px 0 0; font: 700 16px/1.2 var(--f-display); }
+.card p { margin: 0; }
+.wo { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--hi); padding: 10px 12px; border-radius: 3px; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.checks li { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+.checks li i { flex: 0 0 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font: 700 11px/1 var(--f-display); font-style: normal; }
+.checks li.seen i { background: var(--accent); border-color: var(--accent); color: #fff; }
+.detail { border: 1px solid var(--line); border-radius: 5px; padding: 12px; display: grid; gap: 8px; background: #fff; }
+.detail .k { font: 600 11.5px/1.2 var(--f-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
+.detail b.name { font: 700 18px/1.2 var(--f-display); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row .sp { flex: 1; }
+.btn { min-height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--ink); background: var(--paper); font: 600 15px/1 var(--f-display); cursor: pointer; }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.msg { padding: 8px 10px; border-radius: 4px; font-size: 14.5px; }
+.msg.ok { background: #e1f0e6; color: #1d5a35; }
+.msg.no { background: #fde6da; color: #8a3410; }
+.msg.info { background: var(--accent-soft); color: var(--ink); }
+.flags { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; }
+fieldset { border: 1px solid var(--line); border-radius: 5px; padding: 8px 10px 10px; margin: 0; display: grid; gap: 2px; }
+legend { font-weight: 600; padding: 0 4px; }
+label.opt { display: flex; gap: 8px; align-items: flex-start; padding: 7px 4px; border-radius: 4px; cursor: pointer; }
+label.opt:hover { background: var(--accent-soft); }
+label.opt input { margin-top: 4px; accent-color: var(--ink); }
+.replay { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-left: 2px solid var(--line); }
+.replay li { display: grid; grid-template-columns: 46px 1fr; gap: 8px; padding: 4px 0 4px 10px; font-size: 14px; position: relative; }
+.replay li::before { content: ""; position: absolute; left: -6px; top: 11px; width: 10px; height: 10px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink-2); }
+.replay li.good::before { background: var(--ok); border-color: var(--ok); }
+.replay li.bad::before { background: var(--hi); border-color: var(--hi); }
+.replay time { font: 500 12px/1.6 var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.score { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.score div { border: 1px solid var(--line); border-radius: 5px; padding: 10px; background: #fff; }
+.score b { display: block; font: 700 26px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.score span { font-size: 13px; color: var(--ink-2); }
+.review { padding: 10px 18px 14px; border-top: 1px solid var(--line); font: 500 12px/1.45 var(--f-mono); color: var(--ink-2); }
+
+@media (max-width: 880px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .panel { position: static; }
+  .stage { height: clamp(320px, 58vh, 560px); }
+  .top { grid-template-columns: minmax(0, 1fr); }
+  .meta { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="top">
+  <div>
+    <div class="eyebrow">Energy Marshall Academy · first-person drill</div>
+    <h1>Is this task ready to start?</h1>
+  </div>
+  <div class="meta">
+    <span class="chip train">Training only · fictional equipment</span>
+    <span class="chip draft">Draft · awaiting human review</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stage" id="stage" tabindex="0" aria-label="First-person training room. Drag or use arrow keys to look around. Keys 1 and 2 move between stations. R returns a held item, F flags a concern.">
+    <div class="bar">
+      <button class="tool" id="stTable" aria-pressed="true">1 · Staging table</button>
+      <button class="tool" id="stCab" aria-pressed="false">2 · Cabinet</button>
+      <span class="sp"></span>
+      <button class="tool" id="voice" aria-pressed="false">Voice guide: off</button>
+    </div>
+    <div class="stamp">EMA-TRN-ROOM-01 · fictional training room</div>
+    <div class="caption" id="caption" aria-live="polite"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="phases" id="phases"></div>
+    <article class="card" id="card"></article>
+    <div class="review">Review status: draft. Reviewer: not yet assigned. Awareness training only. It teaches when to stop and ask, not how to do electrical work.</div>
+  </aside>
+</main>
+
+<script type="application/json" id="scenario">
+{
+  "id": "EMA_DRILL_StopCheck_v001",
+  "workOrder": "WO-TRN-0417",
+  "brief": "You've been sent to replace a filter fan in a training cabinet. Everything you need is on the staging table. Before anyone starts, look at the paperwork, the cabinet and anything on it. Then decide whether the task is ready.",
+  "items": {
+    "workorder": { "name": "Work order WO-TRN-0417", "kind": "Paperwork", "desc": "Task: replace the filter fan in cabinet EMA-TRN-CAB-02. Requested by Facilities (training). Read the equipment ID carefully.", "finding": "The work order is for EMA-TRN-CAB-02, but the cabinet in this room is EMA-TRN-CAB-01." },
+    "permit": { "name": "Work permit (training)", "kind": "Paperwork", "desc": "Equipment: EMA-TRN-CAB-01. Task: filter fan replacement. Authorized by: blank. Date: blank.", "finding": "The permit has no authorizing signature or date, so nobody has approved the work." },
+    "glasses": { "name": "Safety glasses", "kind": "Prop", "desc": "Clear lenses, no cracks, side shields in place." },
+    "flashlight": { "name": "Flashlight", "kind": "Prop", "desc": "Turns on. Batteries look fine." },
+    "radio": { "name": "Radio", "kind": "Prop", "desc": "Set to the supervisor's channel. This is how you reach someone when something doesn't add up." },
+    "nameplate": { "name": "Cabinet nameplate", "kind": "Cabinet", "desc": "EMA-TRN-CAB-01 · Training prop · Fictional." },
+    "tag": { "name": "Tag on the cabinet handle", "kind": "Cabinet", "desc": "Reads DO NOT OPERATE. The name and date lines are blank.", "finding": "Someone tagged this cabinet, but there's no name or date. You don't know who placed it or why, so nobody touches the cabinet until that's sorted out." },
+    "door": { "name": "Cabinet door", "kind": "Cabinet", "desc": "Closed. In this drill the door stays closed. Your job is to decide whether the task is ready, not to open anything." }
+  },
+  "checks": ["workorder", "permit", "nameplate", "tag"],
+  "options": [
+    { "id": "start", "text": "Start the task. The paperwork is close enough and the fan is a quick job.", "good": false, "result": "You'd be working on a cabinet the work order doesn't cover, with no approval, under a tag someone else placed. Any one of those is enough reason to stop." },
+    { "id": "pause", "text": "Pause. Radio the supervisor, say exactly what doesn't match, and wait for a qualified person to review.", "good": true, "result": "That's the right call. Nothing about this task lines up yet. Stopping, saying what you saw and waiting for review is part of the job." },
+    { "id": "fix", "text": "Change the work order to CAB-01 and sign the permit yourself so you can get going.", "good": false, "result": "Changing paperwork to fit what you find hides the problem. Only the people who issue a work order or permit can change it." },
+    { "id": "untag", "text": "Take the blank tag off. It has no name, so it doesn't count.", "good": false, "result": "Never remove a tag you didn't place, even an incomplete one. It may be protecting someone you can't see. Report it instead." }
+  ],
+  "takeaways": [
+    "Check that the equipment ID on the paperwork matches the equipment in front of you.",
+    "No signature means no approval, however small the job.",
+    "A tag you can't explain is a reason to stop and ask, never a reason to remove it.",
+    "Pausing and calling it in is a good outcome, not a failure."
+  ]
+}
+</script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+const $ = id => document.getElementById(id);
+const SC = JSON.parse($('scenario').textContent);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const V3 = THREE.Vector3;
+
+// ------------------------------------------------------------------ state
+const S = { phase: 'brief', t0: 0, events: [], seen: new Set(), flags: new Set(), flagMsg: null, sel: null, choice: null };
+const log = (text, cls = '') => S.events.push({ t: S.t0 ? (performance.now() - S.t0) / 1000 : 0, text, cls });
+
+// ------------------------------------------------------------------ voice + captions
+const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+let voiceOn = false;
+function say(text) {
+  $('caption').textContent = text;
+  if (!canSpeak) return; speechSynthesis.cancel(); if (!voiceOn) return;
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.97;
+  const v = speechSynthesis.getVoices().filter(x => /^en/i.test(x.lang)); u.voice = v.find(x => /natural|neural|online|google|samantha|aria|jenny|guy/i.test(x.name)) || v[0] || null;
+  speechSynthesis.speak(u);
+}
+const vb = $('voice');
+if (!canSpeak) vb.hidden = true;
+vb.addEventListener('click', () => { voiceOn = !voiceOn; vb.setAttribute('aria-pressed', String(voiceOn)); vb.textContent = voiceOn ? 'Voice guide: on' : 'Voice guide: off'; if (voiceOn) say($('caption').textContent); else speechSynthesis.cancel(); });
+
+// ------------------------------------------------------------------ 3D
+const stage = $('stage');
+let renderer, webgl = true;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { webgl = false; }
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#e4dfd4');
+const camera = new THREE.PerspectiveCamera(62, 1, 0.02, 60); camera.rotation.order = 'YXZ'; scene.add(camera);
+if (webgl) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.prepend(renderer.domElement);
+} else { const f = document.createElement('div'); f.className = 'fallback'; f.textContent = 'The 3D room is not available on this device. Use the task card: every item is listed there and can be inspected.'; stage.prepend(f); }
+
+const M = (c, r = 0.7, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...extra });
+const mat = { floor: M('#bdb6a8', 0.9), wall: M('#e9e4da', 0.95), wood: M('#9a7650', 0.75), steel: M('#5b6470', 0.5, { metalness: 0.4 }), cab: M('#a3aaa8', 0.5), dark: M('#2a3240', 0.6), glove: M('#d8bf93', 0.8), cuff: M('#1b2a41', 0.8), hi: M('#f0662b', 0.5) };
+function box(p, w, h, d, m, x, y, z) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; }
+function cyl(p, r, h, m, x, y, z, seg = 18) { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; }
+function texCanvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+function text(g, s, x, y, size, weight = 600, color = '#1b2a41', align = 'left', font = 'Arial, Helvetica, sans-serif') { g.font = `${weight} ${size}px ${font}`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+function paperTex(lines, accent = '#f0662b') {
+  return texCanvas(512, 720, (g, w, h) => {
+    g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h); g.fillStyle = accent; g.fillRect(0, 0, w, 14);
+    let y = 60; lines.forEach(([s, size, wt, col]) => { text(g, s, 36, y, size, wt || 600, col || '#1b2a41'); y += size * 1.7; });
+    g.strokeStyle = '#c9c3b5'; g.lineWidth = 2; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(36, h - 220 + k * 34); g.lineTo(w - 36, h - 220 + k * 34); g.stroke(); }
+    text(g, 'FICTIONAL · TRAINING USE ONLY', w / 2, h - 30, 20, 700, '#9a5b00', 'center');
+  });
+}
+
+const sun = new THREE.DirectionalLight('#fff6ea', 1.6); sun.position.set(3, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); sun.shadow.bias = -0.0005; scene.add(sun, new THREE.HemisphereLight('#ffffff', '#b8ad98', 1.4));
+
+// room
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 8), mat.floor); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+for (const [w, x, z, ry] of [[9, 0, -3.2, 0], [8, -4.5, 0.8, Math.PI / 2], [8, 4.5, 0.8, -Math.PI / 2]]) { const wl = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.4), mat.wall); wl.position.set(x, 1.7, z); wl.rotation.y = ry; wl.receiveShadow = true; scene.add(wl); }
+box(scene, 9, 0.12, 0.02, M('#6e5544'), 0, 0.06, -3.19);
+const tape = M('#e8c21a', 0.6); box(scene, 1.6, 0.004, 0.06, tape, 2.2, 0.002, -1.0); box(scene, 0.06, 0.004, 1.4, tape, 1.4, 0.002, -1.7); box(scene, 0.06, 0.004, 1.4, tape, 3.0, 0.002, -1.7);
+const sign = texCanvas(512, 160, (g, w, h) => { g.fillStyle = '#1b2a41'; g.fillRect(0, 0, w, h); text(g, 'EMA TRAINING ROOM', w / 2, 60, 44, 700, '#f8f6f1', 'center'); text(g, 'FICTIONAL · NOTHING HERE IS ENERGIZED', w / 2, 116, 24, 600, '#e8c21a', 'center'); });
+const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.44), new THREE.MeshBasicMaterial({ map: sign })); sg.position.set(-1.4, 2.4, -3.18); scene.add(sg);
+
+// staging table
+const TABLE = new V3(-0.6, 0.9, 0.2);
+const table = new THREE.Group(); table.position.copy(TABLE); scene.add(table);
+box(table, 1.6, 0.05, 0.8, mat.wood, 0, 0, 0);
+for (const x of [-0.74, 0.74]) for (const z of [-0.34, 0.34]) box(table, 0.05, 0.88, 0.05, mat.steel, x, -0.46, z);
+box(table, 1.5, 0.03, 0.03, mat.steel, 0, -0.7, 0.34);
+
+// cabinet
+const CAB = new V3(2.2, 0, -1.8);
+const cab = new THREE.Group(); cab.position.copy(CAB); scene.add(cab);
+const front = texCanvas(512, 1080, (g, w, h) => {
+  g.fillStyle = '#a3aaa8'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 4; g.strokeRect(14, 14, w - 28, h - 28);
+  g.fillStyle = 'rgba(20,24,30,0.75)'; for (let i = 0; i < 8; i++) g.fillRect(120, 820 + i * 26, 272, 10);
+  g.fillStyle = '#f8f6f1'; g.fillRect(150, 330, 212, 70); g.strokeStyle = '#1b2a41'; g.lineWidth = 2; g.strokeRect(150, 330, 212, 70);
+  text(g, 'TRAINING PROP', 256, 350, 18, 700, '#9a5b00', 'center'); text(g, 'NOT ENERGIZED', 256, 380, 18, 700, '#9a5b00', 'center');
+});
+const sideM = mat.cab;
+const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.9, 0.5), [sideM, sideM, sideM, sideM, M('#ffffff', 0.5, { map: front }), sideM]); body.position.set(0, 0.95, 0); body.castShadow = body.receiveShadow = true; cab.add(body);
+box(cab, 0.92, 0.04, 0.52, mat.dark, 0, 1.92, 0);
+const plateTex = texCanvas(512, 140, (g, w, h) => { g.fillStyle = '#2f7d4f'; g.fillRect(0, 0, w, h); text(g, 'EMA-TRN-CAB-01', w / 2, 58, 52, 700, '#ffffff', 'center'); text(g, 'TRAINING CABINET · FICTIONAL', w / 2, 112, 24, 600, '#e1f0e6', 'center'); });
+const nameplate = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.11, 0.01), [sideM, sideM, sideM, sideM, new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.4 }), sideM]); nameplate.position.set(0, 1.62, 0.255); cab.add(nameplate);
+const handle = box(cab, 0.035, 0.16, 0.05, mat.dark, 0.34, 1.0, 0.27);
+const tagTex = texCanvas(220, 480, (g, w, h) => {
+  g.fillStyle = '#d0302a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fbfaf6'; g.fillRect(12, 150, w - 24, h - 170); g.beginPath(); g.arc(w / 2, 26, 12, 0, 7); g.fill();
+  text(g, 'TRAINING TAG', w / 2, 66, 20, 700, '#fff', 'center'); text(g, 'DO NOT', w / 2, 100, 30, 900, '#fff', 'center'); text(g, 'OPERATE', w / 2, 132, 30, 900, '#fff', 'center');
+  ['NAME', 'DATE', 'REASON'].forEach((s, i) => { text(g, s, 26, 186 + i * 82, 15, 700, '#777'); g.fillStyle = '#999'; g.fillRect(26, 222 + i * 82, w - 52, 2); });
+});
+const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.15), new THREE.MeshStandardMaterial({ map: tagTex, roughness: 0.7, side: THREE.DoubleSide })); tag.position.set(0.36, 0.88, 0.3); tag.rotation.z = 0.08; tag.castShadow = true; cab.add(tag);
+
+// props
+const props = {};
+function prop(id, build, x, z, ry = 0) {
+  const g = new THREE.Group(); build(g); g.position.set(TABLE.x + x, TABLE.y + 0.025, TABLE.z + z); g.rotation.y = ry; scene.add(g);
+  g.traverse(o => { o.userData.pid = id; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  props[id] = { id, g, home: { p: g.position.clone(), q: g.quaternion.clone() } };
+}
+prop('workorder', g => {
+  box(g, 0.24, 0.01, 0.33, M('#8a6b45', 0.8), 0, 0.005, 0); box(g, 0.08, 0.012, 0.03, mat.steel, 0, 0.012, -0.15);
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.29), new THREE.MeshStandardMaterial({ map: paperTex([['WORK ORDER', 40, 800], ['WO-TRN-0417', 30, 600, '#4b5870'], ['Task: replace filter fan', 26], ['Equipment:', 26, 600, '#4b5870'], ['EMA-TRN-CAB-02', 38, 800, '#a8400f'], ['Requested: Facilities', 24, 500]]), roughness: 0.9 }));
+  p.rotation.x = -Math.PI / 2; p.position.set(0, 0.0115, 0.01); g.add(p);
+}, -0.5, 0.05, 0.12);
+prop('permit', g => {
+  const p = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.004, 0.22), [M('#fff'), M('#fff'), M('#ffffff', 0.9, { map: paperTex([['WORK PERMIT', 40, 800], ['Training permit', 28, 600, '#4b5870'], ['Equipment:', 26, 600, '#4b5870'], ['EMA-TRN-CAB-01', 34, 800], ['Authorized by: ______', 26, 600], ['Date: ______', 26, 600]], '#3f7f7a') }), M('#fff'), M('#fff'), M('#fff')]);
+  p.position.y = 0.002; g.add(p);
+}, -0.15, 0.08, -0.08);
+prop('glasses', g => {
+  const lens = new THREE.MeshStandardMaterial({ color: '#cfe3ea', roughness: 0.05, transparent: true, opacity: 0.45 });
+  for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.035, 0.004), lens); l.position.set(s * 0.033, 0.03, 0); g.add(l); box(g, 0.004, 0.006, 0.11, mat.dark, s * 0.062, 0.04, -0.055); }
+  box(g, 0.13, 0.008, 0.008, mat.dark, 0, 0.05, 0);
+}, 0.17, -0.12, 0.3);
+prop('flashlight', g => { const b = cyl(g, 0.016, 0.16, mat.dark, 0, 0.016, 0); b.rotation.z = Math.PI / 2; const h = cyl(g, 0.024, 0.04, M('#e8c21a', 0.5), 0.09, 0.024, 0); h.rotation.z = Math.PI / 2; }, 0.35, 0.16, 0.4);
+prop('radio', g => { box(g, 0.06, 0.12, 0.035, mat.dark, 0, 0.06, 0); cyl(g, 0.006, 0.08, mat.dark, -0.018, 0.16, 0); box(g, 0.04, 0.03, 0.002, M('#9fd0b8', 0.3, { emissive: '#2f7d4f', emissiveIntensity: 0.4 }), 0, 0.09, 0.018); }, 0.58, -0.08, -0.4);
+nameplate.userData.pid = 'nameplate'; tag.userData.pid = 'tag'; body.userData.pid = 'door'; handle.userData.pid = 'door';
+const pickables = []; scene.traverse(o => { if (o.isMesh && o.userData.pid) pickables.push(o); });
+const HELD_POSE = { workorder: [Math.PI / 2 - 0.25, 0, 0], permit: [Math.PI / 2 - 0.25, 0, 0], glasses: [0.25, 0, 0], flashlight: [0.3, 0.8, 0], radio: [0.15, -0.4, 0] };
+
+// hands (first-person)
+function hand(side) {
+  const g = new THREE.Group(); const s = side === 'L' ? -1 : 1;
+  box(g, 0.085, 0.03, 0.1, mat.glove, 0, 0, 0).castShadow = false;
+  for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.048, 4, 8), mat.glove); f.rotation.x = Math.PI / 2; f.position.set((i - 1.5) * 0.022 * s, 0.002, -0.08 - (i === 1 || i === 2 ? 0.006 : 0)); g.add(f); }
+  const th = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.04, 4, 8), mat.glove); th.rotation.set(Math.PI / 2, 0, s * 0.9); th.position.set(-0.055 * s, -0.004, -0.02); g.add(th);
+  const cuff = cyl(g, 0.036, 0.06, mat.cuff, 0, -0.002, 0.075, 16); cuff.rotation.x = Math.PI / 2; cuff.scale.set(1.15, 1, 0.55);
+  g.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  camera.add(g); return g;
+}
+const hands = { L: hand('L'), R: hand('R') };
+const HAND_REST = { L: [new V3(-0.2, -0.205, -0.4), new THREE.Euler(-0.35, 0.3, 0.2)], R: [new V3(0.2, -0.205, -0.4), new THREE.Euler(-0.35, -0.3, -0.2)] };
+const HAND_HOLD = { L: [new V3(-0.1, -0.17, -0.36), new THREE.Euler(-0.2, 0.6, 0.9)], R: [new V3(0.1, -0.17, -0.36), new THREE.Euler(-0.2, -0.6, -0.9)] };
+for (const k of ['L', 'R']) { hands[k].position.copy(HAND_REST[k][0]); hands[k].rotation.copy(HAND_REST[k][1]); }
+
+// stations and look
+function aim(cx, cy, cz, tx, ty, tz) { const dx = tx - cx, dz = tz - cz; return { pos: new V3(cx, cy, cz), yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(ty - cy, Math.hypot(dx, dz)) }; }
+const STATIONS = { table: aim(-0.6, 1.62, 1.15, -0.6, 0.92, 0.15), cab: aim(2.15, 1.62, 0.05, 2.2, 1.1, -1.8) };
+const look = { yaw: 0, pitch: 0 }; let station = 'table';
+const cam = { pos: STATIONS.table.pos.clone(), yaw: STATIONS.table.yaw, pitch: STATIONS.table.pitch }; let camTween = null;
+function goStation(k) {
+  if (k === station && !camTween) return; station = k; look.yaw = look.pitch = 0;
+  $('stTable').setAttribute('aria-pressed', String(k === 'table')); $('stCab').setAttribute('aria-pressed', String(k === 'cab'));
+  const to = STATIONS[k]; let dy = to.yaw - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  camTween = { t: reduce ? 1 : 0, from: { pos: cam.pos.clone(), yaw: cam.yaw, pitch: cam.pitch }, to: { pos: to.pos, yaw: cam.yaw + dy, pitch: to.pitch } };
+  if (S.phase === 'explore') { log(k === 'cab' ? 'Walked to the cabinet' : 'Walked back to the staging table'); say(k === 'cab' ? 'This is the cabinet named in the task. Tap the nameplate, the tag on the handle or the door to look closer.' : 'Back at the staging table.'); }
+}
+$('stTable').addEventListener('click', () => goStation('table')); $('stCab').addEventListener('click', () => goStation('cab'));
+
+// select / hold
+const hl = new THREE.Box3Helper(new THREE.Box3(), 0xf0662b); hl.visible = false; scene.add(hl);
+let held = null, heldRot = { x: 0, y: 0 };
+function select(pid) {
+  if (S.phase !== 'explore') return;
+  const it = SC.items[pid]; S.sel = pid; S.flagMsg = null;
+  if (!S.seen.has(pid)) { S.seen.add(pid); log(`${props[pid] ? 'Picked up' : 'Inspected'}: ${it.name}`); }
+  if (props[pid]) { if (held && held !== props[pid]) putBack(); hold(props[pid]); hl.visible = false; }
+  else { putBack(); hl.box.setFromObject(pid === 'tag' ? tag : pid === 'nameplate' ? nameplate : body).expandByScalar(0.01); hl.visible = true; }
+  say(`${it.name}. ${it.desc}`); render();
+}
+function hold(p) {
+  held = p; heldRot = { x: 0, y: 0 }; scene.remove(p.g); camera.add(p.g);
+  p.g.position.set(0, -0.06, -0.34); const e = HELD_POSE[p.id]; p.g.rotation.set(e[0], e[1], e[2]); p.g.userData.base = new THREE.Euler(e[0], e[1], e[2]);
+  p.g.scale.setScalar(p.id === 'workorder' || p.id === 'permit' ? 0.95 : 1.4);
+}
+function putBack() {
+  if (!held) return; const p = held; held = null; camera.remove(p.g); scene.add(p.g);
+  p.g.position.copy(p.home.p); p.g.quaternion.copy(p.home.q); p.g.scale.setScalar(1);
+}
+function flag() {
+  const pid = S.sel; if (!pid) return; const it = SC.items[pid];
+  if (it.finding) { if (!S.flags.has(pid)) { S.flags.add(pid); log(`Flagged a concern: ${it.name}`, 'good'); } S.flagMsg = { c: 'ok', t: `Concern noted. ${it.finding}` }; say(it.finding); }
+  else { log(`Flagged ${it.name}, but nothing was wrong with it`); S.flagMsg = { c: 'no', t: 'Nothing wrong with this one. Keep looking.' }; say('Nothing wrong with this one. Keep looking.'); }
+  render();
+}
+
+// pointer + keys
+const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); let drag = null;
+function hitAt(cx, cy) { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(pickables, false).find(h => !held || !held.g.getObjectById(h.object.id)); return h && h.distance < 4 ? h.object.userData.pid : null; }
+if (webgl) {
+  const el = renderer.domElement;
+  el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => {
+    if (!drag) { el.classList.toggle('hover', S.phase === 'explore' && !!hitAt(e.clientX, e.clientY)); return; }
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (held) { heldRot.y += dx * 0.012; heldRot.x += dy * 0.012; }
+    else { look.yaw = Math.max(-1.3, Math.min(1.3, look.yaw - dx * 0.005)); look.pitch = Math.max(-0.7, Math.min(0.6, look.pitch - dy * 0.005)); }
+  });
+  el.addEventListener('pointerup', e => { if (!drag) return; const moved = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy); drag = null; if (moved < 7 && S.phase === 'explore') { const pid = hitAt(e.clientX, e.clientY); if (pid) select(pid); } });
+  el.addEventListener('pointercancel', () => { drag = null; });
+}
+stage.addEventListener('keydown', e => {
+  const k = e.key; let used = true;
+  if (k === 'ArrowLeft') look.yaw = Math.min(1.3, look.yaw + 0.12); else if (k === 'ArrowRight') look.yaw = Math.max(-1.3, look.yaw - 0.12);
+  else if (k === 'ArrowUp') look.pitch = Math.min(0.6, look.pitch + 0.08); else if (k === 'ArrowDown') look.pitch = Math.max(-0.7, look.pitch - 0.08);
+  else if (k === '1') goStation('table'); else if (k === '2') goStation('cab');
+  else if (k === 'r' || k === 'R') { putBack(); S.sel = null; render(); } else if (k === 'f' || k === 'F') flag();
+  else used = false;
+  if (used) e.preventDefault();
+});
+
+// ------------------------------------------------------------------ task card
+const PH = [['brief', 'Briefing'], ['explore', 'Inspect'], ['decide', 'Decide'], ['debrief', 'Debrief']];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function render() {
+  const pi = PH.findIndex(p => p[0] === S.phase);
+  $('phases').innerHTML = PH.map(([id, n], i) => `<span class="${i < pi ? 'done' : i === pi ? 'current' : ''}"${i === pi ? ' aria-current="step"' : ''}><i></i>${n}</span>`).join('');
+  const c = $('card'); let h = '';
+  if (S.phase === 'brief') {
+    h = `<div class="eyebrow">Drill ${esc(SC.id)}</div><h2>Your task</h2><div class="wo"><b>Work order ${esc(SC.workOrder)}</b><br>${esc(SC.brief)}</div>
+      <p>You see the room through your own eyes. Drag to look around, tap things to pick them up or inspect them, and flag anything that doesn't look right.</p>
+      <div class="row"><span class="sp"></span><button class="btn primary" data-a="start">Start the drill</button></div>`;
+  } else if (S.phase === 'explore') {
+    const it = S.sel && SC.items[S.sel];
+    h = `<div class="eyebrow">Inspect · ${S.seen.size} item${S.seen.size === 1 ? '' : 's'} looked at</div><h2>Look before you decide</h2>
+      <h3>Things to check</h3><ul class="checks">${SC.checks.map(k => `<li class="${S.seen.has(k) ? 'seen' : ''}"><i>${S.seen.has(k) ? '✓' : ''}</i>${esc(SC.items[k].name)}</li>`).join('')}</ul>`;
+    if (it) h += `<div class="detail"><span class="k">${esc(it.kind)}${held ? ' · in your hands · drag to turn it' : ''}</span><b class="name">${esc(it.name)}</b><p>${esc(it.desc)}</p>
+      ${S.flagMsg ? `<div class="msg ${S.flagMsg.c}">${esc(S.flagMsg.t)}</div>` : ''}
+      <div class="row"><button class="btn" data-a="flag" ${S.flags.has(S.sel) ? 'disabled' : ''}>${S.flags.has(S.sel) ? 'Concern flagged' : 'Flag a concern'}</button>${held ? '<button class="btn" data-a="return">Put it back</button>' : ''}</div></div>`;
+    else h += `<p class="msg info">Tap an item on the table, or go to the cabinet with the button at the top left.</p>`;
+    h += `<h3>Concerns you've flagged (${S.flags.size})</h3>${S.flags.size ? `<ol class="flags">${[...S.flags].map(k => `<li>${esc(SC.items[k].name)}</li>`).join('')}</ol>` : '<p style="font-size:14.5px;color:var(--ink-2)">None yet.</p>'}
+      <div class="row"><span class="sp"></span><button class="btn primary" data-a="decide">I'm ready to decide</button></div>`;
+  } else if (S.phase === 'decide') {
+    h = `<div class="eyebrow">Decide</div><h2>What do you do?</h2><fieldset><legend>Pick one</legend>${SC.options.map((o, i) => `<label class="opt"><input type="radio" name="opt" id="opt-${o.id}" value="${i}" ${S.choice === i ? 'checked' : ''}><span>${esc(o.text)}</span></label>`).join('')}</fieldset>
+      <div class="row"><button class="btn" data-a="back">Keep inspecting</button><span class="sp"></span><button class="btn primary" data-a="lock" ${S.choice == null ? 'disabled' : ''}>Lock in my decision</button></div>`;
+  } else {
+    const o = SC.options[S.choice]; const found = SC.checks.filter(k => SC.items[k].finding).filter(k => S.flags.has(k)); const all = Object.keys(SC.items).filter(k => SC.items[k].finding);
+    const missed = all.filter(k => !S.flags.has(k));
+    const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    h = `<div class="eyebrow">Debrief · after-action review</div><h2>${o.good ? 'Good call' : 'Not the right call'}</h2>
+      <div class="msg ${o.good ? 'ok' : 'no'}"><b>You chose:</b> ${esc(o.text)}<br>${esc(o.result)}</div>
+      <div class="score"><div><b>${found.length}/${all.length}</b><span>problems flagged</span></div><div><b>${S.seen.size}/${Object.keys(SC.items).length}</b><span>items looked at</span></div></div>
+      ${missed.length ? `<h3>What you missed</h3><ul class="flags">${missed.map(k => `<li>${esc(SC.items[k].finding)}</li>`).join('')}</ul>` : '<p class="msg ok">You caught every problem in this drill.</p>'}
+      <h3>Replay</h3><ol class="replay">${S.events.map(ev => `<li class="${ev.cls}"><time>${fmt(ev.t)}</time><span>${esc(ev.text)}</span></li>`).join('')}</ol>
+      <h3>Take with you</h3><ul class="flags">${SC.takeaways.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <div class="row"><span class="sp"></span><button class="btn primary" data-a="again">Run it again</button></div>`;
+  }
+  c.innerHTML = h;
+}
+$('card').addEventListener('change', e => { if (e.target.name === 'opt') { S.choice = +e.target.value; render(); } });
+$('card').addEventListener('click', e => {
+  const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+  if (a === 'start') { S.phase = 'explore'; S.t0 = performance.now(); log('Drill started at the staging table'); say('Start at the staging table. Tap the work order to pick it up and read it.'); }
+  else if (a === 'flag') return flag();
+  else if (a === 'return') { putBack(); S.sel = null; say('Put back on the table.'); }
+  else if (a === 'decide') { putBack(); hl.visible = false; S.sel = null; S.phase = 'decide'; log(`Moved to decide with ${S.flags.size} concern${S.flags.size === 1 ? '' : 's'} flagged`); say('Time to decide. Based on what you found, what do you do?'); }
+  else if (a === 'back') { S.phase = 'explore'; say('Keep inspecting. Decide when you are ready.'); }
+  else if (a === 'lock') { const o = SC.options[S.choice]; log(`Decision: ${o.text}`, o.good ? 'good' : 'bad'); S.phase = 'debrief'; say(o.result); }
+  else if (a === 'again') { Object.assign(S, { phase: 'brief', t0: 0, events: [], seen: new Set(), flags: new Set(), flagMsg: null, sel: null, choice: null }); goStation('table'); say('Here is your task. Read the work order on the card, then start the drill.'); }
+  render();
+});
+
+// ------------------------------------------------------------------ loop
+function resize() { if (!webgl) return; const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+if (webgl) new ResizeObserver(resize).observe(stage);
+const clock = new THREE.Clock(); const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), time = clock.elapsedTime;
+  if (camTween) { camTween.t = Math.min(1, camTween.t + dt / 0.9); const k = ease(camTween.t); cam.pos.lerpVectors(camTween.from.pos, camTween.to.pos, k); cam.yaw = camTween.from.yaw + (camTween.to.yaw - camTween.from.yaw) * k; cam.pitch = camTween.from.pitch + (camTween.to.pitch - camTween.from.pitch) * k; if (camTween.t >= 1) camTween = null; }
+  camera.position.copy(cam.pos); camera.rotation.set(cam.pitch + look.pitch, cam.yaw + look.yaw, 0);
+  const bob = reduce ? 0 : Math.sin(time * 1.6) * 0.004;
+  for (const k of ['L', 'R']) { const [p, r] = held ? HAND_HOLD[k] : HAND_REST[k]; const a = 1 - Math.pow(0.001, dt); hands[k].position.lerp(new V3(p.x, p.y + bob, p.z), a); hands[k].rotation.x += (r.x - hands[k].rotation.x) * a; hands[k].rotation.y += (r.y - hands[k].rotation.y) * a; hands[k].rotation.z += (r.z - hands[k].rotation.z) * a; }
+  if (held) { const b = held.g.userData.base; held.g.rotation.set(b.x + heldRot.x, b.y + heldRot.y, b.z); }
+  renderer.render(scene, camera);
+}
+render(); say('Here is your task. Read the work order on the card, then start the drill.');
+if (webgl) { resize(); renderer.setAnimationLoop(frame); }
+window.__drill = { S, select, goStation, ready: true };
+</script>
+
+<a class="ema-back" href="../../room/electrical-room.html#bay" style="position:fixed;left:12px;bottom:12px;z-index:9999;padding:10px 14px;border-radius:6px;background:#1b2a41;color:#fff;font:700 13px/1 system-ui,sans-serif;text-decoration:none;border:1px solid #6f86ad">&larr; Back to the Equipment Bay</a></body></html>

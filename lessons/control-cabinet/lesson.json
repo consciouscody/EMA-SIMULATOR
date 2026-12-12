@@ -1,0 +1,83 @@
+{
+  "id": "EMA_LESSON_ControlCabinet_v001",
+  "asset": "EMA_PROP_GenericControlCabinet_VFD_v001",
+  "title": { "en": "Inside a motor control cabinet", "es": "Por dentro de un gabinete de control de motor" },
+  "module": { "en": "Equipment awareness", "es": "Conciencia sobre equipos" },
+  "equipmentTag": "EMA-TRN-CP-01",
+  "review": {
+    "status": "draft",
+    "trainingOnly": true,
+    "reviewer": null,
+    "reviewedOn": null,
+    "note": "AI-drafted content and narration. A named human reviewer must approve before publication."
+  },
+  "objectives": {
+    "en": ["Name the eight main parts of a motor control cabinet.", "Tell the power circuit apart from the control circuit.", "Name the places that can stay live after the main breaker is opened."],
+    "es": ["Nombrar las ocho partes principales de un gabinete de control de motor.", "Distinguir el circuito de potencia del circuito de control.", "Nombrar los lugares que pueden seguir energizados después de abrir el interruptor principal."]
+  },
+  "steps": [
+    {
+      "id": "intro", "section": "overview", "explode": false, "objectives": true,
+      "title": { "en": "Meet the training cabinet", "es": "Conoce el gabinete de entrenamiento" },
+      "body": { "en": "This is a fictional, generic control cabinet built only for training. Cabinets like it run motors all over a data center construction site, with a drive that sets the motor's speed.", "es": "Este es un gabinete de control ficticio y genérico, hecho solo para entrenamiento. Gabinetes como este controlan motores en toda la obra de un centro de datos, con un variador que fija la velocidad del motor." },
+      "say": { "en": "Welcome. This is a training control cabinet, the kind that runs motors around the site. Knowing what's inside helps you understand why opening one breaker doesn't always make the whole cabinet safe.", "es": "Bienvenido. Este es un gabinete de control de entrenamiento, del tipo que controla motores en la obra. Saber lo que hay adentro te ayuda a entender por qué abrir un interruptor no siempre deja seguro todo el gabinete." }
+    },
+    {
+      "id": "sections", "section": "overview", "explode": false,
+      "title": { "en": "Two circuits in one box", "es": "Dos circuitos en una caja" },
+      "body": { "en": "The power section brings in the main supply and feeds the drive and motor. The control section runs on much lower voltage and tells the power section what to do. Drag to turn the model, and tap a numbered pin to look closer.", "es": "La sección de potencia recibe la alimentación principal y alimenta el variador y el motor. La sección de control trabaja con una tensión mucho menor y le dice a la sección de potencia qué hacer. Arrastra para girar el modelo y toca un número para ver más de cerca." },
+      "say": { "en": "Every control cabinet has two circuits in one box. The power section carries the heavy current to the motor. The control section runs at a much lower voltage and decides when the power section switches. In a moment the cabinet will come apart so you can see each piece.", "es": "Todo gabinete de control tiene dos circuitos en una caja. La sección de potencia lleva la corriente fuerte al motor. La sección de control trabaja a una tensión mucho menor y decide cuándo conmuta la sección de potencia. En un momento el gabinete se va a desarmar para que veas cada pieza." }
+    },
+    { "id": "part-enclosure", "section": "components", "focus": "enclosure", "explode": true },
+    { "id": "part-main", "section": "components", "focus": "main", "explode": true },
+    { "id": "part-bus", "section": "components", "focus": "bus", "explode": true },
+    { "id": "part-vfd", "section": "components", "focus": "vfd", "explode": true },
+    { "id": "part-mcb", "section": "components", "focus": "mcb", "explode": true },
+    { "id": "part-contactors", "section": "components", "focus": "contactors", "explode": true },
+    { "id": "part-control", "section": "components", "focus": "control", "explode": true },
+    { "id": "part-plate", "section": "components", "focus": "plate", "explode": true },
+    {
+      "id": "flow-1", "section": "flow", "flow": 1, "explode": false,
+      "title": { "en": "Power in", "es": "Entra la energía" },
+      "body": { "en": "Power arrives on the incoming cables, passes through the main breaker and spreads out on the distribution bars.", "es": "La energía llega por los cables de entrada, pasa por el interruptor principal y se reparte en las barras de distribución." },
+      "say": { "en": "Now the cabinet is back together. Power arrives on the heavy cables at the top, passes through the main breaker and spreads out across the copper distribution bars.", "es": "Ahora el gabinete está armado otra vez. La energía llega por los cables gruesos de arriba, pasa por el interruptor principal y se reparte por las barras de cobre." }
+    },
+    {
+      "id": "flow-2", "section": "flow", "flow": 2, "explode": false,
+      "title": { "en": "Through the drive to the motor", "es": "Por el variador hacia el motor" },
+      "body": { "en": "The drive takes that power, changes its frequency to set the motor's speed and sends it out the bottom to the motor. Concept view only: no real values and no switching steps.", "es": "El variador toma esa energía, cambia su frecuencia para fijar la velocidad del motor y la envía por abajo hacia el motor. Solo vista conceptual: sin valores reales ni pasos de maniobra." },
+      "say": { "en": "The drive takes that power, changes its frequency to set the motor's speed, and sends it out the bottom of the cabinet to the motor. Remember two things that can stay live after the main breaker opens: the incoming lugs on top of it, and the stored charge inside the drive.", "es": "El variador toma esa energía, cambia su frecuencia para fijar la velocidad del motor y la envía por la parte de abajo del gabinete hacia el motor. Recuerda dos cosas que pueden seguir energizadas después de abrir el interruptor principal: las terminales de entrada arriba de él y la carga guardada dentro del variador." }
+    },
+    {
+      "id": "recall", "section": "recall", "quiz": true, "explode": false,
+      "title": { "en": "Recall check", "es": "Repaso" },
+      "body": { "en": "Two quick questions. Pick an answer for each, then check.", "es": "Dos preguntas rápidas. Elige una respuesta para cada una y luego revisa." },
+      "say": { "en": "Let's check what stuck. Two quick questions.", "es": "Veamos qué aprendiste. Dos preguntas rápidas." }
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1", "answer": 0,
+      "prompt": { "en": "What does the variable frequency drive do?", "es": "¿Qué hace el variador de frecuencia?" },
+      "options": { "en": ["Changes the frequency of the motor's power to set its speed", "Stores backup power for outages", "Measures arc flash energy", "Cools the cabinet"], "es": ["Cambia la frecuencia de la energía del motor para fijar su velocidad", "Guarda energía de respaldo para apagones", "Mide la energía de arco eléctrico", "Enfría el gabinete"] },
+      "explain": { "en": "It controls motor speed by changing frequency. The door fan only moves air.", "es": "Controla la velocidad del motor cambiando la frecuencia. El ventilador de la puerta es el que enfría." }
+    },
+    {
+      "id": "q2", "answer": 0,
+      "prompt": { "en": "The main breaker is open. What can still be live inside the cabinet?", "es": "El interruptor principal está abierto. ¿Qué puede seguir energizado dentro del gabinete?" },
+      "options": { "en": ["The incoming lugs above the breaker, the drive's stored charge, and wiring brought in from other sources", "Nothing. Everything is dead once the main is open", "Only the door fan"], "es": ["Las terminales de entrada arriba del interruptor, la carga guardada del variador y el cableado que viene de otras fuentes", "Nada. Todo queda sin tensión al abrir el principal", "Solo el ventilador de la puerta"] },
+      "explain": { "en": "Opening the main does not make the whole cabinet safe. The supply side, stored energy and outside control wiring are why work only starts after qualified people isolate every source and prove it dead.", "es": "Abrir el principal no deja seguro todo el gabinete. El lado de alimentación, la energía guardada y el cableado de control externo son la razón por la que el trabajo solo empieza después de que personal calificado aísla todas las fuentes y comprueba que no hay tensión." }
+    }
+  ],
+  "glossary": {
+    "enclosure": { "term": { "en": "Enclosure", "es": "Gabinete" }, "def": { "en": "A protective housing around equipment.", "es": "Una carcasa protectora alrededor del equipo." } },
+    "mccb": { "term": { "en": "Molded case breaker", "es": "Interruptor en caja moldeada" }, "def": { "en": "A breaker in a sealed plastic case, often used as the main in a cabinet.", "es": "Un interruptor en una caja plástica sellada, usado a menudo como principal de un gabinete." } },
+    "busbar": { "term": { "en": "Busbar", "es": "Barra colectora" }, "def": { "en": "A solid copper or aluminum bar that carries power to several circuits.", "es": "Una barra sólida de cobre o aluminio que lleva energía a varios circuitos." } },
+    "vfd": { "term": { "en": "Variable frequency drive (VFD)", "es": "Variador de frecuencia (VFD)" }, "def": { "en": "A device that controls motor speed by changing the frequency of its supply. It stores energy in capacitors.", "es": "Un equipo que controla la velocidad del motor cambiando la frecuencia de su alimentación. Guarda energía en capacitores." } },
+    "mcb": { "term": { "en": "Miniature circuit breaker", "es": "Interruptor miniatura" }, "def": { "en": "A small DIN-rail breaker that protects one circuit.", "es": "Un interruptor pequeño de riel DIN que protege un circuito." } },
+    "contactor": { "term": { "en": "Contactor", "es": "Contactor" }, "def": { "en": "A switch operated by an electromagnet coil, used to turn loads on and off.", "es": "Un interruptor accionado por una bobina electromagnética, usado para encender y apagar cargas." } },
+    "controlPower": { "term": { "en": "Control power", "es": "Energía de control" }, "def": { "en": "The lower-voltage supply that runs coils, relays, lights and logic.", "es": "La alimentación de menor tensión que hace funcionar bobinas, relés, luces y lógica." } },
+    "dinRail": { "term": { "en": "DIN rail", "es": "Riel DIN" }, "def": { "en": "A standard metal rail that devices clip onto.", "es": "Un riel metálico estándar donde se sujetan los equipos." } },
+    "storedEnergy": { "term": { "en": "Stored energy", "es": "Energía almacenada" }, "def": { "en": "Energy that remains after a source is removed, such as charge held in capacitors.", "es": "Energía que queda después de quitar una fuente, como la carga en los capacitores." } }
+  }
+}

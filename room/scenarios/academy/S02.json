@@ -1,0 +1,172 @@
+{
+ "id": "S02",
+ "version": "1.1-draft",
+ "title": "Unexpected transformer temperature alarm",
+ "level": "LOTO Coordinator · Energy Marshal",
+ "status": "draft · needs review",
+ "minutes": 8,
+ "objectives": [
+  "Hold adjacent work while an abnormal indication is evaluated",
+  "Tell an instrument fault apart from real overheating using qualified, independent checks",
+  "Bring commissioning, operations and the client in before any feed change",
+  "Release suspended work only on evidence and authorization, not schedule"
+ ],
+ "steps": [
+  {
+   "id": "open",
+   "type": "scene",
+   "place": "Transformer row",
+   "where": "2:15 p.m. · Transformer row",
+   "title": "A reading starts to move",
+   "text": "Commissioning is running an integrated test on a newly energized section of Loop Two. The temperature value for XFMR-T07 starts fluctuating on the HMI. A vendor crew is due to open an adjacent breaker cubicle in twenty minutes. Nobody knows yet if this is real overheating, a bad sensor, or a communications fault."
+  },
+  {
+   "id": "d1",
+   "type": "decide",
+   "place": "Transformer row",
+   "title": "Pause 1",
+   "question": "What do you do first?",
+   "options": [
+    {
+     "text": "Let the vendor go ahead. The cubicle is next door, not the transformer.",
+     "critical": true,
+     "next": "conseq1",
+     "feedback": "An adjacent cubicle is not automatically safe. Nobody has shown what it shares with the transformer or what the abnormal condition means."
+    },
+    {
+     "text": "Hold the adjacent work. Bring together commissioning, the electrical lead and operations, and have qualified people compare the HMI with independent indications.",
+     "best": true,
+     "next": "mechcall",
+     "feedback": "Right. You stop assumptions from turning into action and get the right people looking at real evidence."
+    },
+    {
+     "text": "Ask someone to reset the HMI alarm and see if it clears.",
+     "critical": true,
+     "next": "conseq1",
+     "feedback": "Clearing an alarm destroys evidence and proves nothing about the equipment. It could be a real temperature."
+    }
+   ]
+  },
+  {
+   "id": "conseq1",
+   "type": "scene",
+   "place": "Transformer row",
+   "where": "Ten minutes later",
+   "title": "What the shortcut missed",
+   "consequence": true,
+   "text": "The vendor crew is staging at the adjacent cubicle when commissioning radios: the integrated test is still running on this section, and a test source is connected. Nobody had checked. The work is stopped late, with people already at the gear.",
+   "then": "mechcall"
+  },
+  {
+   "id": "mechcall",
+   "type": "scene",
+   "place": "MV aisle",
+   "where": "Call · commissioning and operations",
+   "title": "Cross-team checkpoint",
+   "text": "You call commissioning and operations. Which tests are running on this distribution? Which live loads depend on it? Is any test equipment or temporary source connected? Who can approve a change? Nothing moves until those answers are in."
+  },
+  {
+   "id": "esc",
+   "type": "scene",
+   "place": "MV yard",
+   "where": "New information",
+   "title": "The pressure builds",
+   "text": "Commissioning reports the section is midway through a timed test. Operations says a transfer could keep the live hall's IT load powered, but it would interrupt the test and change what is energized on two other transformers. The vendor says the inspection must happen today."
+  },
+  {
+   "id": "d2",
+   "type": "decide",
+   "place": "MV yard",
+   "title": "Pause 2",
+   "question": "Commissioning can't stop the test safely for another hour, and the transfer hasn't been reviewed. What do you do?",
+   "options": [
+    {
+     "text": "Do the transfer. IT stays powered, so it's fine.",
+     "critical": true,
+     "feedback": "Keeping IT powered isn't the question. An unreviewed transfer in the middle of a test changes what is energized on equipment people may be working near."
+    },
+    {
+     "text": "Keep the inspection on hold. No feed change for the schedule. Re-plan or reschedule until the test, boundaries and authorization are settled.",
+     "best": true,
+     "feedback": "Right. Schedule pressure doesn't change the hazard. Hold until it's proven."
+    },
+    {
+     "text": "Let the vendor open the cubicle door only, without touching anything inside.",
+     "critical": true,
+     "feedback": "Opening an enclosure is access. The boundary isn't verified and the abnormal condition isn't explained."
+    }
+   ]
+  },
+  {
+   "id": "reveal",
+   "type": "scene",
+   "place": "Transformer row",
+   "where": "Instructor reveal",
+   "title": "One possible resolution",
+   "text": "Qualified personnel compare the HMI reading with independent equipment indications and manufacturer-supported diagnostics. In this fictional case they establish the temperature sensor is defective. That was not assumed in advance. The inspection stays held until the test is finished, equipment condition and boundaries are verified, and work authorization is given. The team records findings, approvals and restart conditions."
+  },
+  {
+   "id": "release",
+   "type": "checklist",
+   "place": "Transformer row",
+   "title": "Releasing the suspended work",
+   "question": "What must be in place before the held inspection is released? Select every one that applies.",
+   "items": [
+    {
+     "text": "The abnormal reading explained by qualified, independent checks",
+     "required": true
+    },
+    {
+     "text": "Commissioning test finished or safely separated, and test sources disconnected",
+     "required": true
+    },
+    {
+     "text": "Commissioning test status and other crews accounted for",
+     "required": true
+    },
+    {
+     "text": "Every possible electrical and backfeed source identified for the work boundary",
+     "required": true
+    },
+    {
+     "text": "Documented authorization from the designated authority to release the work",
+     "required": true
+    },
+    {
+     "text": "The alarm has stopped flashing on the HMI",
+     "required": false
+    },
+    {
+     "text": "The vendor confirms they're ready and the window is today only",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "takeaway",
+   "type": "debrief",
+   "place": "Entrance",
+   "title": "Energy Marshall field perspective",
+   "core": "An alarm is a question, not an answer. Hold the work, bring the leads together, let qualified people prove what's real, and never make a feed change just to save the schedule.",
+   "points": [
+    "Which teams had to be consulted? Electrical, commissioning, operations, the client, the vendor and safety.",
+    "Why not transfer to keep the schedule? An unreviewed transfer mid-test changes what is energized around people.",
+    "What released the work? Evidence and authorization, not the vendor's deadline."
+   ]
+  }
+ ],
+ "videos": [
+  {
+   "after": "d1",
+   "title": "An alarm is a question, not an answer",
+   "speaker": "Cody · Energy Marshall Academy",
+   "src": "media/scenarios/S02-video-1.mp4",
+   "points": [
+    "What the energy control specialist sees when an HMI value starts moving.",
+    "Why you hold the work next door before anyone knows the cause.",
+    "How qualified people prove a bad sensor versus a real problem: independent indications, not resetting the alarm.",
+    "Why you never move power just to save a vendor's schedule."
+   ]
+  }
+ ]
+}

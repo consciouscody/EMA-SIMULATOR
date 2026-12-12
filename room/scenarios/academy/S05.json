@@ -1,0 +1,156 @@
+{
+ "id": "S05",
+ "version": "1.0-draft",
+ "title": "UPS maintenance, redundancy risk, undocumented feed",
+ "level": "LOTO Coordinator · Energy Marshal",
+ "status": "draft · needs review",
+ "minutes": 7,
+ "objectives": [
+  "Tell continued power apart from continued redundancy",
+  "Treat an undocumented temporary feed as a stop-work condition",
+  "Lead a documented go/no-go through the designated authority"
+ ],
+ "steps": [
+  {
+   "id": "meet",
+   "type": "scene",
+   "place": "UPS-4.2C",
+   "where": "Morning coordination meeting",
+   "title": "Scheduled work, unexpected risk",
+   "text": "A UPS vendor arrives for scheduled maintenance at an operating data center. The proposed maintenance bypass may leave the critical bus supported by only one effective path. Operations asks whether critical equipment can stay online. The vendor says the window is hard to move."
+  },
+  {
+   "id": "d1",
+   "type": "decide",
+   "place": "UPS-4.2C",
+   "title": "Decision 1",
+   "question": "What do you do?",
+   "options": [
+    {
+     "text": "Approve the bypass. The vendor says the load stays energized.",
+     "critical": true,
+     "next": "approveFeed",
+     "feedback": "An energized load is not a protected load. Staying on means nothing about whether redundancy is still there."
+    },
+    {
+     "text": "Reject the maintenance outright without a review.",
+     "feedback": "Refusing without facts doesn't manage the risk either. The UPS still needs its maintenance, and the decision belongs to the designated authority."
+    },
+    {
+     "text": "Pause approval. Trace the one-line and field conditions, confirm critical load and redundancy exposure, evaluate the window and bring in the affected stakeholders.",
+     "best": true,
+     "next": "walk",
+     "feedback": "Right. You gather facts and run the approved review. You don't invent or carry out a switching sequence yourself."
+    }
+   ]
+  },
+  {
+   "id": "approveFeed",
+   "type": "scene",
+   "place": "UPS-4.2C",
+   "where": "Pre-work walkdown",
+   "title": "What the approval missed",
+   "consequence": true,
+   "text": "Before the vendor starts, the electrical contractor stops you. There's a temporary cable from an earlier project still landed near the bypass cabinet. It isn't on the approved drawing, and the vendor's plan never accounted for it. Your approval was built on an incomplete picture.",
+   "then": "d2"
+  },
+  {
+   "id": "walk",
+   "type": "scene",
+   "place": "UPS-4.2C",
+   "where": "Pre-work walkdown",
+   "title": "The walkdown finds something",
+   "text": "On the walkdown you asked for, the electrical contractor points out a temporary cable from an earlier project. It isn't on the current approved drawing. Its source, destination and status are unknown, and nobody has shown whether it can backfeed the work area."
+  },
+  {
+   "id": "d2",
+   "type": "decide",
+   "place": "UPS-4.2C",
+   "title": "Decision 2",
+   "question": "How do you respond to the temporary feed?",
+   "options": [
+    {
+     "text": "It was for an old project. Treat it as dead.",
+     "critical": true,
+     "feedback": "Assuming is how backfeed injuries happen. Its status isn't proven."
+    },
+    {
+     "text": "Keep the schedule and label it for later investigation.",
+     "critical": true,
+     "feedback": "A label doesn't control energy. The work area may still be exposed."
+    },
+    {
+     "text": "Stop the affected work and secure the area. Notify Operations and authorized electrical personnel. Reconcile drawings with the field, and have qualified people use site-approved methods to identify, isolate, lock, tag and verify every credible source.",
+     "best": true,
+     "feedback": "Right. The feed is a potential hazard, not proof of a backfeed. Only authorized, qualified people verify and isolate it."
+    }
+   ]
+  },
+  {
+   "id": "pressure",
+   "type": "scene",
+   "place": "One-line board",
+   "where": "Go/no-go review",
+   "title": "Time pressure",
+   "text": "The vendor says postponing hurts their schedule. Operations says losing redundancy raises business risk. Your options are to reschedule, get an engineered and approved way to keep the required resilience, or proceed only if every risk is understood and formally accepted by the designated authority."
+  },
+  {
+   "id": "gonogo",
+   "type": "checklist",
+   "place": "One-line board",
+   "title": "Decision 3 · Go/no-go",
+   "question": "Which of these must be documented before the bypass can go ahead? Select every one that applies.",
+   "items": [
+    {
+     "text": "Evidence of the actual source-to-load and bypass paths",
+     "required": true
+    },
+    {
+     "text": "Which critical loads lose redundancy, for how long, and the contingency",
+     "required": true
+    },
+    {
+     "text": "The temporary feed traced, documented and inside the isolation/LOTO boundary",
+     "required": true
+    },
+    {
+     "text": "Stakeholder approvals, the MOP, the risk review and stop-work triggers",
+     "required": true
+    },
+    {
+     "text": "The vendor's word that the bypass is routine",
+     "required": false
+    },
+    {
+     "text": "A temporary workaround the crew agreed on at the cabinet",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "takeaway",
+   "type": "debrief",
+   "place": "Entrance",
+   "title": "Energy Marshall field perspective",
+   "core": "An energized load is not necessarily a protected load. Never approve a redundancy-reducing bypass or declare isolation complete until every credible feed, including temporary backfeeds, is verified and the right people authorize the work.",
+   "points": [
+    "What changed the decision? A feed that wasn't on the drawing.",
+    "Who owned the risk acceptance? The facility's designated authority, not the vendor.",
+    "What evidence was missing? The real power paths and the temporary feed's status."
+   ]
+  }
+ ],
+ "videos": [
+  {
+   "after": "d1",
+   "title": "Energized is not the same as protected",
+   "speaker": "Cody · Energy Marshall Academy",
+   "src": "media/scenarios/S05-video-1.mp4",
+   "points": [
+    "What a maintenance bypass does to redundancy, even when the load stays on.",
+    "Why the vendor's word isn't the approval: the designated authority owns that risk.",
+    "The temporary feed nobody drew: why it stops the job until it is traced and inside the boundary."
+   ]
+  }
+ ]
+}

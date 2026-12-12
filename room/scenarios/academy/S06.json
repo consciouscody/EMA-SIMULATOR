@@ -1,0 +1,167 @@
+{
+ "id": "S06",
+ "version": "1.0-draft",
+ "title": "Conflicting permits: NETA cable testing on Loop 4",
+ "level": "LOTO Coordinator · Energy Marshal",
+ "status": "draft · needs review",
+ "minutes": 9,
+ "objectives": [
+  "Treat a signed permit as paperwork, not proof the work is compatible",
+  "Recognize that a test at one end of a loop can expose people at the other end and in between",
+  "Walk the whole circuit and reconcile simultaneous permits",
+  "Tell 'clearing the path' for a test apart from locking out energy sources"
+ ],
+ "steps": [
+  {
+   "id": "setting",
+   "type": "scene",
+   "place": "MV yard",
+   "where": "MV pad · morning",
+   "title": "Two lineups, one loop",
+   "text": "MVA and MVB sit on the same pad, facing each other (MVSG-A and MVSG-B in this yard). Loop 4 connects eight transformers and runs between the two lineups. Someone standing behind MVB can't see who is working behind MVA."
+  },
+  {
+   "id": "permits",
+   "type": "scene",
+   "place": "MV aisle",
+   "where": "Permit review",
+   "title": "Two signatures",
+   "text": "The testing subcontractor has a permit for NETA acceptance testing of the Loop 4 cables, including an applied-voltage insulation test per the approved test plan. The switchgear manufacturer's field service team has a separate permit to work at the rear of MVA, where part of the same loop is accessible. The energy marshal team, the electrical contractor and safety reviewed both and signed both. Nobody flagged the overlap."
+  },
+  {
+   "id": "freeze",
+   "type": "scene",
+   "place": "MV aisle",
+   "where": "Freeze frame",
+   "title": "Out of sight, same circuit",
+   "text": "The testing crew is preparing to apply test voltage from MVB. The vendor crew is getting ready to open equipment behind MVA. Both permits are signed. The two crews can't see each other."
+  },
+  {
+   "id": "d1",
+   "type": "decide",
+   "place": "MV aisle",
+   "title": "Decision 1",
+   "question": "What do you do right now?",
+   "options": [
+    {
+     "text": "Let both proceed. MVA and MVB are physically separate, and the testers have their own barricade.",
+     "critical": true,
+     "next": "conseq",
+     "feedback": "Geography doesn't establish electrical separation. Test voltage can be present anywhere along Loop 4, including behind MVA."
+    },
+    {
+     "text": "Pause both activities. Confirm whether either has started, using the site stop-work process if exposure is possible. Walk the whole loop and review both permits together before anything is reauthorized.",
+     "best": true,
+     "next": "walk",
+     "feedback": "Right. The signatures didn't make the work compatible. Stop first, then find out."
+    },
+    {
+     "text": "Let the vendor work if they promise to stay behind MVA while testing runs from MVB.",
+     "critical": true,
+     "next": "conseq",
+     "feedback": "Behind MVA could be the same circuit being tested. A promise about where to stand doesn't control test voltage."
+    }
+   ]
+  },
+  {
+   "id": "conseq",
+   "type": "scene",
+   "place": "MV aisle",
+   "where": "Minutes later",
+   "title": "What the signatures hid",
+   "consequence": true,
+   "text": "The test operator is about to apply voltage when the safety lead walks the far end and finds the vendor crew with a rear cover off at MVA, on Loop 4. The test is stopped by radio with seconds to spare. Both crews were following signed permits.",
+   "then": "walk"
+  },
+  {
+   "id": "walk",
+   "type": "scene",
+   "place": "Transformer row",
+   "where": "Joint walkdown",
+   "title": "Walk the whole loop",
+   "text": "With the vendor, the testing subcontractor, the electrical contractor, safety and the commissioning manager, you walk Loop 4 from MVA through all eight transformers to MVB. You check circuit identity, cable terminations, accessible compartments, temporary connections and every point where test voltage could appear, against field labels and the latest drawings."
+  },
+  {
+   "id": "plan",
+   "type": "checklist",
+   "place": "MV aisle",
+   "title": "Decision 2 · Before test voltage is applied",
+   "question": "What must be in place before the test can go ahead? Select every one that applies.",
+   "items": [
+    {
+     "text": "Conflicting work deferred or separated, with who authorizes restart agreed",
+     "required": true
+    },
+    {
+     "text": "A documented 'clear the path' exclusion zone: barriers and signs at both ends and every intermediate exposure point",
+     "required": true
+    },
+    {
+     "text": "Communication between test operators and attendants, and a positive all-clear before voltage",
+     "required": true
+    },
+    {
+     "text": "The test plan covers all energy sources, grounds, discharge and other circuits; any required isolation/LOTO still applies",
+     "required": true
+    },
+    {
+     "text": "After the test, authorized people discharge, ground where required and verify absence of voltage before releasing the zone",
+     "required": true
+    },
+    {
+     "text": "Both permits are signed",
+     "required": false
+    },
+    {
+     "text": "The testing crew's barricade at the MVB end",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "type": "decide",
+   "place": "MV aisle",
+   "title": "Decision 3",
+   "question": "You're not sure the test circuit boundaries are fully understood. What do you do?",
+   "options": [
+    {
+     "text": "Sign off. The test company does this every day.",
+     "critical": true,
+     "feedback": "Your signature says you understand the scope, the affected equipment and how it interacts with other work. If you don't, don't sign."
+    },
+    {
+     "text": "Stop and ask the commissioning manager before signing anything.",
+     "best": true,
+     "feedback": "Right. When unsure, escalate. That's the job, not a weakness."
+    }
+   ]
+  },
+  {
+   "id": "takeaway",
+   "type": "debrief",
+   "place": "Entrance",
+   "title": "Energy Marshall field perspective",
+   "core": "A permit signature is not proof the work is compatible. Walk the whole circuit, reconcile every permit on it, and if you don't understand the test boundaries, stop and ask the commissioning manager.",
+   "points": [
+    "Clearing the path for an intentional test and locking out sources are different controls. Sometimes you need both.",
+    "Which locations had to be checked? Both ends of Loop 4 and all eight transformers.",
+    "What would have caught it? A simultaneous-operations check across every permit on the same circuit."
+   ]
+  }
+ ],
+ "videos": [
+  {
+   "after": "d1",
+   "title": "A signature doesn't make two jobs compatible",
+   "speaker": "Cody · Energy Marshall Academy",
+   "src": "media/scenarios/S06-video-1.mp4",
+   "points": [
+    "What test voltage on a loop means for every termination on that loop, not just the end you can see.",
+    "Why the two crews being out of sight of each other is the danger.",
+    "Walking the whole loop and reading both permits together.",
+    "When you're not sure of the test boundary, you ask the commissioning manager before you sign."
+   ]
+  }
+ ]
+}

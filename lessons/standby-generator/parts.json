@@ -1,0 +1,69 @@
+{
+  "asset": "EMA_PROP_GenericGenset_Standby_v001",
+  "fictional": true,
+  "parts": [
+    {
+      "id": "enclosure", "n": 1, "color": "#c9d2cf", "explode": [0, 3.6, 0], "pin": [1.55, 2.25, 0.8],
+      "name": { "en": "Weather enclosure", "es": "Gabinete de intemperie" },
+      "purpose": { "en": "A steel housing that shields the generator set from weather and lowers the noise it makes.", "es": "Una carcasa de acero que protege el grupo electrógeno de la intemperie y reduce el ruido que produce." },
+      "notice": { "en": "Side louvers let air in. Access doors open directly onto hot and moving parts.", "es": "Las rejillas laterales dejan entrar aire. Las puertas de acceso abren directamente hacia partes calientes y en movimiento." },
+      "relation": { "en": "Surrounds every other part. Air flows in through the louvers and out through the radiator end.", "es": "Rodea todas las demás partes. El aire entra por las rejillas y sale por el extremo del radiador." },
+      "term": "enclosure"
+    },
+    {
+      "id": "radiator", "n": 2, "color": "#7f8c93", "explode": [-1.3, 0.2, 0],
+      "name": { "en": "Radiator", "es": "Radiador" },
+      "purpose": { "en": "Part of the engine package at the far end of the enclosure. It is mechanical equipment, not part of energy control work.", "es": "Parte del paquete del motor en el extremo del gabinete. Es equipo mecánico, no forma parte del trabajo de control de energía." },
+      "notice": { "en": "A large finned core with moving parts behind it. It can start without warning when the generator auto-starts.", "es": "Un núcleo grande con aletas y partes móviles detrás. Puede arrancar sin aviso cuando el generador arranca automáticamente." },
+      "relation": { "en": "Mounted to the engine end of the enclosure. Keep clear when the generator is in auto.", "es": "Montado en el extremo del motor del gabinete. Mantente alejado cuando el generador está en automático." }
+    },
+    {
+      "id": "engine", "n": 3, "color": "#5f8784", "explode": [0, 0.75, 0],
+      "name": { "en": "Engine", "es": "Motor" },
+      "purpose": { "en": "Burns fuel and turns its chemical energy into rotation at the crankshaft. It is the generator's prime mover.", "es": "Quema combustible y convierte su energía química en rotación en el cigüeñal. Es el motor primario del generador." },
+      "notice": { "en": "The large block in the middle. Its flywheel end bolts directly to the alternator.", "es": "El bloque grande en el centro. Su extremo del volante se atornilla directamente al alternador." },
+      "relation": { "en": "Draws fuel from the base tank, sends heat to the radiator, sends exhaust to the silencer and turns the alternator.", "es": "Toma combustible del tanque de la base, envía calor al radiador, envía los gases de escape al silenciador y hace girar el alternador." },
+      "term": "primeMover"
+    },
+    {
+      "id": "alternator", "n": 4, "color": "#8aa4b4", "explode": [1.35, 0.2, 0],
+      "name": { "en": "Alternator", "es": "Alternador" },
+      "purpose": { "en": "Turns the engine's rotation into electricity. A spinning magnetic field passes the stationary windings and creates alternating current.", "es": "Convierte la rotación del motor en electricidad. Un campo magnético giratorio pasa frente a los devanados fijos y genera corriente alterna." },
+      "notice": { "en": "The round housing in line with the engine. Both share one shaft line, so they always turn together.", "es": "La carcasa redonda alineada con el motor. Ambos comparten la misma línea de eje, así que siempre giran juntos." },
+      "relation": { "en": "Driven by the engine. Its output leads go to the output circuit breaker.", "es": "Es impulsado por el motor. Sus cables de salida van al interruptor de salida." },
+      "term": "alternator"
+    },
+    {
+      "id": "breaker", "n": 5, "color": "#b5ad9c", "explode": [1.35, 0.2, 0.95],
+      "name": { "en": "Output circuit breaker", "es": "Interruptor de salida" },
+      "purpose": { "en": "Protects the alternator and its output cables by opening the circuit when too much current flows.", "es": "Protege el alternador y sus cables de salida abriendo el circuito cuando circula demasiada corriente." },
+      "notice": { "en": "A separate box mounted on the generating end, with an operating handle on the front.", "es": "Una caja separada montada en el extremo generador, con una manija de operación al frente." },
+      "relation": { "en": "Sits between the alternator and the cables that leave the enclosure. It is one place the output can be disconnected. Real isolation points always come from the site's approved procedure.", "es": "Está entre el alternador y los cables que salen del gabinete. Es un lugar donde se puede desconectar la salida. Los puntos de aislamiento reales siempre vienen del procedimiento aprobado del sitio." },
+      "term": "circuitBreaker"
+    },
+    {
+      "id": "control", "n": 6, "color": "#d8d2c3", "explode": [1.9, 0.95, 0.55],
+      "name": { "en": "Control panel", "es": "Panel de control" },
+      "purpose": { "en": "Starts and stops the set, watches temperatures and pressures, and shows alarms.", "es": "Arranca y detiene el grupo, vigila temperaturas y presiones, y muestra alarmas." },
+      "notice": { "en": "A display, indicator lights and a mode selector. In automatic mode the generator can start by itself when normal power is lost.", "es": "Una pantalla, luces indicadoras y un selector de modo. En modo automático el generador puede arrancar solo cuando se pierde la energía normal." },
+      "relation": { "en": "Wired to sensors on the engine and alternator, and to the output breaker.", "es": "Está cableado a sensores en el motor y el alternador, y al interruptor de salida." },
+      "term": "autoStart"
+    },
+    {
+      "id": "exhaust", "n": 7, "color": "#9b968c", "explode": [0, 1.45, 0],
+      "name": { "en": "Exhaust silencer", "es": "Silenciador de escape" },
+      "purpose": { "en": "Quiets the engine's exhaust and carries the hot gases out of the enclosure.", "es": "Reduce el ruido del escape del motor y lleva los gases calientes fuera del gabinete." },
+      "notice": { "en": "A large cylinder near the roof with a pipe that exits upward. It stays hot long after the engine stops.", "es": "Un cilindro grande cerca del techo con un tubo que sale hacia arriba. Permanece caliente mucho después de que el motor se detiene." },
+      "relation": { "en": "Connected to the engine's exhaust outlet by a short pipe.", "es": "Está conectado a la salida de escape del motor por un tubo corto." },
+      "term": "silencer"
+    },
+    {
+      "id": "base", "n": 8, "color": "#4e5d6c", "explode": [0, 0, 0], "pin": [-1.45, 0.32, 0.66],
+      "name": { "en": "Base fuel tank", "es": "Base con tanque de combustible" },
+      "purpose": { "en": "A steel skid that carries and aligns everything above it. This one has a fuel tank built in.", "es": "Un patín de acero que sostiene y alinea todo lo que está encima. Este tiene un tanque de combustible integrado." },
+      "notice": { "en": "The long, low box under the engine and alternator, with lifting points at the corners.", "es": "La caja larga y baja debajo del motor y el alternador, con puntos de izaje en las esquinas." },
+      "relation": { "en": "Supplies fuel to the engine and holds the engine and alternator in line.", "es": "Suministra combustible al motor y mantiene alineados el motor y el alternador." },
+      "term": "baseTank"
+    }
+  ]
+}

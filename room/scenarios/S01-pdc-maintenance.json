@@ -1,0 +1,154 @@
+{
+  "id": "S01",
+  "profile": "catcher",
+  "title": "XFMR-A maintenance, USB-A rides the catcher",
+  "status": "draft",
+  "reviewer": null,
+  "workOrder": "Fictional work order WO-0001: XFMR-A is due for maintenance. USB-A and everything it feeds must stay online on the catcher while the transformer is out.",
+  "steps": [
+    {
+      "type": "brief",
+      "title": "Your task",
+      "body": "Every task starts at the one-line. Find the equipment, how it is normally fed, and every other way power can reach it. On a catcher site, that includes the catcher busways. This drawing is fictional and for training only."
+    },
+    {
+      "type": "trace",
+      "title": "Trace the normal feed to MSDB-A",
+      "body": "Tap the equipment in order, from the utility down to MSDB-A.",
+      "path": [
+        "UA",
+        "TXA",
+        "USBA",
+        "ATSA",
+        "MSDBA"
+      ],
+      "hints": [
+        "Start at the utility source for block A.",
+        "Next: what steps the medium voltage down to 480 V?",
+        "Next: the switchboard that transformer feeds.",
+        "Next: the transfer switch fed from USB-A.",
+        "Finish at MSDB-A."
+      ]
+    },
+    {
+      "type": "find",
+      "title": "Spot the catcher pickup",
+      "body": "Find the normally open device that lets the catcher carry USB-A's bus when XFMR-A is out.",
+      "targets": [
+        "USBA-MC1"
+      ],
+      "decoys": {
+        "MCBG-A": "That is N.O. too, but it brings in GEN-A, not the catcher.",
+        "COPA-M2": "That ties COP-A to catcher busway-2. It feeds COP-A, not USB-A.",
+        "ATSE-A": "That moves only the ATS load to COP-A. USB-A's bus and the UPS would still be without a source.",
+        "MCBG-C1": "That is the catcher's own generator main."
+      },
+      "wrong": "That device is normally closed. Normally open devices are drawn hollow and marked N.O.",
+      "done": "USB-A's catcher main ties catcher busway-1 to USB-A's bus. With MCBU-A open, closing it lets the catcher carry the whole block."
+    },
+    {
+      "type": "choice",
+      "title": "What does the catcher cost you?",
+      "question": "Catcher-1 is now carrying USB-A. What changed for the rest of the site?",
+      "options": [
+        "Catcher-1 is busy. If another block on busway-1 loses its source, catcher-1 can't catch it",
+        "Nothing. The catcher can carry every block at once",
+        "USB-A now has two sources",
+        "COP-A lost power"
+      ],
+      "answer": 0,
+      "explain": "A catcher is reserve capacity for one block at a time. While it carries USB-A, it is no longer standing by for the others on busway-1. Catcher-2 is still free on busway-2."
+    },
+    {
+      "type": "transfer",
+      "title": "Move the load, don't shut it off",
+      "body": "XFMR-A needs to be dead for maintenance, but nothing it feeds is allowed to go down. Use the normally open (N.O.) catcher main to move USB-A onto catcher busway-1, then isolate XFMR-A. Tap breakers to open and close them. The kirk keys stop you from putting two sources on one bus.",
+      "isolate": "TXA",
+      "keepLive": [
+        "PDCA",
+        "MSDBA"
+      ],
+      "battery": {
+        "UPSA": [
+          "PDCA"
+        ]
+      },
+      "interlocks": [
+        [
+          "MCBU-A",
+          "USBA-MC1"
+        ],
+        [
+          "COPA-M1",
+          "COPA-M2"
+        ],
+        [
+          "ATSN-A",
+          "ATSE-A"
+        ]
+      ],
+      "ats": [
+        {
+          "label": "ATS-A",
+          "normal": "ATSN-A",
+          "alt": "ATSE-A",
+          "normalFrom": "USBA",
+          "altFrom": "COPA",
+          "altName": "COP-A"
+        }
+      ],
+      "done": "XFMR-A is dead and every load is fed. USB-A now rides the catcher.",
+      "explain": "This is the point of normally open devices. The work gets done and the customer never loses power. The UPS battery carried the IT load through the short gap while the source changed, and the ATS moved MSDB-A's loads to COP-A by itself. On site, every one of these moves is on an approved MOP, and the switching is done by the people it names."
+    },
+    {
+      "type": "state",
+      "title": "Hypothetical state A",
+      "body": "Read the breaker positions on the board. Open devices are hollow, closed devices are solid.",
+      "state": {
+        "VFI-A": "open",
+        "MCBU-A": "open",
+        "USBA-MC1": "closed"
+      },
+      "equipment": "TXA",
+      "equipmentName": "XFMR-A",
+      "flagOptions": [
+        "XFMR-A is dead on both sides. USB-A rides catcher-1, which can't catch another block until this is undone.",
+        "USB-A lost power.",
+        "XFMR-A is backfed from USB-A.",
+        "Nothing to flag."
+      ],
+      "flagAnswer": 0,
+      "explain": "The MV switch is open above XFMR-A and MCBU-A is open below it, so there is no path in. USB-A, UPS-A and the ATS ride on catcher-1 through the catcher main."
+    },
+    {
+      "type": "state",
+      "title": "Hypothetical state B",
+      "body": "Same task, different board. Read every breaker, not just the one above the transformer.",
+      "state": {
+        "VFI-A": "open",
+        "MCBU-A": "closed",
+        "USBA-MC1": "closed"
+      },
+      "equipment": "TXA",
+      "equipmentName": "XFMR-A",
+      "flagOptions": [
+        "Backfeed: catcher-1 energizes XFMR-A from the 480 V side through MCBU-A. The transformer is live and cannot be released.",
+        "Nothing to flag. The MV switch is open.",
+        "USB-A lost power.",
+        "Catcher-1 is offline."
+      ],
+      "flagAnswer": 0,
+      "explain": "Opening the MV switch is not enough. With MCBU-A and the catcher main both closed, power flows backward through MCBU-A into the transformer's low side, and the transformer steps it back up to medium voltage. The kirk-key interlock is meant to prevent this. If a drawing or field condition ever shows it, stop and flag it."
+    },
+    {
+      "type": "debrief",
+      "title": "What to take with you",
+      "points": [
+        "The one-line is the reference for every task. Find the equipment, its normal feed, and every other way power can reach it.",
+        "On a catcher site, every USB has an N.O. catcher main and every COP has one N.C. and one N.O. main to the two busways.",
+        "Isolated means no path from any source, including backward through a transformer.",
+        "Before anyone works on XFMR-A, it gets a live-dead-live test at the point of work."
+      ]
+    }
+  ]
+}

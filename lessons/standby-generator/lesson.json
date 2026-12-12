@@ -1,0 +1,77 @@
+{
+  "id": "EMA_LESSON_StandbyGenerator_v001",
+  "asset": "EMA_PROP_GenericGenset_Standby_v001",
+  "title": { "en": "Inside a standby generator", "es": "Por dentro de un generador de respaldo" },
+  "module": { "en": "Backup power awareness", "es": "Conciencia sobre energía de respaldo" },
+  "equipmentTag": "EMA-TRN-GEN-01",
+  "review": {
+    "status": "draft",
+    "trainingOnly": true,
+    "reviewer": null,
+    "reviewedOn": null,
+    "note": "AI-drafted content. A named human reviewer must approve before publication."
+  },
+  "objectives": {
+    "en": ["Name the eight main parts of a standby generator set.", "Explain in plain words what each part does.", "Describe how energy moves from fuel to electrical output."],
+    "es": ["Nombrar las ocho partes principales de un grupo electrógeno de respaldo.", "Explicar con palabras sencillas qué hace cada parte.", "Describir cómo se mueve la energía del combustible a la salida eléctrica."]
+  },
+  "steps": [
+    {
+      "id": "intro", "section": "overview", "explode": false, "objectives": true,
+      "title": { "en": "Meet the training generator", "es": "Conoce el generador de entrenamiento" },
+      "body": { "en": "This is a fictional, generic standby generator set built only for training. It does not match any real site or product. You'll learn its main parts and how energy moves through it.", "es": "Este es un grupo electrógeno de respaldo ficticio y genérico, hecho solo para entrenamiento. No corresponde a ningún sitio ni producto real. Aprenderás sus partes principales y cómo se mueve la energía a través de él." }
+    },
+    {
+      "id": "sections", "section": "overview", "explode": false,
+      "title": { "en": "Four main sections", "es": "Cuatro secciones principales" },
+      "body": { "en": "Engine end: the radiator and the engine. Generating end: the alternator, output breaker and controls. Support: the base tank and the enclosure. Drag to turn the model, and tap a numbered pin to look closer.", "es": "Extremo del motor: el radiador y el motor. Extremo generador: el alternador, el interruptor de salida y los controles. Soporte: el tanque de base y el gabinete. Arrastra para girar el modelo y toca un número para ver más de cerca." }
+    },
+    { "id": "part-enclosure", "section": "components", "focus": "enclosure", "explode": true },
+    { "id": "part-radiator", "section": "components", "focus": "radiator", "explode": true },
+    { "id": "part-engine", "section": "components", "focus": "engine", "explode": true },
+    { "id": "part-alternator", "section": "components", "focus": "alternator", "explode": true },
+    { "id": "part-breaker", "section": "components", "focus": "breaker", "explode": true },
+    { "id": "part-control", "section": "components", "focus": "control", "explode": true },
+    { "id": "part-exhaust", "section": "components", "focus": "exhaust", "explode": true },
+    { "id": "part-base", "section": "components", "focus": "base", "explode": true },
+    {
+      "id": "flow-1", "section": "flow", "flow": 1, "explode": false,
+      "title": { "en": "From fuel to motion", "es": "Del combustible al movimiento" },
+      "body": { "en": "Fuel from the base tank burns inside the engine. The engine turns that chemical energy into rotation.", "es": "El combustible del tanque de la base se quema dentro del motor. El motor convierte esa energía química en rotación." }
+    },
+    {
+      "id": "flow-2", "section": "flow", "flow": 2, "explode": false,
+      "title": { "en": "From motion to electricity", "es": "Del movimiento a la electricidad" },
+      "body": { "en": "The shaft turns the alternator, which produces electricity. The power passes through the output breaker and leaves the enclosure. This is a concept view only: no real values and no switching steps.", "es": "El eje hace girar el alternador, que produce electricidad. La energía pasa por el interruptor de salida y sale del gabinete. Esta es solo una vista conceptual: sin valores reales ni pasos de maniobra." }
+    },
+    {
+      "id": "recall", "section": "recall", "quiz": true, "explode": false,
+      "title": { "en": "Recall check", "es": "Repaso" },
+      "body": { "en": "Two quick questions. Pick an answer for each, then check.", "es": "Dos preguntas rápidas. Elige una respuesta para cada una y luego revisa." }
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1", "answer": 1,
+      "prompt": { "en": "Which part turns the engine's rotation into electricity?", "es": "¿Qué parte convierte la rotación del motor en electricidad?" },
+      "options": { "en": ["Radiator", "Alternator", "Control panel", "Base fuel tank"], "es": ["Radiador", "Alternador", "Panel de control", "Base con tanque de combustible"] },
+      "explain": { "en": "The alternator. The engine supplies rotation, and the alternator converts it into alternating current.", "es": "El alternador. El motor aporta la rotación y el alternador la convierte en corriente alterna." }
+    },
+    {
+      "id": "q2", "answer": 0,
+      "prompt": { "en": "Why can a generator in automatic mode be a surprise hazard?", "es": "¿Por qué un generador en modo automático puede ser un peligro inesperado?" },
+      "options": { "en": ["It can start by itself when normal power is lost", "It runs only when someone presses start", "Automatic mode keeps the exhaust cool"], "es": ["Puede arrancar solo cuando se pierde la energía normal", "Solo funciona cuando alguien presiona arrancar", "El modo automático mantiene frío el escape"] },
+      "explain": { "en": "In automatic mode the controls can start the engine without anyone at the unit. Site procedures decide how a generator is secured before work.", "es": "En modo automático los controles pueden arrancar el motor sin nadie en la unidad. Los procedimientos del sitio deciden cómo se asegura un generador antes de trabajar." }
+    }
+  ],
+  "glossary": {
+    "enclosure": { "term": { "en": "Enclosure", "es": "Gabinete" }, "def": { "en": "A protective housing around equipment.", "es": "Una carcasa protectora alrededor del equipo." } },
+    "primeMover": { "term": { "en": "Prime mover", "es": "Motor primario" }, "def": { "en": "The machine that supplies rotation to a generator. Here, the engine.", "es": "La máquina que da rotación a un generador. Aquí, el motor." } },
+    "alternator": { "term": { "en": "Alternator", "es": "Alternador" }, "def": { "en": "A machine that makes alternating current from rotation, using a rotor and a stator.", "es": "Una máquina que produce corriente alterna a partir de rotación, usando un rotor y un estator." } },
+    "stator": { "term": { "en": "Stator", "es": "Estator" }, "def": { "en": "The stationary windings in an alternator, where the electricity is produced.", "es": "Los devanados fijos de un alternador, donde se produce la electricidad." } },
+    "circuitBreaker": { "term": { "en": "Circuit breaker", "es": "Interruptor automático" }, "def": { "en": "A device that opens a circuit automatically on overload or fault, and can also be opened by hand.", "es": "Un dispositivo que abre un circuito automáticamente por sobrecarga o falla, y que también se puede abrir manualmente." } },
+    "autoStart": { "term": { "en": "Automatic start", "es": "Arranque automático" }, "def": { "en": "A mode where the generator starts on its own when it senses a loss of normal power.", "es": "Un modo en el que el generador arranca solo al detectar la pérdida de la energía normal." } },
+    "silencer": { "term": { "en": "Silencer", "es": "Silenciador" }, "def": { "en": "A muffler that reduces exhaust noise.", "es": "Un mofle que reduce el ruido del escape." } },
+    "baseTank": { "term": { "en": "Base tank", "es": "Tanque de base" }, "def": { "en": "A fuel tank built into the skid under a generator.", "es": "Un tanque de combustible integrado en el patín debajo de un generador." } }
+  }
+}

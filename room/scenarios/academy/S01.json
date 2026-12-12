@@ -1,0 +1,158 @@
+{
+ "id": "S01",
+ "version": "1.1-draft",
+ "title": "Transformer access while Data Hall 1 stays live",
+ "level": "Switcher Foundations · Module 05",
+ "status": "draft · needs review",
+ "minutes": 6,
+ "objectives": [
+  "Hold a request until drawings, field status, every potential source and live-hall impacts are confirmed",
+  "Coordinate with commissioning, operations and the client before any change to the distribution",
+  "Recognize conflicting test activity as a stop condition",
+  "Stop and reschedule when safe conditions can't be proven"
+ ],
+ "steps": [
+  {
+   "id": "huddle",
+   "type": "scene",
+   "place": "One-line board",
+   "where": "Morning coordination meeting",
+   "title": "The request",
+   "text": "It is the morning coordination meeting. Data Hall 1 is operating, while Phase 2 remains under construction. A transformer vendor requests access to three Phase 2 units after a communications issue."
+  },
+  {
+   "id": "dependency",
+   "type": "scene",
+   "place": "CPP-XFMR-4.2C",
+   "where": "Electrical corridor",
+   "title": "The hidden dependency",
+   "text": "Opening the nearest feeder might appear simple. But an operating hall may depend on parts of this distribution network, and alternate or test sources may create unexpected exposure."
+  },
+  {
+   "id": "d1",
+   "type": "decide",
+   "place": "CPP-XFMR-4.2C",
+   "title": "Decision 1",
+   "question": "Before anyone authorizes access, what would you verify first, and who needs to be involved?",
+   "options": [
+    {
+     "text": "Open the closest feeder and allow access.",
+     "critical": true,
+     "feedback": "This overlooks unknown sources and the live hall's dependencies. Nobody has shown what that feeder serves or what else can feed those units."
+    },
+    {
+     "text": "Hold the affected work. Confirm drawings and field status, all potential sources, live-hall impacts, stakeholders and who has approval authority.",
+     "best": true,
+     "feedback": "Right. This is the safe planning decision. It is not permission to switch or touch equipment."
+    },
+    {
+     "text": "Check the HMI. If it shows the units off, proceed.",
+     "critical": true,
+     "feedback": "A screen is a clue, not proof. It doesn't account for every source, test equipment or stored energy."
+    }
+   ]
+  },
+  {
+   "id": "mech",
+   "type": "scene",
+   "place": "Controls wall",
+   "where": "Call · operations and commissioning",
+   "title": "Who else is on this distribution?",
+   "text": "You call operations and the commissioning lead. Which live-hall loads depend on the affected distribution right now? Which tests are scheduled on it today? Who has the authority to approve taking any of it out?"
+  },
+  {
+   "id": "conflict",
+   "type": "scene",
+   "place": "ATS lineup",
+   "where": "Construction corridor",
+   "title": "Conflicting activity",
+   "text": "Commissioning is partway through a timed test. A generator vendor is preparing adjacent cable insulation testing. Uncoordinated activities could introduce additional energy and confusion about safe boundaries."
+  },
+  {
+   "id": "d2",
+   "type": "decide",
+   "place": "ATS lineup",
+   "title": "Decision 2",
+   "question": "Commissioning can't yet confirm the generator test is stopped, and nobody has verified the status of the alternate source. The vendor wants access before shift change. Do you proceed?",
+   "options": [
+    {
+     "text": "Proceed. An alternate electrical feed exists, so the hall stays up.",
+     "critical": true,
+     "feedback": "An alternate feed keeps the hall up. It does nothing to prove the vendor's work area is dead, and the test in progress is still a possible source."
+    },
+    {
+     "text": "Keep the work on hold. Stop or separate the conflicting test, confirm every source and get operations and client approval, or reschedule.",
+     "best": true,
+     "feedback": "Right. The pressure is the schedule, not the hazard. Hold until it's proven."
+    },
+    {
+     "text": "Let the vendor start on one unit while commissioning finishes the test.",
+     "feedback": "Partial starts still expose workers to the same unknowns. One unit is still an unverified isolation."
+    }
+   ]
+  },
+  {
+   "id": "gonogo",
+   "type": "checklist",
+   "place": "One-line board",
+   "title": "Before this work can go",
+   "question": "Which of these must be in hand before access is approved? Select every one that applies.",
+   "items": [
+    {
+     "text": "Current one-line reconciled with field conditions",
+     "required": true
+    },
+    {
+     "text": "Every potential source identified, including generator, remote and test sources",
+     "required": true
+    },
+    {
+     "text": "Live-hall load impact reviewed and approved by operations and the client",
+     "required": true
+    },
+    {
+     "text": "Conflicting commissioning and insulation testing coordinated",
+     "required": true
+    },
+    {
+     "text": "Switching and LOTO controlled by qualified, authorized people under the site procedure",
+     "required": true
+    },
+    {
+     "text": "The vendor's verbal assurance that the units are off",
+     "required": false
+    },
+    {
+     "text": "A green light on the transformer's status screen",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "takeaway",
+   "type": "debrief",
+   "place": "Entrance",
+   "title": "Energy Marshall field perspective",
+   "core": "A good Energy Marshal does not rush to open a breaker. Coordinate across trades. Confirm the real system and its consequences. Authorize only after qualified review. When safe conditions cannot be proven, stop and reschedule.",
+   "points": [
+    "What changed the decision? The live hall and the test in progress, not the transformer itself.",
+    "Who owned the risk? Operations, the client and the designated approval authority, after qualified review.",
+    "What evidence was missing? Field status of every source, including test sources."
+   ]
+  }
+ ],
+ "videos": [
+  {
+   "after": "d1",
+   "title": "Why we don't open the closest feeder",
+   "speaker": "Cody · Energy Marshall Academy",
+   "src": "media/scenarios/S01-video-1.mp4",
+   "points": [
+    "What just happened in that meeting, and why it's a normal day on an active site.",
+    "The live hall shares this distribution. Opening the 'obvious' feeder can reach things nobody named in the request.",
+    "What you check first: the one-line against the field, every source (normal, alternate, generator, test, temporary) and who has approval authority.",
+    "Why holding the work is the professional answer, not the slow one."
+   ]
+  }
+ ]
+}

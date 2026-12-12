@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}html,body{margin:0}body{font:14px system-ui,sans-serif}</style>
+</head><body>
+<title>Inside a Dry-Type Transformer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: technical lesson sheet. Header strip with progress, 3D work area left, one lesson card right; stacks on phones. Single warm-neutral look by design. */
+:root {
+  --canvas: #ebe7de;
+  --paper: #f8f6f1;
+  --ink: #1b2a41;
+  --ink-2: #4b5870;
+  --line: #d3ccbe;
+  --accent: #3f7f7a;
+  --accent-soft: #dde9e6;
+  --hi: #f0662b;
+  --hi-ink: #a8400f;
+  --ok: #2f7d4f;
+  --warn: #9a5b00;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { background: var(--canvas); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 20px; }
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--hi); outline-offset: 2px; }
+
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: end; padding-block: 4px 12px; border-bottom: 2px solid var(--ink); }
+.eyebrow { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.top h1 { margin: 2px 0 0; font: 700 clamp(24px, 3.4vw, 34px)/1.05 var(--f-display); letter-spacing: -0.01em; text-wrap: balance; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.chip { font: 600 12px/1 var(--f-mono); letter-spacing: 0.03em; padding: 7px 9px; border-radius: 3px; border: 1px solid var(--ink); white-space: nowrap; }
+.chip.train { background: var(--ink); color: var(--paper); }
+.chip.draft { border-style: dashed; color: var(--warn); border-color: var(--warn); }
+.chip.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+.lang { border: 1px solid var(--ink); border-radius: 3px; background: var(--paper); padding: 6px 8px; font: 600 13px/1 var(--f-body); }
+.progress { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+.bar { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.4s ease; }
+.progress span { font: 500 12.5px/1 var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 16px; margin-top: 14px; align-items: start; }
+.viewer { min-width: 0; display: grid; gap: 10px; }
+.stage { position: relative; height: clamp(360px, calc(100vh - 290px), 760px); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.stage:focus-visible { outline-offset: -3px; }
+.pins, .flowtags { position: absolute; inset: 0; pointer-events: none; }
+.pin { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); font: 700 14px/1 var(--f-display); pointer-events: auto; cursor: pointer; display: grid; place-items: center; box-shadow: 0 1px 0 rgba(27,42,65,0.25); transition: background 0.15s, color 0.15s, transform 0.15s; }
+.pin:hover { transform: scale(1.08); }
+.pin[aria-pressed="true"] { background: var(--hi); border-color: var(--hi-ink); color: #fff; transform: scale(1.15); }
+.pin.dim { opacity: 0.45; }
+.tag { position: absolute; transform: translate(-50%, -100%); font: 600 12px/1.2 var(--f-mono); background: var(--ink); color: var(--paper); padding: 5px 7px; border-radius: 3px; white-space: nowrap; }
+.tag::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
+.stagebar { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+.stagebar > * { pointer-events: auto; }
+.tool { background: var(--paper); border: 1px solid var(--ink); border-radius: 4px; padding: 8px 12px; min-height: 40px; font: 600 14px/1 var(--f-display); cursor: pointer; }
+.tool:hover { background: var(--accent-soft); }
+.tool[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.stamp { position: absolute; left: 10px; bottom: 8px; font: 500 11px/1.3 var(--f-mono); color: var(--ink-2); pointer-events: none; }
+.flownote { position: absolute; right: 10px; bottom: 8px; font: 600 11.5px/1.3 var(--f-mono); color: var(--accent); }
+.fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-2); }
+
+.parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.parts button { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; cursor: pointer; font: 500 14.5px/1.2 var(--f-body); }
+.parts button b { flex: 0 0 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font: 700 13px/1 var(--f-display); }
+.parts button:hover { border-color: var(--ink); }
+.parts button[aria-pressed="true"] { border-color: var(--hi-ink); background: #fde6da; }
+.parts button[aria-pressed="true"] b { background: var(--hi); border-color: var(--hi-ink); color: #fff; }
+
+.lesson { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; display: grid; min-width: 0; position: sticky; top: 12px; }
+.map { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+.map button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 4px 8px; cursor: pointer; font: 600 12.5px/1.15 var(--f-display); color: var(--ink-2); display: grid; gap: 4px; justify-items: center; text-align: center; }
+.map button i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; }
+.map button.done i { background: var(--accent); border-color: var(--accent); }
+.map button.current { color: var(--ink); border-bottom-color: var(--hi); }
+.map button.current i { background: var(--hi); border-color: var(--hi); }
+.card { padding: 16px 18px 6px; display: grid; gap: 10px; min-width: 0; }
+.card .eyebrow b { color: var(--hi-ink); font-weight: 600; }
+.card h2 { margin: 0; font: 700 26px/1.1 var(--f-display); text-wrap: balance; display: flex; gap: 10px; align-items: center; }
+.card h2 .num { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--hi); color: #fff; display: grid; place-items: center; font-size: 17px; }
+.card p { margin: 0; max-width: 62ch; }
+.card ul.obj { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.facts { display: grid; gap: 10px; margin: 2px 0 0; }
+.facts div { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
+.facts dt { font: 600 12px/1.3 var(--f-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+.facts dd { margin: 2px 0 0; }
+.termchip { justify-self: start; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 600 13px/1 var(--f-body); cursor: pointer; }
+.quiz { display: grid; gap: 14px; }
+.quiz fieldset { border: 1px solid var(--line); border-radius: 5px; padding: 10px 12px 12px; margin: 0; display: grid; gap: 6px; }
+.quiz legend { font-weight: 600; padding: 0 4px; }
+.quiz label { display: flex; gap: 8px; align-items: flex-start; padding: 6px 4px; border-radius: 4px; cursor: pointer; }
+.quiz label:hover { background: var(--accent-soft); }
+.quiz input { margin-top: 4px; accent-color: var(--accent); }
+.quiz .res { font-size: 14.5px; padding: 8px 10px; border-radius: 4px; }
+.quiz .res.ok { background: #e1f0e6; color: #1d5a35; }
+.quiz .res.no { background: #fde6da; color: #8a3410; }
+.stepnav { display: flex; gap: 8px; align-items: center; padding: 12px 18px 16px; flex-wrap: wrap; }
+.stepnav .spacer { flex: 1; }
+.navbtn { min-height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--ink); background: var(--paper); font: 600 15px/1 var(--f-display); cursor: pointer; }
+.navbtn.primary { background: var(--ink); color: var(--paper); }
+.navbtn:disabled { opacity: 0.35; cursor: default; }
+.navbtn.ghost { border-color: var(--line); font-size: 14px; }
+details.gloss { border-top: 1px solid var(--line); padding: 10px 18px 14px; }
+details.gloss summary { cursor: pointer; font: 600 14px/1.4 var(--f-display); }
+details.gloss dl { margin: 10px 0 0; display: grid; gap: 8px; }
+details.gloss dt { font-weight: 600; }
+details.gloss dt.flash { color: var(--hi-ink); }
+details.gloss dd { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+.review { padding: 10px 18px 14px; border-top: 1px solid var(--line); font: 500 12px/1.45 var(--f-mono); color: var(--ink-2); }
+
+@media (max-width: 880px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .lesson { position: static; }
+  .stage { height: clamp(300px, 52vh, 520px); }
+  .top { grid-template-columns: minmax(0, 1fr); }
+  .meta { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="top">
+  <div>
+    <div class="eyebrow" id="module"></div>
+    <h1 id="title"></h1>
+  </div>
+  <div class="meta">
+    <span class="chip train" id="trainChip"></span>
+    <span class="chip draft" id="draftChip"></span>
+    <span class="chip done" id="doneChip" hidden></span>
+    <label class="visually-hidden" for="lang" style="position:absolute;left:-9999px">Language</label>
+    <select class="lang" id="lang"><option value="en">English</option><option value="es">Español</option></select>
+  </div>
+  <div class="progress"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i></i></div><span id="stepCount"></span></div>
+</header>
+
+<main class="wrap">
+  <section class="viewer">
+    <div class="stage" id="stage" tabindex="0">
+      <div class="stagebar">
+        <button class="tool" id="explodeBtn" aria-pressed="false"></button>
+        <button class="tool" id="resetBtn"></button>
+      </div>
+      <div class="flowtags" id="flowtags"></div>
+      <div class="pins" id="pins"></div>
+      <div class="stamp" id="stamp"></div>
+      <div class="flownote" id="flownote" hidden></div>
+    </div>
+    <ol class="parts" id="partList"></ol>
+  </section>
+
+  <aside class="lesson" aria-live="polite">
+    <nav class="map" id="map"></nav>
+    <article class="card" id="card"></article>
+    <div class="stepnav">
+      <button class="navbtn" id="prev"></button>
+      <button class="navbtn ghost" id="speak" hidden aria-pressed="false"></button>
+      <span class="spacer"></span>
+      <button class="navbtn primary" id="next"></button>
+    </div>
+    <details class="gloss" id="gloss"><summary id="glossTitle"></summary><dl id="glossList"></dl></details>
+    <div class="review" id="review"></div>
+  </aside>
+</main>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const UI = {
+  en: {
+    training: 'Training only · fictional equipment', draft: 'Draft · awaiting human review', complete: 'Lesson complete',
+    explode: 'Explode', assemble: 'Assemble', reset: 'Reset view', prev: 'Previous', next: 'Next', read: 'Voice guide: off', stop: 'Voice guide: on',
+    step: (a, b) => `Step ${a} of ${b}`, notice: 'What to notice', relation: 'How it connects', glossary: 'Glossary',
+    check: 'Check answers', finish: 'Finish lesson', correct: 'Correct.', wrong: 'Not quite.', answerAll: 'Answer both questions, then check.',
+    exploring: 'Exploring a part', back: 'Back to the lesson', objectives: 'You will be able to',
+    sections: { overview: 'Overview', components: 'Components', flow: 'Energy flow', recall: 'Recall check' },
+    flowNote: 'Concept view · no real values', fuel: 'Higher voltage in', motion: 'Magnetic field in the core', elec: 'Lower voltage out',
+    stamp: tag => `${tag} · fictional training model`,
+    stageLabel: '3D model of a fictional dry-type transformer. Drag or use arrow keys to turn, plus and minus to zoom, E to explode, R to reset, keys 1 to 8 to select a part.',
+    webgl: 'The 3D view is not available on this device. Every part is listed below and described in the lesson card.',
+    doneOn: d => `Completed ${d}`, review: r => `Review status: ${r.status}. ${r.reviewer ? 'Reviewer: ' + r.reviewer : 'Reviewer: not yet assigned'}. Training use only; not an operating procedure.`,
+    loadErr: 'The lesson data could not be loaded. Reload the page to try again.',
+  },
+  es: {
+    training: 'Solo entrenamiento · equipo ficticio', draft: 'Borrador · pendiente de revisión', complete: 'Lección completada',
+    explode: 'Despiezar', assemble: 'Ensamblar', reset: 'Restablecer vista', prev: 'Anterior', next: 'Siguiente', read: 'Guía de voz: apagada', stop: 'Guía de voz: encendida',
+    step: (a, b) => `Paso ${a} de ${b}`, notice: 'Qué observar', relation: 'Cómo se conecta', glossary: 'Glosario',
+    check: 'Revisar respuestas', finish: 'Terminar lección', correct: 'Correcto.', wrong: 'No exactamente.', answerAll: 'Responde ambas preguntas y luego revisa.',
+    exploring: 'Explorando una parte', back: 'Volver a la lección', objectives: 'Podrás',
+    sections: { overview: 'Introducción', components: 'Componentes', flow: 'Flujo de energía', recall: 'Repaso' },
+    flowNote: 'Vista conceptual · sin valores reales', fuel: 'Entra mayor tensión', motion: 'Campo magnético en el núcleo', elec: 'Sale menor tensión',
+    stamp: tag => `${tag} · modelo de entrenamiento ficticio`,
+    stageLabel: 'Modelo 3D de un transformador seco ficticio. Arrastra o usa las flechas para girar, más y menos para acercar, E para despiezar, R para restablecer, teclas 1 a 8 para elegir una parte.',
+    webgl: 'La vista 3D no está disponible en este dispositivo. Todas las partes aparecen abajo y se describen en la tarjeta de la lección.',
+    doneOn: d => `Completada ${d}`, review: r => `Estado de revisión: ${r.status === 'draft' ? 'borrador' : r.status}. ${r.reviewer ? 'Revisor: ' + r.reviewer : 'Revisor: aún sin asignar'}. Solo para entrenamiento; no es un procedimiento de operación.`,
+    loadErr: 'No se pudieron cargar los datos de la lección. Recarga la página para intentarlo de nuevo.',
+  },
+};
+
+let lesson, partsData;
+try {
+  [lesson, partsData] = await Promise.all([fetch('lesson.json').then(r => { if (!r.ok) throw 0; return r.json(); }), fetch('parts.json').then(r => { if (!r.ok) throw 0; return r.json(); })]);
+} catch {
+  document.querySelector('.wrap').textContent = UI.en.loadErr;
+  throw new Error('lesson data');
+}
+
+const STORE_KEY = 'ema:' + lesson.id;
+const store = (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; } })();
+const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} };
+
+let lang = store.lang === 'es' ? 'es' : 'en';
+const T = o => (o && typeof o === 'object' && !Array.isArray(o)) ? (o[lang] ?? o.en) : o;
+const steps = lesson.steps;
+const partById = Object.fromEntries(partsData.parts.map(p => [p.id, p]));
+let idx = Math.min(store.step ?? 0, steps.length - 1);
+let furthest = Math.max(store.furthest ?? 0, idx);
+let selected = null, exploring = null, quizState = { picks: {}, checked: false };
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// --------------------------------------------------------------- 3D
+const stage = $('stage');
+const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const C = (r, l, s = 28) => new THREE.CylinderGeometry(r, r, l, s);
+const X = Math.PI / 2;
+let renderer, scene, camera, controls, parts = {}, flow = null, webgl = true;
+const COLORS = { ink: new THREE.Color('#1b2a41'), inkDim: new THREE.Color('#9aa3b2'), hi: new THREE.Color('#f0662b'), hiInk: new THREE.Color('#a8400f'), canvas: new THREE.Color('#f8f6f1') };
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.prepend(renderer.domElement);
+} catch { webgl = false; }
+
+if (webgl) {
+  scene = new THREE.Scene(); scene.background = COLORS.canvas.clone();
+  camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = !reduceMotion; controls.dampingFactor = 0.08; controls.minDistance = 3; controls.maxDistance = 22; controls.maxPolarAngle = Math.PI * 0.49; controls.enablePan = false;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xcfc6b4, 1.7));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(5, 9, 6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -7, right: 7, top: 8, bottom: -4, near: 1, far: 30 }); key.shadow.bias = -0.0005; scene.add(key);
+  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5); fill.position.set(-6, 3, -4); scene.add(fill);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.13 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const grid = new THREE.GridHelper(14, 28, 0x1b2a41, 0x1b2a41); grid.material.transparent = true; grid.material.opacity = 0.08; grid.position.y = 0.001; scene.add(grid);
+  buildModel();
+  buildFlow();
+} else {
+  const fb = document.createElement('div'); fb.className = 'fallback'; fb.id = 'fallback'; stage.append(fb);
+  $('explodeBtn').hidden = true; $('resetBtn').hidden = true;
+}
+
+function partGroup(id) {
+  const p = partById[id]; const g = new THREE.Group(); g.name = id; scene.add(g);
+  const base = new THREE.Color(p.color);
+  const mat = new THREE.MeshStandardMaterial({ color: base, roughness: 0.62, metalness: 0.08 });
+  const dark = new THREE.MeshStandardMaterial({ color: base.clone().multiplyScalar(0.62), roughness: 0.55, metalness: 0.15 });
+  const lines = new THREE.LineBasicMaterial({ color: COLORS.ink, transparent: true, opacity: 0.85 });
+  parts[id] = { id, g, mat, dark, lines, base, baseDark: dark.color.clone(), home: new THREE.Vector3(), vec: new THREE.Vector3(...p.explode), meshes: [], spin: [] };
+  return parts[id];
+}
+function add(P, geo, which = 'mat', x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+  const m = new THREE.Mesh(geo, P[which]); m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
+  m.castShadow = P.id !== 'enclosure'; m.receiveShadow = true; m.userData.part = P.id;
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), P.lines); m.add(e);
+  P.g.add(m); P.meshes.push(m); return m;
+}
+
+function buildModel() {
+  // 8 · frame, clamps, pads
+  let P = partGroup('frame');
+  add(P, B(1.9, 0.12, 1.0), 'mat', 0, 0.16, 0);
+  for (const z of [-0.42, 0.42]) add(P, B(1.96, 0.1, 0.12), 'dark', 0, 0.05, z);
+  for (const x of [-0.55, 0, 0.55]) add(P, C(0.08, 0.1, 18), 'dark', x, 0.27, 0);
+  for (const y of [0.42, 1.68]) for (const z of [-0.14, 0.14]) add(P, B(1.66, 0.16, 0.05), 'dark', 0, y, z);
+  for (const x of [-0.82, 0.82]) for (const z of [-0.14, 0.14]) add(P, C(0.022, 1.32, 10), 'dark', x, 1.05, z);
+  add(P, B(0.04, 0.3, 0.02), 'dark', -0.9, 0.35, 0.2);
+  const plateC = document.createElement('canvas'); plateC.width = 512; plateC.height = 96; const pg = plateC.getContext('2d');
+  pg.fillStyle = '#f8f6f1'; pg.fillRect(0, 0, 512, 96); pg.strokeStyle = '#1b2a41'; pg.lineWidth = 4; pg.strokeRect(4, 4, 504, 88);
+  pg.fillStyle = '#1b2a41'; pg.font = '700 34px Archivo, Arial, sans-serif'; pg.textAlign = 'center'; pg.textBaseline = 'middle'; pg.fillText(lesson.equipmentTag, 256, 36);
+  pg.font = '600 20px "JetBrains Mono", monospace'; pg.fillText('TRAINING MODEL · FICTIONAL', 256, 70);
+  const plateTex = new THREE.CanvasTexture(plateC); plateTex.colorSpace = THREE.SRGBColorSpace; plateTex.anisotropy = 8;
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.112), new THREE.MeshBasicMaterial({ map: plateTex })); plate.position.set(0.45, 0.16, 0.502); P.g.add(plate);
+
+  // 2 · core: three legs and two yokes
+  P = partGroup('core');
+  for (const x of [-0.55, 0, 0.55]) add(P, B(0.2, 1.06, 0.2), 'mat', x, 1.05, 0);
+  for (const y of [0.42, 1.68]) add(P, B(1.5, 0.2, 0.2), 'mat', 0, y, 0);
+  for (const y of [0.36, 0.48, 1.62, 1.74]) add(P, B(1.505, 0.004, 0.205), 'dark', 0, y, 0);
+
+  // 3 · low-voltage windings (inner)
+  P = partGroup('lv');
+  for (const x of [-0.55, 0, 0.55]) { add(P, C(0.19, 0.9, 32), 'mat', x, 1.05, 0); for (const y of [0.62, 1.48]) add(P, C(0.195, 0.03, 32), 'dark', x, y, 0); }
+
+  // 4 · high-voltage windings (outer)
+  P = partGroup('hv');
+  for (const x of [-0.55, 0, 0.55]) {
+    add(P, C(0.262, 0.84, 36), 'mat', x, 1.05, 0);
+    for (const y of [0.64, 1.46]) add(P, C(0.27, 0.04, 36), 'dark', x, y, 0);
+    for (let k = 0; k < 6; k++) add(P, B(0.012, 0.8, 0.03), 'dark', x + Math.cos(k * Math.PI / 3) * 0.262, 1.05, Math.sin(k * Math.PI / 3) * 0.262);
+  }
+
+  // 5 · tap links on the face of each HV coil
+  P = partGroup('taps');
+  for (const x of [-0.55, 0, 0.55]) {
+    add(P, B(0.12, 0.26, 0.03), 'mat', x, 1.0, 0.29);
+    for (let k = 0; k < 5; k++) add(P, C(0.012, 0.03, 10), 'dark', x - 0.035, 0.9 + k * 0.05, 0.31, Math.PI / 2, 0, 0);
+    add(P, B(0.018, 0.07, 0.012), 'dark', x + 0.02, 1.0, 0.315);
+  }
+
+  // 6 · high-voltage terminals on top
+  P = partGroup('hvterm');
+  add(P, B(1.3, 0.05, 0.1), 'dark', 0, 1.81, 0.12);
+  for (const x of [-0.5, 0, 0.5]) {
+    add(P, C(0.05, 0.16, 16), 'mat', x, 1.92, 0.12);
+    for (let k = 0; k < 3; k++) add(P, C(0.062, 0.02, 16), 'mat', x, 1.87 + k * 0.05, 0.12);
+    add(P, B(0.09, 0.03, 0.09), 'dark', x, 2.02, 0.12);
+    add(P, C(0.014, 0.34, 10), 'dark', x, 1.64, 0.2);
+  }
+
+  // 7 · low-voltage terminals and neutral (X1, X2, X3, X0)
+  P = partGroup('lvterm');
+  add(P, B(0.05, 0.95, 0.5), 'dark', 0.97, 1.02, 0);
+  [1.36, 1.16, 0.96, 0.76].forEach((y, i) => {
+    add(P, B(0.2, 0.06, 0.12), i === 3 ? 'dark' : 'mat', 1.08, y, 0);
+    add(P, C(0.015, 0.22, 10), 'dark', 0.85, y, 0.05 - i * 0.03, 0, 0, Math.PI / 2);
+  });
+
+  // 1 · enclosure (ghosted so the inside stays readable)
+  P = partGroup('enclosure');
+  P.mat.transparent = true; P.mat.opacity = 0.12; P.mat.depthWrite = false; P.mat.side = THREE.DoubleSide;
+  P.dark.transparent = true; P.dark.opacity = 0.2; P.dark.depthWrite = false;
+  P.lines.opacity = 0.5;
+  add(P, B(2.2, 2.1, 1.15), 'mat', 0, 1.17, 0);
+  for (const x of [-0.5, 0.5]) for (let i = 0; i < 5; i++) { add(P, B(0.75, 0.025, 0.01), 'dark', x, 0.32 + i * 0.07, 0.58); add(P, B(0.75, 0.025, 0.01), 'dark', x, 1.86 + i * 0.07, 0.58); }
+  add(P, B(2.25, 0.05, 1.2), 'dark', 0, 2.24, 0);
+
+  for (const P2 of Object.values(parts)) P2.home.copy(P2.g.position);
+  for (const P2 of Object.values(parts)) {
+    const p = partById[P2.id];
+    if (p.pin) P2.anchor = new THREE.Vector3(...p.pin);
+    else { const bb = new THREE.Box3().setFromObject(P2.g); P2.anchor = bb.getCenter(new THREE.Vector3()).sub(P2.g.position); P2.anchor.y += 0.1; }
+  }
+}
+
+function buildFlow() {
+  const pts = [[0, 2.06, 0.12], [0, 1.82, 0.2], [0, 1.45, 0.3], [0.02, 1.05, 0.3], [0.2, 0.85, 0.1], [0.45, 0.8, 0.0], [0.55, 0.85, 0.22], [0.75, 0.96, 0.08], [1.05, 0.96, 0.0], [1.45, 0.96, 0.0]].map(a => new THREE.Vector3(...a));
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const N = 42; const geo = new THREE.SphereGeometry(0.045, 12, 8);
+  const cols = [new THREE.Color('#b0793a'), new THREE.Color('#3f7f7a'), new THREE.Color('#2f5fa8')];
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ depthTest: false, transparent: true }), N); mesh.renderOrder = 5;
+  for (let i = 0; i < N; i++) mesh.setColorAt(i, cols[0]);
+  mesh.visible = false; scene.add(mesh);
+  const line = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.012, 6), new THREE.MeshBasicMaterial({ color: 0x1b2a41, transparent: true, opacity: 0.35, depthTest: false }));
+  line.renderOrder = 4; line.visible = false; scene.add(line);
+  const tags = [['fuel', new THREE.Vector3(0, 2.4, 0.12)], ['motion', new THREE.Vector3(-0.45, 1.25, 0.45)], ['elec', new THREE.Vector3(1.4, 1.2, 0)]].map(([k, v]) => { const el = document.createElement('div'); el.className = 'tag'; el.dataset.k = k; $('flowtags').append(el); return { k, v, el }; });
+  flow = { curve, mesh, line, N, cols, tags, stage: 0, t: 0, dummy: new THREE.Object3D() };
+}
+
+// explode + camera animation
+let explodeT = 0, explodeTarget = 0;
+const camAnim = { active: false };
+const VIEWS = { assembled: { target: new THREE.Vector3(0, 1.15, 0), dist: 8.2 }, exploded: { target: new THREE.Vector3(0.25, 2.3, 0.2), dist: 12.5 } };
+const DEFAULT_DIR = new THREE.Vector3(0.62, 0.42, 0.66).normalize();
+function setExplode(on) { explodeTarget = on ? 1 : 0; if (reduceMotion) explodeT = explodeTarget; const b = $('explodeBtn'); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? UI[lang].assemble : UI[lang].explode; }
+function flyTo(target, dist, dir) {
+  if (!webgl) return;
+  const d = dir || camera.position.clone().sub(controls.target).normalize();
+  const toPos = target.clone().add(d.clone().multiplyScalar(dist));
+  if (reduceMotion) { controls.target.copy(target); camera.position.copy(toPos); controls.update(); return; }
+  Object.assign(camAnim, { active: true, t: 0, fromT: controls.target.clone(), toT: target.clone(), fromP: camera.position.clone(), toP: toPos });
+}
+function partWorldCenter(id, exploded) { const P = parts[id]; const pos = P.home.clone().addScaledVector(P.vec, exploded ? 1 : 0); return pos.add(new THREE.Box3().setFromObject(P.g).getCenter(new THREE.Vector3()).sub(P.g.position)); }
+function viewFor(step) {
+  if (!webgl) return;
+  if (step.focus) { const c = partWorldCenter(step.focus, true); flyTo(c, step.focus === 'enclosure' ? 9 : 6.4); }
+  else { const v = step.explode ? VIEWS.exploded : VIEWS.assembled; flyTo(v.target, v.dist); }
+}
+function resetView() { const v = explodeTarget ? VIEWS.exploded : VIEWS.assembled; flyTo(v.target, v.dist, DEFAULT_DIR); }
+
+function applyHighlight() {
+  if (!webgl) return;
+  const dimAll = flow && flow.stage > 0;
+  for (const P of Object.values(parts)) {
+    const sel = P.id === selected, other = (selected && !sel) || dimAll;
+    if (sel) { P.mat.color.copy(COLORS.hi); P.dark.color.copy(COLORS.hi).multiplyScalar(0.75); P.lines.color.copy(COLORS.hiInk); }
+    else if (other) { P.mat.color.copy(P.base).lerp(COLORS.canvas, 0.55); P.dark.color.copy(P.baseDark).lerp(COLORS.canvas, 0.55); P.lines.color.copy(COLORS.inkDim); }
+    else { P.mat.color.copy(P.base); P.dark.color.copy(P.baseDark); P.lines.color.copy(COLORS.ink); }
+    if (P.id === 'enclosure') { P.mat.opacity = sel ? 0.3 : 0.12; P.lines.opacity = sel ? 0.9 : (other ? 0.25 : 0.5); }
+  }
+}
+function setFlow(stageN) {
+  if (!webgl) return;
+  flow.stage = stageN; flow.mesh.visible = flow.line.visible = stageN > 0;
+  flow.tags.forEach((t, i) => { t.el.hidden = !(stageN > 0 && (stageN === 2 || i < 2)); t.el.textContent = UI[lang][t.k]; });
+  $('flownote').hidden = stageN === 0; $('flownote').textContent = UI[lang].flowNote;
+  $('pins').hidden = stageN > 0;
+  applyHighlight();
+}
+
+// pins + list
+const pinEls = {}, listEls = {};
+partsData.parts.forEach(p => {
+  const b = document.createElement('button'); b.className = 'pin'; b.textContent = p.n; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => choosePart(p.id)); $('pins').append(b); pinEls[p.id] = b;
+  const li = document.createElement('li'); const lb = document.createElement('button'); lb.setAttribute('aria-pressed', 'false');
+  lb.innerHTML = `<b>${p.n}</b><span></span>`; lb.addEventListener('click', () => choosePart(p.id)); li.append(lb); $('partList').append(li); listEls[p.id] = lb;
+});
+if (!webgl) $('pins').hidden = true;
+
+function select(id) {
+  selected = id;
+  for (const [k, el] of Object.entries(pinEls)) { el.setAttribute('aria-pressed', String(k === id)); el.classList.toggle('dim', !!id && k !== id); }
+  for (const [k, el] of Object.entries(listEls)) el.setAttribute('aria-pressed', String(k === id));
+  applyHighlight();
+}
+function choosePart(id) {
+  const st = steps[idx];
+  const stepI = steps.findIndex(s => s.focus === id);
+  if (st.section === 'components' && stepI >= 0) { go(stepI); return; }
+  exploring = id; select(id); setFlow(0);
+  if (webgl) { setExplode(true); flyTo(partWorldCenter(id, true), id === 'enclosure' ? 9 : 6.4); }
+  renderCard(); narrate();
+}
+
+// --------------------------------------------------------------- lesson UI
+const SECTIONS = ['overview', 'components', 'flow', 'recall'];
+function renderStatic() {
+  const u = UI[lang]; document.documentElement.lang = lang;
+  $('module').textContent = T(lesson.module); $('title').textContent = T(lesson.title);
+  $('trainChip').textContent = u.training; $('draftChip').textContent = u.draft; $('draftChip').hidden = lesson.review.status === 'approved';
+  $('resetBtn').textContent = u.reset; $('prev').textContent = u.prev; $('glossTitle').textContent = u.glossary;
+  $('stamp').textContent = u.stamp(lesson.equipmentTag); $('review').textContent = u.review(lesson.review);
+  stage.setAttribute('aria-label', u.stageLabel); $('lang').value = lang;
+  if (!webgl) $('fallback').textContent = u.webgl;
+  partsData.parts.forEach(p => { const n = T(p.name); listEls[p.id].querySelector('span').textContent = n; pinEls[p.id].setAttribute('aria-label', `${p.n}. ${n}`); pinEls[p.id].title = n; });
+  const gl = $('glossList'); gl.replaceChildren();
+  Object.entries(lesson.glossary).forEach(([k, g]) => { const dt = document.createElement('dt'); dt.id = 'g-' + k; dt.textContent = T(g.term); const dd = document.createElement('dd'); dd.textContent = T(g.def); gl.append(dt, dd); });
+  if (store.completedAt) { $('doneChip').hidden = false; $('doneChip').textContent = u.doneOn(new Date(store.completedAt).toLocaleDateString(lang)); }
+  $('explodeBtn').textContent = explodeTarget ? u.assemble : u.explode;
+  setFlow(flow ? flow.stage : 0);
+}
+function renderMap() {
+  const st = steps[idx]; const m = $('map'); m.replaceChildren();
+  SECTIONS.forEach(sec => {
+    const first = steps.findIndex(s => s.section === sec); const last = steps.map(s => s.section).lastIndexOf(sec);
+    const b = document.createElement('button'); b.innerHTML = '<i></i>'; b.append(UI[lang].sections[sec]);
+    if (st.section === sec && !exploring) { b.className = 'current'; b.setAttribute('aria-current', 'step'); }
+    else if (furthest > last || (sec === 'recall' && store.completedAt)) b.className = 'done';
+    b.addEventListener('click', () => go(first)); m.append(b);
+  });
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function partDetails(card, p) {
+  const h = el('h2'); h.append(el('span', 'num', p.n), T(p.name)); card.append(h);
+  card.append(el('p', null, T(p.purpose)));
+  const dl = el('dl', 'facts');
+  [[UI[lang].notice, p.notice], [UI[lang].relation, p.relation]].forEach(([k, v]) => { const d = el('div'); d.append(el('dt', null, k), el('dd', null, T(v))); dl.append(d); });
+  card.append(dl);
+  const g = lesson.glossary[p.term];
+  if (g) { const c = el('button', 'termchip', `${UI[lang].glossary}: ${T(g.term)}`); c.addEventListener('click', () => openTerm(p.term)); card.append(c); }
+}
+function openTerm(k) { const d = $('gloss'); d.open = true; const t = $('g-' + k); document.querySelectorAll('.gloss dt').forEach(x => x.classList.remove('flash')); t.classList.add('flash'); t.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); }
+function speakText() {
+  const st = steps[idx];
+  if (exploring || st.focus) { const p = partById[exploring || st.focus]; return T(p.name) + '. ' + [T(p.purpose), T(p.notice), T(p.relation)].join(' '); }
+  if (st.quiz) return [T(st.body), ...lesson.questions.map(q => T(q.prompt))].join(' ');
+  return T(st.title) + '. ' + T(st.body);
+}
+function renderCard() {
+  const u = UI[lang]; const st = steps[idx]; const card = $('card'); card.replaceChildren();
+  const inSec = steps.filter(s => s.section === st.section); const pos = inSec.indexOf(st) + 1;
+  if (exploring) {
+    const eb = el('div', 'eyebrow'); eb.append(el('b', null, u.exploring)); card.append(eb);
+    partDetails(card, partById[exploring]);
+    const back = el('button', 'navbtn ghost', u.back); back.style.justifySelf = 'start'; back.addEventListener('click', () => go(idx)); card.append(back);
+  } else {
+    const eb = el('div', 'eyebrow'); eb.append(el('b', null, u.sections[st.section]), ` · ${pos}/${inSec.length}`); card.append(eb);
+    if (st.focus) partDetails(card, partById[st.focus]);
+    else {
+      card.append(el('h2', null, T(st.title))); card.append(el('p', null, T(st.body)));
+      if (st.objectives) { card.append(el('div', 'eyebrow', u.objectives)); const ul = el('ul', 'obj'); T(lesson.objectives).forEach(o => ul.append(el('li', null, o))); card.append(ul); }
+      if (st.quiz) renderQuiz(card);
+    }
+  }
+  $('stepCount').textContent = u.step(idx + 1, steps.length);
+  const pct = Math.round(((idx + 1) / steps.length) * 100); $('bar').firstElementChild.style.width = pct + '%'; $('bar').setAttribute('aria-valuenow', pct);
+  $('prev').disabled = idx === 0 && !exploring;
+  const nx = $('next'); nx.hidden = !!st.quiz && !exploring; nx.textContent = u.next;
+  renderMap();
+}
+function renderQuiz(card) {
+  const u = UI[lang]; const box = el('form', 'quiz'); box.noValidate = true;
+  lesson.questions.forEach((q, qi) => {
+    const fs = el('fieldset'); fs.append(el('legend', null, `${qi + 1}. ${T(q.prompt)}`));
+    T(q.options).forEach((o, oi) => {
+      const lab = el('label'); const inp = document.createElement('input'); inp.type = 'radio'; inp.name = q.id; inp.value = oi; inp.id = `${q.id}-${oi}`;
+      inp.checked = quizState.picks[q.id] === oi; inp.addEventListener('change', () => { quizState.picks[q.id] = oi; quizState.checked = false; renderCard(); });
+      lab.htmlFor = inp.id; lab.append(inp, el('span', null, o)); fs.append(lab);
+    });
+    if (quizState.checked && quizState.picks[q.id] != null) { const ok = quizState.picks[q.id] === q.answer; fs.append(el('div', 'res ' + (ok ? 'ok' : 'no'), `${ok ? u.correct : u.wrong} ${T(q.explain)}`)); }
+    box.append(fs);
+  });
+  const all = lesson.questions.every(q => quizState.picks[q.id] != null);
+  const allRight = quizState.checked && lesson.questions.every(q => quizState.picks[q.id] === q.answer);
+  const row = el('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+  const chk = el('button', 'navbtn', u.check); chk.type = 'submit'; chk.disabled = !all; row.append(chk);
+  const fin = el('button', 'navbtn primary', u.finish); fin.type = 'button'; fin.disabled = !allRight; row.append(fin);
+  if (!all) row.append(el('span', 'eyebrow', u.answerAll));
+  box.append(row);
+  box.addEventListener('submit', e => { e.preventDefault(); quizState.checked = true; renderCard(); });
+  fin.addEventListener('click', () => { store.completedAt = store.completedAt || Date.now(); furthest = steps.length; save(); renderStatic(); renderCard(); });
+  card.append(box);
+}
+function go(i) {
+  stopSpeech();
+  idx = Math.max(0, Math.min(steps.length - 1, i)); exploring = null;
+  furthest = Math.max(furthest, idx); store.step = idx; store.furthest = furthest; save();
+  const st = steps[idx];
+  setExplode(!!st.explode); setFlow(st.flow || 0); select(st.focus || null); viewFor(st);
+  renderCard(); narrate();
+}
+$('prev').addEventListener('click', () => go(exploring ? idx : idx - 1));
+$('next').addEventListener('click', () => go(exploring ? idx : idx + 1));
+$('explodeBtn').addEventListener('click', () => { setExplode(!explodeTarget); if (webgl) { const v = explodeTarget ? VIEWS.exploded : VIEWS.assembled; flyTo(v.target, v.dist); } });
+$('resetBtn').addEventListener('click', resetView);
+$('lang').addEventListener('change', e => { lang = e.target.value; store.lang = lang; save(); renderStatic(); setExplode(!!explodeTarget); renderCard(); setVoiceBtn(); narrate(); });
+
+// voice guide: narrates each step, says where to look and what to do next; a step's "audio" clip replaces the browser voice
+const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+const CUES = {
+  en: { part: n => `Find number ${n} on the model, highlighted in orange. When you're ready, tap Next.`, flow: 'Watch the moving dots on the model, then tap Next.', quiz: 'Pick an answer for each question, then tap Check answers.', next: 'Tap Next to keep going.', back: 'When you are done looking, tap Back to the lesson.' },
+  es: { part: n => `Busca el número ${n} en el modelo, resaltado en naranja. Cuando estés listo, toca Siguiente.`, flow: 'Observa los puntos que se mueven en el modelo y luego toca Siguiente.', quiz: 'Elige una respuesta para cada pregunta y luego toca Revisar respuestas.', next: 'Toca Siguiente para continuar.', back: 'Cuando termines de mirar, toca Volver a la lección.' },
+};
+let voiceOn = false, audioEl = null; // starts off every visit: read aloud only when someone taps it
+const sp = $('speak');
+function pickVoice() {
+  const L = lang === 'es' ? 'es' : 'en'; const vs = (canSpeak ? speechSynthesis.getVoices() : []).filter(v => (v.lang || '').toLowerCase().startsWith(L));
+  return vs.find(v => /natural|neural|online|google|samantha|aria|jenny|guy|paulina|monica|sabina/i.test(v.name)) || vs[0] || null;
+}
+function narration() {
+  const C = CUES[lang], st = steps[idx];
+  if (exploring) { const p = partById[exploring]; return T(p.name) + '. ' + T(p.purpose) + ' ' + T(p.relation) + ' ' + C.back; }
+  const base = st.say ? T(st.say) : speakText();
+  const cue = st.focus ? C.part(partById[st.focus].n) : st.quiz ? C.quiz : st.flow ? C.flow : idx < steps.length - 1 ? C.next : '';
+  return base + ' ' + cue;
+}
+function stopSpeech() { if (canSpeak) speechSynthesis.cancel(); if (audioEl) { audioEl.pause(); audioEl = null; } }
+function narrate() {
+  stopSpeech(); if (!voiceOn) return;
+  const st = steps[idx], clip = !exploring && st.audio ? T(st.audio) : null;
+  if (clip) { audioEl = new Audio(clip); audioEl.play().catch(() => {}); return; }
+  if (!canSpeak) return;
+  const u = new SpeechSynthesisUtterance(narration()); u.lang = lang === 'es' ? 'es-US' : 'en-US'; const v = pickVoice(); if (v) u.voice = v; u.rate = 0.96;
+  speechSynthesis.speak(u);
+}
+function setVoiceBtn() { sp.textContent = voiceOn ? UI[lang].stop : UI[lang].read; sp.setAttribute('aria-pressed', String(voiceOn)); }
+if (canSpeak || steps.some(s => s.audio)) {
+  sp.hidden = false; setVoiceBtn();
+  sp.addEventListener('click', () => { voiceOn = !voiceOn; store.voice = voiceOn; save(); setVoiceBtn(); voiceOn ? narrate() : stopSpeech(); });
+}
+window.__narration = () => narration();
+
+// keyboard on the 3D stage
+stage.addEventListener('keydown', e => {
+  if (!webgl || e.target !== stage) return;
+  const off = camera.position.clone().sub(controls.target); const s = new THREE.Spherical().setFromVector3(off);
+  let used = true;
+  switch (e.key) {
+    case 'ArrowLeft': s.theta -= 0.15; break; case 'ArrowRight': s.theta += 0.15; break;
+    case 'ArrowUp': s.phi = Math.max(0.2, s.phi - 0.1); break; case 'ArrowDown': s.phi = Math.min(Math.PI * 0.49, s.phi + 0.1); break;
+    case '+': case '=': s.radius = Math.max(controls.minDistance, s.radius * 0.88); break; case '-': case '_': s.radius = Math.min(controls.maxDistance, s.radius * 1.12); break;
+    case 'e': case 'E': $('explodeBtn').click(); used = 'skip'; break; case 'r': case 'R': resetView(); used = 'skip'; break;
+    default: if (/^[1-8]$/.test(e.key)) { const p = partsData.parts.find(x => x.n === +e.key); if (p) choosePart(p.id); used = 'skip'; } else used = false;
+  }
+  if (!used) return; e.preventDefault();
+  if (used === true) { camAnim.active = false; camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s)); controls.update(); }
+});
+
+// click a part in the model
+if (webgl) {
+  const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); let down = null;
+  renderer.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; camAnim.active = false; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; } down = null;
+    const r = renderer.domElement.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObjects(Object.values(parts).flatMap(P => P.meshes), false);
+    const hit = hits.find(h => h.object.userData.part !== 'enclosure') || hits[0];
+    if (hit) choosePart(hit.object.userData.part);
+  });
+}
+
+// --------------------------------------------------------------- loop
+function resize() { if (!webgl) return; const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+if (webgl) new ResizeObserver(resize).observe(stage);
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const clock = new THREE.Clock(); const v3 = new THREE.Vector3();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (explodeT !== explodeTarget) { const s = dt / 0.9; explodeT = explodeTarget > explodeT ? Math.min(1, explodeT + s) : Math.max(0, explodeT - s); }
+  const e = ease(explodeT);
+  for (const P of Object.values(parts)) P.g.position.copy(P.home).addScaledVector(P.vec, e);
+  if (camAnim.active) { camAnim.t = Math.min(1, camAnim.t + dt / 0.85); const k = ease(camAnim.t); controls.target.lerpVectors(camAnim.fromT, camAnim.toT, k); camera.position.lerpVectors(camAnim.fromP, camAnim.toP, k); if (camAnim.t >= 1) camAnim.active = false; }
+  controls.update();
+  if (flow.stage > 0) {
+    const limit = flow.stage === 1 ? 0.44 : 1;
+    if (!reduceMotion) { flow.t = (flow.t + dt * 0.16) % 1; for (const P of Object.values(parts)) P.spin.forEach(s => s.rotation.x += dt * 6); }
+    for (let i = 0; i < flow.N; i++) {
+      const u = ((i / flow.N) + flow.t) % 1 * limit;
+      flow.curve.getPointAt(u, flow.dummy.position); flow.dummy.updateMatrix(); flow.mesh.setMatrixAt(i, flow.dummy.matrix);
+      flow.mesh.setColorAt(i, flow.cols[u < 0.36 ? 0 : u < 0.6 ? 1 : 2]);
+    }
+    flow.mesh.instanceMatrix.needsUpdate = true; flow.mesh.instanceColor.needsUpdate = true;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    flow.tags.forEach(t => { if (t.el.hidden) return; v3.copy(t.v).project(camera); t.el.style.left = ((v3.x + 1) / 2 * w) + 'px'; t.el.style.top = ((1 - v3.y) / 2 * h) + 'px'; });
+  }
+  const w = stage.clientWidth, h = stage.clientHeight;
+  for (const P of Object.values(parts)) {
+    v3.copy(P.anchor).applyMatrix4(P.g.matrixWorld).project(camera);
+    const pin = pinEls[P.id]; const vis = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
+    pin.style.visibility = vis ? 'visible' : 'hidden';
+    pin.style.left = Math.max(18, Math.min(w - 18, (v3.x + 1) / 2 * w)) + 'px'; pin.style.top = Math.max(18, Math.min(h - 18, (1 - v3.y) / 2 * h)) + 'px';
+  }
+  renderer.render(scene, camera);
+}
+renderStatic();
+if (webgl) {
+  resize();
+  const st0 = steps[idx]; setExplode(!!st0.explode); explodeT = explodeTarget;
+  const v0 = st0.focus ? null : (st0.explode ? VIEWS.exploded : VIEWS.assembled);
+  if (v0) { controls.target.copy(v0.target); camera.position.copy(v0.target).addScaledVector(DEFAULT_DIR, v0.dist); }
+  else { const c = partWorldCenter(st0.focus, true); controls.target.copy(c); camera.position.copy(c).addScaledVector(DEFAULT_DIR, 6.4); }
+  controls.update();
+  setFlow(st0.flow || 0); select(st0.focus || null);
+  renderer.setAnimationLoop(frame);
+}
+renderCard();
+window.__lesson = { go, choosePart, ready: true };
+</script>
+
+<a class="ema-back" href="../../room/electrical-room.html#bay" style="position:fixed;left:12px;bottom:12px;z-index:9999;padding:10px 14px;border-radius:6px;background:#1b2a41;color:#fff;font:700 13px/1 system-ui,sans-serif;text-decoration:none;border:1px solid #6f86ad">&larr; Back to the Equipment Bay</a></body></html>

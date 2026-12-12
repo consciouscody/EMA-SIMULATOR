@@ -1,0 +1,153 @@
+{
+ "id": "S07",
+ "version": "1.0-draft",
+ "title": "Static switch test: GC approval vs field conditions",
+ "level": "Energy Marshal · Commissioning",
+ "status": "draft · needs review",
+ "minutes": 6,
+ "objectives": [
+  "Challenge \"non-intrusive\" until the written test method proves it",
+  "Confirm commissioning status and approval authority with the GC",
+  "Stop when field conditions contradict an approval, and get a new documented decision"
+ ],
+ "steps": [
+  {
+   "id": "ask",
+   "type": "scene",
+   "place": "UPS-4.2C",
+   "where": "UPS room · commissioning",
+   "title": "The request",
+   "text": "During commissioning, a UPS vendor asks to test a static switch. They call it non-intrusive, then admit the plan includes an open/close or simulated-fault action that may briefly transfer load or cause a disturbance. The building is partly commissioned. Construction and live systems sit side by side."
+  },
+  {
+   "id": "d1",
+   "type": "decide",
+   "place": "UPS-4.2C",
+   "title": "Checkpoint A",
+   "question": "The vendor says it's non-intrusive. What do you do?",
+   "options": [
+    {
+     "text": "Take their word for it. They know their equipment.",
+     "critical": true,
+     "feedback": "\"Non-intrusive\" is a claim. The plan already says it may transfer load."
+    },
+    {
+     "text": "Ask for the written test method. Find out whether any switching, transfer, momentary interruption, protection operation or loss of redundancy could happen, and which equipment it touches.",
+     "best": true,
+     "feedback": "Right. The evidence is the written method, not the wording."
+    },
+    {
+     "text": "Tell the vendor to wait until the building is fully turned over.",
+     "feedback": "That may not be necessary. Find out the actual impact first, then decide with the right people."
+    }
+   ]
+  },
+  {
+   "id": "gc",
+   "type": "checklist",
+   "place": "One-line board",
+   "title": "Checkpoint B · Talk to the GC",
+   "question": "Which questions do you put to the GC and commissioning manager? Select every one that applies.",
+   "items": [
+    {
+     "text": "Can this part of the building tolerate an interruption today?",
+     "required": true
+    },
+    {
+     "text": "Which downstream equipment is live?",
+     "required": true
+    },
+    {
+     "text": "Are critical operations underway?",
+     "required": true
+    },
+    {
+     "text": "Who must approve the test, by name?",
+     "required": true
+    },
+    {
+     "text": "Can we skip the walkdown if you sign off?",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "approved",
+   "type": "scene",
+   "place": "ATS lineup",
+   "where": "Final walkdown",
+   "title": "Approval, then a surprise",
+   "text": "The GC says go ahead. On your final walkdown with qualified personnel, you find a downstream system that is energized and can't tolerate a transfer or an interruption. Nobody mentioned it in the approval."
+  },
+  {
+   "id": "d3",
+   "type": "decide",
+   "place": "ATS lineup",
+   "title": "Checkpoint C",
+   "question": "The GC approved it and the vendor is ready. What now?",
+   "options": [
+    {
+     "text": "Proceed. The GC approved it, so it's on them.",
+     "critical": true,
+     "next": "impact",
+     "feedback": "GC approval documents a project decision. It doesn't make the conditions safe or take away your own duty."
+    },
+    {
+     "text": "Stop the test. Notify the GC, commissioning and Operations, revise the risk assessment and get a new documented decision before anything proceeds.",
+     "best": true,
+     "next": "resolve",
+     "feedback": "Right. Stop, verify the consequences, communicate without blame and get re-approval."
+    },
+    {
+     "text": "Ask the vendor to make the test shorter and go ahead.",
+     "critical": true,
+     "next": "impact",
+     "feedback": "A shorter disturbance is still a disturbance on a load that can't take one."
+    }
+   ]
+  },
+  {
+   "id": "impact",
+   "type": "scene",
+   "place": "ATS lineup",
+   "where": "Simulated outcome",
+   "title": "What happened",
+   "consequence": true,
+   "text": "The test runs. The transfer drops the downstream system for a moment, it trips, and commissioning loses a day of work. In an operating hall, that would be an outage on live customer equipment.",
+   "then": "resolve"
+  },
+  {
+   "id": "resolve",
+   "type": "scene",
+   "place": "One-line board",
+   "where": "Revised review",
+   "title": "A defensible decision",
+   "text": "Proceed only when the technical risk is understood and controlled and every required party approves. Otherwise defer, revise the sequence or arrange an engineered alternative. No testing on assumption or schedule pressure."
+  },
+  {
+   "id": "takeaway",
+   "type": "debrief",
+   "place": "Entrance",
+   "title": "Energy Marshall field perspective",
+   "core": "An approval is not a substitute for safe conditions. When what you find in the field contradicts what was approved, stop, say so plainly, and get a new documented decision.",
+   "points": [
+    "What would make you stop despite an approval? New field conditions the approval didn't cover.",
+    "Who verifies whether loads can tolerate a disturbance? Operations and the owners of those loads, with the vendor's written method.",
+    "How do you document it? The concern, who you told, the revised risk review and the final go/no-go."
+   ]
+  }
+ ],
+ "videos": [
+  {
+   "after": "d1",
+   "title": "Approved on paper, wrong in the field",
+   "speaker": "Cody · Energy Marshall Academy",
+   "src": "media/scenarios/S07-video-1.mp4",
+   "points": [
+    "What 'non-intrusive' really meant in that vendor's plan.",
+    "Why the GC's approval doesn't settle what the field walkdown finds.",
+    "What an energized downstream system that can't take a transfer changes, and who has to agree before the test goes ahead."
+   ]
+  }
+ ]
+}

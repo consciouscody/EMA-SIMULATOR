@@ -1,0 +1,232 @@
+{
+ "asset": "EMA_PROP_GenericControlCabinet_VFD_v001",
+ "fictional": true,
+ "parts": [
+  {
+   "id": "enclosure",
+   "n": 1,
+   "color": "#c9d2cf",
+   "explode": [
+    0,
+    1.9,
+    0
+   ],
+   "pin": [
+    0.45,
+    2.12,
+    0.25
+   ],
+   "name": {
+    "en": "Enclosure and door",
+    "es": "Gabinete y puerta"
+   },
+   "purpose": {
+    "en": "A steel cabinet that keeps people away from live parts and keeps dust and water out.",
+    "es": "Un gabinete de acero que mantiene a las personas lejos de las partes energizadas y evita que entre polvo y agua."
+   },
+   "notice": {
+    "en": "The door carries a fan at the top and a filtered vent at the bottom. A red emergency stop button sits on the outside.",
+    "es": "La puerta lleva un ventilador arriba y una rejilla con filtro abajo. Un botón rojo de paro de emergencia está por fuera."
+   },
+   "relation": {
+    "en": "Everything inside mounts to the backplate. The fan pulls warm air from the drive out of the cabinet. An open door means live parts are within reach.",
+    "es": "Todo lo de adentro se monta en la placa de fondo. El ventilador saca el aire caliente del variador. Con la puerta abierta, las partes energizadas quedan al alcance."
+   },
+   "term": "enclosure"
+  },
+  {
+   "id": "main",
+   "n": 2,
+   "color": "#3b4652",
+   "explode": [
+    -0.413,
+    0.275,
+    0.44
+   ],
+   "name": {
+    "en": "Main breaker",
+    "es": "Interruptor principal"
+   },
+   "purpose": {
+    "en": "A molded case breaker where the incoming power cables land. It protects everything in the cabinet and can switch it all off.",
+    "es": "Un interruptor en caja moldeada donde llegan los cables de alimentación. Protege todo el gabinete y puede apagarlo completo."
+   },
+   "notice": {
+    "en": "Heavy cables land on lugs at the top. The handle is on the front.",
+    "es": "Los cables gruesos llegan a terminales en la parte de arriba. La manija está al frente."
+   },
+   "relation": {
+    "en": "Opening it de-energizes what's below it, not the incoming lugs above it. Those stay live from the breaker upstream that feeds this cabinet.",
+    "es": "Al abrirlo se desenergiza lo que está debajo, no las terminales de entrada de arriba. Esas siguen energizadas desde el interruptor aguas arriba que alimenta este gabinete."
+   },
+   "term": "mccb"
+  },
+  {
+   "id": "bus",
+   "n": 3,
+   "color": "#c47a3a",
+   "explode": [
+    -0.55,
+    0.0,
+    0.22
+   ],
+   "name": {
+    "en": "Distribution bars",
+    "es": "Barras de distribución"
+   },
+   "purpose": {
+    "en": "Copper bars that split power from the main breaker to the branch circuits.",
+    "es": "Barras de cobre que reparten la energía del interruptor principal a los circuitos derivados."
+   },
+   "notice": {
+    "en": "Three bars, one per phase, held off the backplate on insulators. Cable ends are marked with yellow sleeves.",
+    "es": "Tres barras, una por fase, separadas de la placa con aisladores. Los extremos de los cables llevan mangas amarillas."
+   },
+   "relation": {
+    "en": "Fed by the main breaker. The drive and the branch breakers take their power from here.",
+    "es": "Se alimentan del interruptor principal. El variador y los interruptores derivados toman su energía de aquí."
+   },
+   "term": "busbar"
+  },
+  {
+   "id": "vfd",
+   "n": 4,
+   "color": "#5a6470",
+   "explode": [
+    0.0,
+    0.303,
+    0.605
+   ],
+   "name": {
+    "en": "Variable frequency drive",
+    "es": "Variador de frecuencia"
+   },
+   "purpose": {
+    "en": "Controls a motor's speed by changing the frequency of the power it sends to the motor.",
+    "es": "Controla la velocidad de un motor cambiando la frecuencia de la energía que le envía."
+   },
+   "notice": {
+    "en": "A tall unit with a keypad and display, and metal fins on the sides. Its label lists a wait time after power is removed.",
+    "es": "Una unidad alta con teclado y pantalla, y aletas metálicas a los lados. Su etiqueta indica un tiempo de espera después de quitar la energía."
+   },
+   "relation": {
+    "en": "Takes power from the distribution bars and sends it to the motor. Inside it, capacitors hold stored energy for a while after the cabinet is switched off.",
+    "es": "Toma energía de las barras y la envía al motor. Por dentro, sus capacitores guardan energía por un tiempo después de apagar el gabinete."
+   },
+   "term": "vfd"
+  },
+  {
+   "id": "mcb",
+   "n": 5,
+   "color": "#e7e4dc",
+   "explode": [
+    0.413,
+    0.11,
+    0.495
+   ],
+   "name": {
+    "en": "Branch breakers",
+    "es": "Interruptores derivados"
+   },
+   "purpose": {
+    "en": "A row of small breakers that protect individual circuits such as the fan, lights and control power.",
+    "es": "Una fila de interruptores pequeños que protegen circuitos individuales como el ventilador, la luz y la energía de control."
+   },
+   "notice": {
+    "en": "Snapped onto a metal DIN rail side by side, each with its own toggle.",
+    "es": "Montados en un riel DIN uno junto a otro, cada uno con su propia palanca."
+   },
+   "relation": {
+    "en": "Fed from the distribution bars. Each one feeds a single circuit below it.",
+    "es": "Se alimentan de las barras. Cada uno alimenta un solo circuito debajo de él."
+   },
+   "term": "mcb"
+  },
+  {
+   "id": "contactors",
+   "n": 6,
+   "color": "#d9d4c6",
+   "explode": [
+    0.44,
+    -0.083,
+    0.66
+   ],
+   "name": {
+    "en": "Contactors and overloads",
+    "es": "Contactores y relés de sobrecarga"
+   },
+   "purpose": {
+    "en": "Electrically operated switches that turn loads on and off when the controls tell them to, with overload relays that trip if a motor draws too much current.",
+    "es": "Interruptores operados eléctricamente que encienden y apagan cargas cuando el control lo indica, con relés de sobrecarga que se disparan si un motor consume demasiada corriente."
+   },
+   "notice": {
+    "en": "Blocky modules with a small coil inside. You may hear them click when they pull in.",
+    "es": "Módulos cuadrados con una pequeña bobina adentro. Puedes oírlos hacer clic cuando cierran."
+   },
+   "relation": {
+    "en": "Controlled by the low-voltage control circuit, switching the higher-voltage power circuit. Two separate circuits meet here.",
+    "es": "Los controla el circuito de control de baja tensión y conmutan el circuito de potencia de mayor tensión. Aquí se juntan dos circuitos distintos."
+   },
+   "term": "contactor"
+  },
+  {
+   "id": "control",
+   "n": 7,
+   "color": "#8aa4b4",
+   "explode": [
+    -0.193,
+    -0.303,
+    0.55
+   ],
+   "name": {
+    "en": "Control power and terminals",
+    "es": "Fuente de control y bornes"
+   },
+   "purpose": {
+    "en": "A small power supply that makes low-voltage control power, and the terminal blocks where field wiring connects.",
+    "es": "Una fuente pequeña que genera energía de control de baja tensión, y los bornes donde se conecta el cableado de campo."
+   },
+   "notice": {
+    "en": "A compact supply module next to long rows of numbered terminal blocks.",
+    "es": "Un módulo de fuente compacto junto a filas largas de bornes numerados."
+   },
+   "relation": {
+    "en": "Powers the coils, the drive's control inputs and the indicator lights. Wires from outside the cabinet can bring in voltage from other sources here.",
+    "es": "Alimenta las bobinas, las entradas de control del variador y las luces. Los cables que vienen de fuera del gabinete pueden traer tensión de otras fuentes aquí."
+   },
+   "term": "controlPower"
+  },
+  {
+   "id": "plate",
+   "n": 8,
+   "color": "#b9c1c4",
+   "explode": [
+    0.0,
+    0.0,
+    -0.468
+   ],
+   "pin": [
+    0.38,
+    0.75,
+    -0.12
+   ],
+   "name": {
+    "en": "Backplate, rails and wire ducts",
+    "es": "Placa de fondo, rieles y canaletas"
+   },
+   "purpose": {
+    "en": "The steel plate everything mounts to, with DIN rails to clip devices on and slotted ducts that carry the wires.",
+    "es": "La placa de acero donde se monta todo, con rieles DIN para sujetar los equipos y canaletas ranuradas que llevan los cables."
+   },
+   "notice": {
+    "en": "Grey slotted ducts run between every row of devices. Wires leave the ducts through the slots.",
+    "es": "Canaletas grises ranuradas corren entre cada fila de equipos. Los cables salen por las ranuras."
+   },
+   "relation": {
+    "en": "Holds and organizes every other part. Neat ducts make wiring easier to trace back to the drawings.",
+    "es": "Sostiene y ordena todas las demás partes. Las canaletas ordenadas facilitan seguir el cableado en los planos."
+   },
+   "term": "dinRail"
+  }
+ ]
+}

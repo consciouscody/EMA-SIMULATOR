@@ -1,0 +1,70 @@
+{
+  "asset": "EMA_PROP_GenericDryTypeXfmr_3Ph_v001",
+  "fictional": true,
+  "parts": [
+    {
+      "id": "enclosure", "n": 1, "color": "#c9d2cf", "explode": [0, 3.0, 0], "pin": [0.85, 2.05, 0.6],
+      "name": { "en": "Ventilated enclosure", "es": "Gabinete ventilado" },
+      "purpose": { "en": "A steel cabinet that keeps people away from live parts and lets air move through.", "es": "Un gabinete de acero que mantiene a las personas lejos de las partes energizadas y deja pasar el aire." },
+      "notice": { "en": "Louvers low and high: cool air comes in at the bottom and warm air leaves at the top. Many units also have a temperature monitor that alarms if the windings run hot.", "es": "Rejillas abajo y arriba: el aire frío entra por abajo y el aire caliente sale por arriba. Muchas unidades también tienen un monitor de temperatura que da alarma si los devanados se calientan demasiado." },
+      "relation": { "en": "Surrounds the core and windings. Its covers are what stand between you and energized parts, so they stay on unless the transformer is isolated and proven dead.", "es": "Rodea el núcleo y los devanados. Sus tapas son lo que hay entre tú y las partes energizadas, así que se quedan puestas a menos que el transformador esté aislado y comprobado sin tensión." },
+      "term": "enclosure"
+    },
+    {
+      "id": "core", "n": 2, "color": "#6f7a84", "explode": [0, 0.3, -1.0],
+      "name": { "en": "Core", "es": "Núcleo" },
+      "purpose": { "en": "A stack of thin steel sheets that carries the magnetic field from one winding to the other.", "es": "Una pila de láminas delgadas de acero que lleva el campo magnético de un devanado al otro." },
+      "notice": { "en": "Three upright legs, one for each phase, joined by a top and bottom yoke. The sheets are thin to cut down heat-wasting eddy currents.", "es": "Tres columnas verticales, una por fase, unidas por un yugo superior y uno inferior. Las láminas son delgadas para reducir las corrientes parásitas que desperdician energía en calor." },
+      "relation": { "en": "Every winding wraps around a core leg. The core links the two sides magnetically. No wire connects them.", "es": "Cada devanado rodea una columna del núcleo. El núcleo une los dos lados magnéticamente. Ningún cable los conecta." },
+      "term": "core"
+    },
+    {
+      "id": "lv", "n": 3, "color": "#b8875a", "explode": [0, 0, 0.65],
+      "name": { "en": "Low-voltage winding", "es": "Devanado de baja tensión" },
+      "purpose": { "en": "The lower-voltage winding, wound closest to the core.", "es": "El devanado de menor tensión, enrollado más cerca del núcleo." },
+      "notice": { "en": "Fewer turns of heavier conductor, because the low-voltage side carries more current.", "es": "Menos vueltas de conductor más grueso, porque el lado de baja tensión lleva más corriente." },
+      "relation": { "en": "Sits inside the high-voltage winding on the same leg. Its leads run to the low-voltage terminals.", "es": "Está dentro del devanado de alta tensión en la misma columna. Sus conductores van a las terminales de baja tensión." },
+      "term": "secondary"
+    },
+    {
+      "id": "hv", "n": 4, "color": "#5f8784", "explode": [0, 0, 1.3],
+      "name": { "en": "High-voltage winding", "es": "Devanado de alta tensión" },
+      "purpose": { "en": "The higher-voltage winding on the outside of each coil.", "es": "El devanado de mayor tensión, en la parte exterior de cada bobina." },
+      "notice": { "en": "More turns of lighter conductor. The air gap between it and the inner winding is part of the insulation.", "es": "Más vueltas de conductor más delgado. El espacio de aire entre este y el devanado interior es parte del aislamiento." },
+      "relation": { "en": "Fed from the high-voltage terminals. Its number of turns compared with the inner winding sets the voltage ratio.", "es": "Se alimenta desde las terminales de alta tensión. Su número de vueltas comparado con el del devanado interior fija la relación de tensión." },
+      "term": "turnsRatio"
+    },
+    {
+      "id": "taps", "n": 5, "color": "#d8d2c3", "explode": [0, -0.25, 2.0],
+      "name": { "en": "Tap links", "es": "Derivaciones (taps)" },
+      "purpose": { "en": "Bolted links on the face of the high-voltage coils that adjust the turns ratio a little.", "es": "Enlaces atornillados en el frente de las bobinas de alta tensión que ajustan un poco la relación de vueltas." },
+      "notice": { "en": "A row of numbered connection points. These are no-load taps: they are only ever changed with the transformer de-energized and proven dead.", "es": "Una fila de puntos de conexión numerados. Son derivaciones sin carga: solo se cambian con el transformador desenergizado y comprobado sin tensión." },
+      "relation": { "en": "Part of the high-voltage winding. Moving the link changes how many turns are in use, which nudges the output voltage up or down.", "es": "Son parte del devanado de alta tensión. Mover el enlace cambia cuántas vueltas se usan, lo que sube o baja un poco la tensión de salida." },
+      "term": "taps"
+    },
+    {
+      "id": "hvterm", "n": 6, "color": "#8aa4b4", "explode": [0, 0.95, 0.35],
+      "name": { "en": "High-voltage terminals", "es": "Terminales de alta tensión" },
+      "purpose": { "en": "Where the incoming higher-voltage cables land.", "es": "Donde llegan los cables de entrada de mayor tensión." },
+      "notice": { "en": "Three terminals, one per phase, on insulators. On a delta primary there is no neutral on this side.", "es": "Tres terminales, una por fase, sobre aisladores. En un primario en delta no hay neutro en este lado." },
+      "relation": { "en": "Connect the supply cables to the high-voltage windings. The breaker that feeds them is in another lineup, so isolating a transformer starts somewhere else. Find it on the one-line.", "es": "Conectan los cables de alimentación a los devanados de alta tensión. El interruptor que los alimenta está en otro tablero, así que aislar un transformador empieza en otro lugar. Búscalo en el diagrama unifilar." },
+      "term": "primary"
+    },
+    {
+      "id": "lvterm", "n": 7, "color": "#c9a24a", "explode": [1.05, 0, 0],
+      "name": { "en": "Low-voltage terminals and neutral", "es": "Terminales de baja tensión y neutro" },
+      "purpose": { "en": "Where the lower-voltage output leaves, plus the neutral marked X0.", "es": "Donde sale la tensión baja, más el neutro marcado X0." },
+      "notice": { "en": "Bus bars marked X1, X2, X3 and X0. The neutral is usually bonded to ground at the transformer.", "es": "Barras marcadas X1, X2, X3 y X0. El neutro normalmente está unido a tierra en el transformador." },
+      "relation": { "en": "Carry power from the inner winding to the panel this transformer feeds. Something downstream can also backfeed here, which is why both sides get tested before work.", "es": "Llevan la energía del devanado interior al tablero que alimenta este transformador. Algo aguas abajo también puede retroalimentar aquí, por eso se prueban ambos lados antes de trabajar." },
+      "term": "neutral"
+    },
+    {
+      "id": "frame", "n": 8, "color": "#4e5d6c", "explode": [0, 0, 0], "pin": [-0.9, 0.22, 0.52],
+      "name": { "en": "Frame, clamps and pads", "es": "Bastidor, abrazaderas y bases" },
+      "purpose": { "en": "Steel clamps and a base that hold the core and coils together and on the floor.", "es": "Abrazaderas de acero y una base que mantienen unidos el núcleo y las bobinas y sobre el piso." },
+      "notice": { "en": "Clamps squeeze the core sheets together. Rubber pads under the core soak up the hum and vibration.", "es": "Las abrazaderas aprietan las láminas del núcleo. Las bases de hule debajo del núcleo absorben el zumbido y la vibración." },
+      "relation": { "en": "Carries everything above it. The core and frame are bonded to ground here.", "es": "Sostiene todo lo que está encima. El núcleo y el bastidor se unen a tierra aquí." },
+      "term": "bonding"
+    }
+  ]
+}

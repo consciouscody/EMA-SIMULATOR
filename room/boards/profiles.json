@@ -1,0 +1,1593 @@
+{
+ "note": "Site design profiles. Each profile is one configuration of the one-line board. All drawings are fictional training material. A profile needs a named reviewer before it is used for training.",
+ "profiles": [
+  {
+   "id": "catcher",
+   "name": "Catcher (reserve block) design",
+   "family": "Reserve-block style",
+   "status": "draft",
+   "reviewer": null,
+   "source": "Generic training pattern. Fictional drawing. Needs reviewer sign-off.",
+   "board": {
+    "title": "EMA TRAINING SITE \u00b7 HALL 1 \u00b7 ONE-LINE",
+    "subtitle": "FICTIONAL \u00b7 TRAINING ONLY",
+    "w": 960,
+    "h": 720,
+    "titleBox": {
+     "x": 615,
+     "y": 262
+    },
+    "nodes": [
+     {
+      "id": "UA",
+      "kind": "source",
+      "x": 90,
+      "y": 42,
+      "label": "UTIL-A"
+     },
+     {
+      "id": "TXA",
+      "kind": "xfmr",
+      "x": 90,
+      "y": 125,
+      "label": "XFMR-A"
+     },
+     {
+      "id": "GA",
+      "kind": "source",
+      "x": 190,
+      "y": 95,
+      "label": "GEN-A"
+     },
+     {
+      "id": "USBA",
+      "kind": "bus",
+      "x1": 50,
+      "x2": 450,
+      "y": 215,
+      "label": "USB-A"
+     },
+     {
+      "id": "UPSA",
+      "kind": "panel",
+      "x": 120,
+      "y": 330,
+      "label": "UPS-A"
+     },
+     {
+      "id": "PDCA",
+      "kind": "load",
+      "x": 152,
+      "y": 330,
+      "label": "PDC-A (IT)"
+     },
+     {
+      "id": "ATSA",
+      "kind": "panel",
+      "x": 300,
+      "y": 400,
+      "label": "ATS-A"
+     },
+     {
+      "id": "MSDBA",
+      "kind": "load",
+      "x": 332,
+      "y": 400,
+      "label": "MSDB-A"
+     },
+     {
+      "id": "COPA",
+      "kind": "bus",
+      "x1": 50,
+      "x2": 330,
+      "y": 540,
+      "label": "COP-A"
+     },
+     {
+      "id": "UC1",
+      "kind": "source",
+      "x": 560,
+      "y": 42,
+      "label": "UTIL-C1"
+     },
+     {
+      "id": "TXC1",
+      "kind": "xfmr",
+      "x": 560,
+      "y": 110,
+      "label": "XFMR-C1"
+     },
+     {
+      "id": "GC1",
+      "kind": "source",
+      "x": 650,
+      "y": 95,
+      "label": "GEN-C1"
+     },
+     {
+      "id": "USBC1",
+      "kind": "bus",
+      "x1": 520,
+      "x2": 690,
+      "y": 215,
+      "label": "USB-C1 CATCHER"
+     },
+     {
+      "id": "UC2",
+      "kind": "source",
+      "x": 780,
+      "y": 42,
+      "label": "UTIL-C2"
+     },
+     {
+      "id": "TXC2",
+      "kind": "xfmr",
+      "x": 780,
+      "y": 110,
+      "label": "XFMR-C2"
+     },
+     {
+      "id": "GC2",
+      "kind": "source",
+      "x": 870,
+      "y": 95,
+      "label": "GEN-C2"
+     },
+     {
+      "id": "USBC2",
+      "kind": "bus",
+      "x1": 740,
+      "x2": 905,
+      "y": 215,
+      "label": "USB-C2 CATCHER"
+     },
+     {
+      "id": "BW1",
+      "kind": "bus",
+      "x1": 120,
+      "x2": 600,
+      "y": 620,
+      "label": "CATCHER BUSWAY-1"
+     },
+     {
+      "id": "BW2",
+      "kind": "bus",
+      "x1": 40,
+      "x2": 840,
+      "y": 670,
+      "label": "CATCHER BUSWAY-2"
+     }
+    ],
+    "breakers": [
+     {
+      "id": "VFI-A",
+      "label": "V",
+      "x": 90,
+      "y": 83,
+      "normal": "closed",
+      "name": "VFI-A medium-voltage switch to XFMR-A"
+     },
+     {
+      "id": "MCBU-A",
+      "label": "U",
+      "x": 90,
+      "y": 172,
+      "normal": "closed",
+      "name": "USB-A utility main (MCBU)"
+     },
+     {
+      "id": "MCBG-A",
+      "label": "G",
+      "x": 190,
+      "y": 172,
+      "normal": "open",
+      "name": "USB-A generator main (MCBG)"
+     },
+     {
+      "id": "UPSA-I",
+      "label": "I",
+      "x": 120,
+      "y": 265,
+      "normal": "closed",
+      "name": "UPS-A input from USB-A"
+     },
+     {
+      "id": "ATSN-A",
+      "label": "N",
+      "x": 300,
+      "y": 300,
+      "normal": "closed",
+      "name": "ATS-A normal source (USB-A)"
+     },
+     {
+      "id": "ATSE-A",
+      "label": "E",
+      "x": 300,
+      "y": 480,
+      "normal": "open",
+      "name": "ATS-A alternate source (COP-A)"
+     },
+     {
+      "id": "COPA-M1",
+      "label": "1",
+      "x": 160,
+      "y": 580,
+      "normal": "closed",
+      "name": "COP-A main 1 from catcher busway-1"
+     },
+     {
+      "id": "COPA-M2",
+      "label": "2",
+      "x": 70,
+      "y": 605,
+      "normal": "open",
+      "name": "COP-A main 2 from catcher busway-2"
+     },
+     {
+      "id": "USBA-MC1",
+      "label": "C",
+      "x": 420,
+      "y": 415,
+      "normal": "open",
+      "name": "USB-A catcher main from busway-1"
+     },
+     {
+      "id": "MCBU-C1",
+      "label": "U",
+      "x": 560,
+      "y": 165,
+      "normal": "closed",
+      "name": "USB-C1 utility main"
+     },
+     {
+      "id": "MCBG-C1",
+      "label": "G",
+      "x": 650,
+      "y": 165,
+      "normal": "open",
+      "name": "USB-C1 generator main"
+     },
+     {
+      "id": "CBB-C1",
+      "label": "B",
+      "x": 580,
+      "y": 415,
+      "normal": "closed",
+      "name": "USB-C1 catcher busway breaker (CBB)"
+     },
+     {
+      "id": "MCBU-C2",
+      "label": "U",
+      "x": 780,
+      "y": 165,
+      "normal": "closed",
+      "name": "USB-C2 utility main"
+     },
+     {
+      "id": "MCBG-C2",
+      "label": "G",
+      "x": 870,
+      "y": 165,
+      "normal": "open",
+      "name": "USB-C2 generator main"
+     },
+     {
+      "id": "CBB-C2",
+      "label": "B",
+      "x": 820,
+      "y": 430,
+      "normal": "closed",
+      "name": "USB-C2 catcher busway breaker (CBB)"
+     }
+    ],
+    "links": [
+     {
+      "from": "UA",
+      "to": "TXA",
+      "pts": [
+       [
+        90,
+        60
+       ],
+       [
+        90,
+        103
+       ]
+      ],
+      "device": "VFI-A"
+     },
+     {
+      "from": "TXA",
+      "to": "USBA",
+      "pts": [
+       [
+        90,
+        147
+       ],
+       [
+        90,
+        215
+       ]
+      ],
+      "device": "MCBU-A"
+     },
+     {
+      "from": "GA",
+      "to": "USBA",
+      "pts": [
+       [
+        190,
+        113
+       ],
+       [
+        190,
+        215
+       ]
+      ],
+      "device": "MCBG-A"
+     },
+     {
+      "from": "USBA",
+      "to": "UPSA",
+      "pts": [
+       [
+        120,
+        215
+       ],
+       [
+        120,
+        310
+       ]
+      ],
+      "device": "UPSA-I"
+     },
+     {
+      "from": "UPSA",
+      "to": "PDCA",
+      "pts": [
+       [
+        145,
+        330
+       ],
+       [
+        152,
+        330
+       ]
+      ]
+     },
+     {
+      "from": "USBA",
+      "to": "ATSA",
+      "pts": [
+       [
+        300,
+        215
+       ],
+       [
+        300,
+        380
+       ]
+      ],
+      "device": "ATSN-A"
+     },
+     {
+      "from": "COPA",
+      "to": "ATSA",
+      "pts": [
+       [
+        300,
+        540
+       ],
+       [
+        300,
+        420
+       ]
+      ],
+      "device": "ATSE-A"
+     },
+     {
+      "from": "ATSA",
+      "to": "MSDBA",
+      "pts": [
+       [
+        325,
+        400
+       ],
+       [
+        332,
+        400
+       ]
+      ]
+     },
+     {
+      "from": "BW1",
+      "to": "COPA",
+      "pts": [
+       [
+        160,
+        620
+       ],
+       [
+        160,
+        540
+       ]
+      ],
+      "device": "COPA-M1"
+     },
+     {
+      "from": "BW2",
+      "to": "COPA",
+      "pts": [
+       [
+        70,
+        670
+       ],
+       [
+        70,
+        540
+       ]
+      ],
+      "device": "COPA-M2"
+     },
+     {
+      "from": "BW1",
+      "to": "USBA",
+      "pts": [
+       [
+        420,
+        620
+       ],
+       [
+        420,
+        215
+       ]
+      ],
+      "device": "USBA-MC1"
+     },
+     {
+      "from": "UC1",
+      "to": "TXC1",
+      "pts": [
+       [
+        560,
+        60
+       ],
+       [
+        560,
+        88
+       ]
+      ]
+     },
+     {
+      "from": "TXC1",
+      "to": "USBC1",
+      "pts": [
+       [
+        560,
+        132
+       ],
+       [
+        560,
+        215
+       ]
+      ],
+      "device": "MCBU-C1"
+     },
+     {
+      "from": "GC1",
+      "to": "USBC1",
+      "pts": [
+       [
+        650,
+        113
+       ],
+       [
+        650,
+        215
+       ]
+      ],
+      "device": "MCBG-C1"
+     },
+     {
+      "from": "USBC1",
+      "to": "BW1",
+      "pts": [
+       [
+        580,
+        215
+       ],
+       [
+        580,
+        620
+       ]
+      ],
+      "device": "CBB-C1"
+     },
+     {
+      "from": "UC2",
+      "to": "TXC2",
+      "pts": [
+       [
+        780,
+        60
+       ],
+       [
+        780,
+        88
+       ]
+      ]
+     },
+     {
+      "from": "TXC2",
+      "to": "USBC2",
+      "pts": [
+       [
+        780,
+        132
+       ],
+       [
+        780,
+        215
+       ]
+      ],
+      "device": "MCBU-C2"
+     },
+     {
+      "from": "GC2",
+      "to": "USBC2",
+      "pts": [
+       [
+        870,
+        113
+       ],
+       [
+        870,
+        215
+       ]
+      ],
+      "device": "MCBG-C2"
+     },
+     {
+      "from": "USBC2",
+      "to": "BW2",
+      "pts": [
+       [
+        820,
+        215
+       ],
+       [
+        820,
+        670
+       ]
+      ],
+      "device": "CBB-C2"
+     }
+    ]
+   },
+   "notes": [
+    "Kirk-key interlock (general note C pattern): a USB utility main and its catcher main should never both be closed. The board lets you try it so you can see the backfeed.",
+    "Utility transformer and generator are separately derived systems (sheet note 5 pattern)."
+   ]
+  },
+  {
+   "id": "msft",
+   "name": "Cell-based colo design",
+   "family": "Cell-based style",
+   "status": "draft",
+   "reviewer": null,
+   "source": "Generic training pattern. Fictional drawing. Needs reviewer sign-off.",
+   "board": {
+    "title": "EMA TRAINING SITE \u00b7 COLO 1 \u00b7 ONE-LINE",
+    "subtitle": "FICTIONAL DRAWING \u00b7 TRAINING USE ONLY \u00b7 MV LOOP SIMPLIFIED",
+    "w": 900,
+    "h": 720,
+    "titleBox": {
+     "x": 700,
+     "y": 516
+    },
+    "nodes": [
+     {
+      "id": "UA",
+      "kind": "source",
+      "x": 60,
+      "y": 60,
+      "label": "UMS-A"
+     },
+     {
+      "id": "UB",
+      "kind": "source",
+      "x": 820,
+      "y": 60,
+      "label": "UMS-B"
+     },
+     {
+      "id": "LU1",
+      "kind": "junction",
+      "x": 180,
+      "y": 110
+     },
+     {
+      "id": "TX1",
+      "kind": "xfmr",
+      "x": 180,
+      "y": 200,
+      "label": "TX-1"
+     },
+     {
+      "id": "G1",
+      "kind": "source",
+      "x": 230,
+      "y": 230,
+      "label": "GEN-1"
+     },
+     {
+      "id": "MSB1",
+      "kind": "bus",
+      "x1": 110,
+      "x2": 240,
+      "y": 300,
+      "label": "MSB-1"
+     },
+     {
+      "id": "UPS1",
+      "kind": "panel",
+      "x": 180,
+      "y": 400,
+      "label": "UPS-1"
+     },
+     {
+      "id": "UDB1",
+      "kind": "panel",
+      "x": 180,
+      "y": 470,
+      "label": "UDB-1"
+     },
+     {
+      "id": "IT1",
+      "kind": "load",
+      "x": 212,
+      "y": 470,
+      "label": "CELL 1 IT"
+     },
+     {
+      "id": "LU2",
+      "kind": "junction",
+      "x": 360,
+      "y": 110
+     },
+     {
+      "id": "TX2",
+      "kind": "xfmr",
+      "x": 360,
+      "y": 200,
+      "label": "TX-2"
+     },
+     {
+      "id": "G2",
+      "kind": "source",
+      "x": 410,
+      "y": 230,
+      "label": "GEN-2"
+     },
+     {
+      "id": "MSB2",
+      "kind": "bus",
+      "x1": 290,
+      "x2": 420,
+      "y": 300,
+      "label": "MSB-2"
+     },
+     {
+      "id": "UPS2",
+      "kind": "panel",
+      "x": 360,
+      "y": 400,
+      "label": "UPS-2"
+     },
+     {
+      "id": "UDB2",
+      "kind": "panel",
+      "x": 360,
+      "y": 470,
+      "label": "UDB-2"
+     },
+     {
+      "id": "IT2",
+      "kind": "load",
+      "x": 392,
+      "y": 470,
+      "label": "CELL 2 IT"
+     },
+     {
+      "id": "LU3",
+      "kind": "junction",
+      "x": 540,
+      "y": 110
+     },
+     {
+      "id": "TX3",
+      "kind": "xfmr",
+      "x": 540,
+      "y": 200,
+      "label": "TX-3"
+     },
+     {
+      "id": "G3",
+      "kind": "source",
+      "x": 590,
+      "y": 230,
+      "label": "GEN-3"
+     },
+     {
+      "id": "MSB3",
+      "kind": "bus",
+      "x1": 470,
+      "x2": 600,
+      "y": 300,
+      "label": "MSB-3"
+     },
+     {
+      "id": "UPS3",
+      "kind": "panel",
+      "x": 540,
+      "y": 400,
+      "label": "UPS-3"
+     },
+     {
+      "id": "UDB3",
+      "kind": "panel",
+      "x": 540,
+      "y": 470,
+      "label": "UDB-3"
+     },
+     {
+      "id": "IT3",
+      "kind": "load",
+      "x": 572,
+      "y": 470,
+      "label": "CELL 3 IT"
+     },
+     {
+      "id": "LU4",
+      "kind": "junction",
+      "x": 720,
+      "y": 110
+     },
+     {
+      "id": "TX4",
+      "kind": "xfmr",
+      "x": 720,
+      "y": 200,
+      "label": "TX-4"
+     },
+     {
+      "id": "G4",
+      "kind": "source",
+      "x": 770,
+      "y": 230,
+      "label": "GEN-4"
+     },
+     {
+      "id": "MSB4",
+      "kind": "bus",
+      "x1": 650,
+      "x2": 780,
+      "y": 300,
+      "label": "MSB-4"
+     },
+     {
+      "id": "UPS4",
+      "kind": "panel",
+      "x": 720,
+      "y": 400,
+      "label": "UPS-4"
+     },
+     {
+      "id": "UDB4",
+      "kind": "panel",
+      "x": 720,
+      "y": 470,
+      "label": "UDB-4"
+     },
+     {
+      "id": "IT4",
+      "kind": "load",
+      "x": 752,
+      "y": 470,
+      "label": "CELL 4 IT"
+     },
+     {
+      "id": "MECHA",
+      "kind": "panel",
+      "x": 215,
+      "y": 620,
+      "label": "ATS-A"
+     },
+     {
+      "id": "FANSA",
+      "kind": "load",
+      "x": 247,
+      "y": 620,
+      "label": "MECH A"
+     },
+     {
+      "id": "MECHB",
+      "kind": "panel",
+      "x": 570,
+      "y": 620,
+      "label": "ATS-B"
+     },
+     {
+      "id": "FANSB",
+      "kind": "load",
+      "x": 602,
+      "y": 620,
+      "label": "MECH B"
+     }
+    ],
+    "breakers": [
+     {
+      "id": "LA",
+      "label": "L",
+      "x": 120,
+      "y": 110,
+      "normal": "closed",
+      "name": "Loop switch from UMS-A"
+     },
+     {
+      "id": "S12",
+      "label": "L",
+      "x": 270,
+      "y": 110,
+      "normal": "closed",
+      "name": "Loop switch, cell 1 to cell 2"
+     },
+     {
+      "id": "S23",
+      "label": "L",
+      "x": 450,
+      "y": 110,
+      "normal": "open",
+      "name": "Loop switch, cell 2 to cell 3 (loop open point)"
+     },
+     {
+      "id": "S34",
+      "label": "L",
+      "x": 630,
+      "y": 110,
+      "normal": "closed",
+      "name": "Loop switch, cell 3 to cell 4"
+     },
+     {
+      "id": "LB",
+      "label": "L",
+      "x": 770,
+      "y": 110,
+      "normal": "closed",
+      "name": "Loop switch from UMS-B"
+     },
+     {
+      "id": "F1",
+      "label": "F",
+      "x": 180,
+      "y": 150,
+      "normal": "closed",
+      "name": "Cell 1 MV tap to TX-1"
+     },
+     {
+      "id": "M1",
+      "label": "M",
+      "x": 180,
+      "y": 255,
+      "normal": "closed",
+      "name": "MSB-1 main"
+     },
+     {
+      "id": "GB1",
+      "label": "G",
+      "x": 230,
+      "y": 272,
+      "normal": "open",
+      "name": "GEN-1 breaker (standby)"
+     },
+     {
+      "id": "U1",
+      "label": "U",
+      "x": 180,
+      "y": 345,
+      "normal": "closed",
+      "name": "UPS-1 input"
+     },
+     {
+      "id": "F2",
+      "label": "F",
+      "x": 360,
+      "y": 150,
+      "normal": "closed",
+      "name": "Cell 2 MV tap to TX-2"
+     },
+     {
+      "id": "M2",
+      "label": "M",
+      "x": 360,
+      "y": 255,
+      "normal": "closed",
+      "name": "MSB-2 main"
+     },
+     {
+      "id": "GB2",
+      "label": "G",
+      "x": 410,
+      "y": 272,
+      "normal": "open",
+      "name": "GEN-2 breaker (standby)"
+     },
+     {
+      "id": "U2",
+      "label": "U",
+      "x": 360,
+      "y": 345,
+      "normal": "closed",
+      "name": "UPS-2 input"
+     },
+     {
+      "id": "F3",
+      "label": "F",
+      "x": 540,
+      "y": 150,
+      "normal": "closed",
+      "name": "Cell 3 MV tap to TX-3"
+     },
+     {
+      "id": "M3",
+      "label": "M",
+      "x": 540,
+      "y": 255,
+      "normal": "closed",
+      "name": "MSB-3 main"
+     },
+     {
+      "id": "GB3",
+      "label": "G",
+      "x": 590,
+      "y": 272,
+      "normal": "open",
+      "name": "GEN-3 breaker (standby)"
+     },
+     {
+      "id": "U3",
+      "label": "U",
+      "x": 540,
+      "y": 345,
+      "normal": "closed",
+      "name": "UPS-3 input"
+     },
+     {
+      "id": "F4",
+      "label": "F",
+      "x": 720,
+      "y": 150,
+      "normal": "closed",
+      "name": "Cell 4 MV tap to TX-4"
+     },
+     {
+      "id": "M4",
+      "label": "M",
+      "x": 720,
+      "y": 255,
+      "normal": "closed",
+      "name": "MSB-4 main"
+     },
+     {
+      "id": "GB4",
+      "label": "G",
+      "x": 770,
+      "y": 272,
+      "normal": "open",
+      "name": "GEN-4 breaker (standby)"
+     },
+     {
+      "id": "U4",
+      "label": "U",
+      "x": 720,
+      "y": 345,
+      "normal": "closed",
+      "name": "UPS-4 input"
+     },
+     {
+      "id": "AA1",
+      "label": "S1",
+      "x": 160,
+      "y": 620,
+      "normal": "closed",
+      "name": "ATS-A source 1 (from MSB-1)"
+     },
+     {
+      "id": "AA2",
+      "label": "S2",
+      "x": 300,
+      "y": 560,
+      "normal": "open",
+      "name": "ATS-A source 2 (from MSB-2)"
+     },
+     {
+      "id": "AB1",
+      "label": "S1",
+      "x": 515,
+      "y": 620,
+      "normal": "closed",
+      "name": "ATS-B source 1 (from MSB-3)"
+     },
+     {
+      "id": "AB2",
+      "label": "S2",
+      "x": 660,
+      "y": 560,
+      "normal": "open",
+      "name": "ATS-B source 2 (from MSB-4)"
+     }
+    ],
+    "links": [
+     {
+      "from": "UA",
+      "to": "LU1",
+      "device": "LA",
+      "di": 2,
+      "pts": [
+       [
+        60,
+        77
+       ],
+       [
+        60,
+        110
+       ],
+       [
+        180,
+        110
+       ]
+      ]
+     },
+     {
+      "from": "LU1",
+      "to": "LU2",
+      "device": "S12",
+      "pts": [
+       [
+        180,
+        110
+       ],
+       [
+        360,
+        110
+       ]
+      ]
+     },
+     {
+      "from": "LU2",
+      "to": "LU3",
+      "device": "S23",
+      "pts": [
+       [
+        360,
+        110
+       ],
+       [
+        540,
+        110
+       ]
+      ]
+     },
+     {
+      "from": "LU3",
+      "to": "LU4",
+      "device": "S34",
+      "pts": [
+       [
+        540,
+        110
+       ],
+       [
+        720,
+        110
+       ]
+      ]
+     },
+     {
+      "from": "LU4",
+      "to": "UB",
+      "device": "LB",
+      "pts": [
+       [
+        720,
+        110
+       ],
+       [
+        820,
+        110
+       ],
+       [
+        820,
+        77
+       ]
+      ]
+     },
+     {
+      "from": "LU1",
+      "to": "TX1",
+      "device": "F1",
+      "pts": [
+       [
+        180,
+        110
+       ],
+       [
+        180,
+        182
+       ]
+      ]
+     },
+     {
+      "from": "TX1",
+      "to": "MSB1",
+      "device": "M1",
+      "pts": [
+       [
+        180,
+        218
+       ],
+       [
+        180,
+        300
+       ]
+      ]
+     },
+     {
+      "from": "G1",
+      "to": "MSB1",
+      "device": "GB1",
+      "pts": [
+       [
+        230,
+        247
+       ],
+       [
+        230,
+        300
+       ]
+      ]
+     },
+     {
+      "from": "MSB1",
+      "to": "UPS1",
+      "device": "U1",
+      "pts": [
+       [
+        180,
+        300
+       ],
+       [
+        180,
+        380
+       ]
+      ]
+     },
+     {
+      "from": "UPS1",
+      "to": "UDB1",
+      "pts": [
+       [
+        180,
+        420
+       ],
+       [
+        180,
+        450
+       ]
+      ]
+     },
+     {
+      "from": "UDB1",
+      "to": "IT1",
+      "pts": [
+       [
+        205,
+        470
+       ],
+       [
+        212,
+        470
+       ]
+      ]
+     },
+     {
+      "from": "LU2",
+      "to": "TX2",
+      "device": "F2",
+      "pts": [
+       [
+        360,
+        110
+       ],
+       [
+        360,
+        182
+       ]
+      ]
+     },
+     {
+      "from": "TX2",
+      "to": "MSB2",
+      "device": "M2",
+      "pts": [
+       [
+        360,
+        218
+       ],
+       [
+        360,
+        300
+       ]
+      ]
+     },
+     {
+      "from": "G2",
+      "to": "MSB2",
+      "device": "GB2",
+      "pts": [
+       [
+        410,
+        247
+       ],
+       [
+        410,
+        300
+       ]
+      ]
+     },
+     {
+      "from": "MSB2",
+      "to": "UPS2",
+      "device": "U2",
+      "pts": [
+       [
+        360,
+        300
+       ],
+       [
+        360,
+        380
+       ]
+      ]
+     },
+     {
+      "from": "UPS2",
+      "to": "UDB2",
+      "pts": [
+       [
+        360,
+        420
+       ],
+       [
+        360,
+        450
+       ]
+      ]
+     },
+     {
+      "from": "UDB2",
+      "to": "IT2",
+      "pts": [
+       [
+        385,
+        470
+       ],
+       [
+        392,
+        470
+       ]
+      ]
+     },
+     {
+      "from": "LU3",
+      "to": "TX3",
+      "device": "F3",
+      "pts": [
+       [
+        540,
+        110
+       ],
+       [
+        540,
+        182
+       ]
+      ]
+     },
+     {
+      "from": "TX3",
+      "to": "MSB3",
+      "device": "M3",
+      "pts": [
+       [
+        540,
+        218
+       ],
+       [
+        540,
+        300
+       ]
+      ]
+     },
+     {
+      "from": "G3",
+      "to": "MSB3",
+      "device": "GB3",
+      "pts": [
+       [
+        590,
+        247
+       ],
+       [
+        590,
+        300
+       ]
+      ]
+     },
+     {
+      "from": "MSB3",
+      "to": "UPS3",
+      "device": "U3",
+      "pts": [
+       [
+        540,
+        300
+       ],
+       [
+        540,
+        380
+       ]
+      ]
+     },
+     {
+      "from": "UPS3",
+      "to": "UDB3",
+      "pts": [
+       [
+        540,
+        420
+       ],
+       [
+        540,
+        450
+       ]
+      ]
+     },
+     {
+      "from": "UDB3",
+      "to": "IT3",
+      "pts": [
+       [
+        565,
+        470
+       ],
+       [
+        572,
+        470
+       ]
+      ]
+     },
+     {
+      "from": "LU4",
+      "to": "TX4",
+      "device": "F4",
+      "pts": [
+       [
+        720,
+        110
+       ],
+       [
+        720,
+        182
+       ]
+      ]
+     },
+     {
+      "from": "TX4",
+      "to": "MSB4",
+      "device": "M4",
+      "pts": [
+       [
+        720,
+        218
+       ],
+       [
+        720,
+        300
+       ]
+      ]
+     },
+     {
+      "from": "G4",
+      "to": "MSB4",
+      "device": "GB4",
+      "pts": [
+       [
+        770,
+        247
+       ],
+       [
+        770,
+        300
+       ]
+      ]
+     },
+     {
+      "from": "MSB4",
+      "to": "UPS4",
+      "device": "U4",
+      "pts": [
+       [
+        720,
+        300
+       ],
+       [
+        720,
+        380
+       ]
+      ]
+     },
+     {
+      "from": "UPS4",
+      "to": "UDB4",
+      "pts": [
+       [
+        720,
+        420
+       ],
+       [
+        720,
+        450
+       ]
+      ]
+     },
+     {
+      "from": "UDB4",
+      "to": "IT4",
+      "pts": [
+       [
+        745,
+        470
+       ],
+       [
+        752,
+        470
+       ]
+      ]
+     },
+     {
+      "from": "MSB1",
+      "to": "MECHA",
+      "device": "AA1",
+      "di": 2,
+      "pts": [
+       [
+        130,
+        300
+       ],
+       [
+        130,
+        620
+       ],
+       [
+        190,
+        620
+       ]
+      ]
+     },
+     {
+      "from": "MSB2",
+      "to": "MECHA",
+      "device": "AA2",
+      "pts": [
+       [
+        300,
+        300
+       ],
+       [
+        300,
+        585
+       ],
+       [
+        215,
+        585
+       ],
+       [
+        215,
+        600
+       ]
+      ]
+     },
+     {
+      "from": "MECHA",
+      "to": "FANSA",
+      "pts": [
+       [
+        240,
+        620
+       ],
+       [
+        247,
+        620
+       ]
+      ]
+     },
+     {
+      "from": "MSB3",
+      "to": "MECHB",
+      "device": "AB1",
+      "di": 2,
+      "pts": [
+       [
+        480,
+        300
+       ],
+       [
+        480,
+        620
+       ],
+       [
+        545,
+        620
+       ]
+      ]
+     },
+     {
+      "from": "MSB4",
+      "to": "MECHB",
+      "device": "AB2",
+      "pts": [
+       [
+        660,
+        300
+       ],
+       [
+        660,
+        585
+       ],
+       [
+        570,
+        585
+       ],
+       [
+        570,
+        600
+       ]
+      ]
+     },
+     {
+      "from": "MECHB",
+      "to": "FANSB",
+      "pts": [
+       [
+        595,
+        620
+       ],
+       [
+        602,
+        620
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "google",
+   "name": "Third design (pending)",
+   "family": "Pending",
+   "status": "pending",
+   "reviewer": null,
+   "source": "Generic training pattern. Fictional drawing. Needs reviewer sign-off."
+  }
+ ]
+}

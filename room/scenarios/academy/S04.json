@@ -1,0 +1,151 @@
+{
+ "id": "S04",
+ "version": "1.0-draft",
+ "title": "MVB abnormal voltage: load transfer, utility and vendor LOTO",
+ "level": "LOTO Coordinator · Energy Marshal",
+ "status": "draft · needs review",
+ "minutes": 9,
+ "objectives": [
+  "Don't diagnose a low-voltage reading by assumption or by history",
+  "Confirm MVA can carry the full load before any transfer is approved",
+  "Respect the utility ownership boundary and every backfeed path",
+  "Reconcile a stricter vendor LOTO requirement instead of dismissing it"
+ ],
+ "steps": [
+  {
+   "id": "open",
+   "type": "scene",
+   "place": "MV yard",
+   "where": "Start of shift · MV yard",
+   "title": "MVB reads low",
+   "text": "At the start of the shift you're told the MVB medium-voltage lineup (MVSG-B in this yard) is showing unusually low voltage. The site normally shares load between MVA and MVB. Last time something like this happened, it was the potential transformer measurement path or a monitoring configuration, not real low voltage. That history is a clue, not a diagnosis."
+  },
+  {
+   "id": "d1",
+   "type": "decide",
+   "place": "MV yard",
+   "title": "Decision 1 · Is the voltage actually low?",
+   "question": "What do you do with the reading?",
+   "options": [
+    {
+     "text": "It's the PT problem again. Log it and move on.",
+     "critical": true,
+     "feedback": "Familiar isn't confirmed. If the incoming voltage really is low, you've just ignored it."
+    },
+    {
+     "text": "Have the authorized people validate it: compare monitoring, protective relays and operating conditions, and decide whether diagnostics can be done without an outage. Escalate any sign of real undervoltage.",
+     "best": true,
+     "next": "mission",
+     "feedback": "Right. Evidence first, and only competent, authorized people do the testing."
+    },
+    {
+     "text": "Start transferring everything to MVA right away to be safe.",
+     "critical": true,
+     "feedback": "A rushed transfer is its own risk. Nobody has confirmed MVA can carry the load, or what happens to the live hall."
+    }
+   ]
+  },
+  {
+   "id": "mission",
+   "type": "scene",
+   "place": "MV aisle",
+   "where": "Planning",
+   "title": "The vendor needs MVB dead",
+   "text": "The switchgear manufacturer's field service team asks to investigate MVB. If the approved scope needs MVB de-energized, all load must move to MVA first, the utility has to handle its switchyard side, and then the site isolates, locks out and gives the vendor access. The live IT load has to stay up."
+  },
+  {
+   "id": "gonogo",
+   "type": "checklist",
+   "place": "MV aisle",
+   "title": "Decision 2 · Can MVA carry the full load?",
+   "question": "What must be confirmed before transferring all of MVB's load to MVA? Select every one that applies.",
+   "items": [
+    {
+     "text": "The one-line configuration and MVA's ratings for the combined load",
+     "required": true
+    },
+    {
+     "text": "Downstream dependencies, redundancy and protective coordination",
+     "required": true
+    },
+    {
+     "text": "Critical IT and other live loads reviewed with operations and the client",
+     "required": true
+    },
+    {
+     "text": "An approved transfer sequence and who performs each step",
+     "required": true
+    },
+    {
+     "text": "Utility coordination for any utility-owned switching",
+     "required": true
+    },
+    {
+     "text": "MVA has handled it before, so it will be fine",
+     "required": false
+    },
+    {
+     "text": "The transfer will be uninterrupted because both lineups are energized",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "twist",
+   "type": "scene",
+   "place": "MV aisle",
+   "where": "At the isolation boundary",
+   "title": "The LOTO disagreement",
+   "text": "The utility and site teams have set a proposed isolation boundary. The vendor's lead says their company policy requires additional locks, including a review of possible backfeed paths. The electrical contractor's supervisor says the existing plan is enough and the extra steps will cost the window."
+  },
+  {
+   "id": "d3",
+   "type": "decide",
+   "place": "MV aisle",
+   "title": "Decision 3",
+   "question": "How do you handle it?",
+   "options": [
+    {
+     "text": "Side with the contractor. The plan is already approved; tell the vendor to work under it.",
+     "critical": true,
+     "feedback": "You'd be pressuring someone to work under a plan that fails their employer's requirements. That's not your call to make, and the backfeed question is a fair one."
+    },
+    {
+     "text": "Let each side argue it out and come back when they agree.",
+     "feedback": "Disagreement at the boundary is exactly where the Energy Marshal leads. Stepping back leaves the work stuck, or worse, started anyway."
+    },
+    {
+     "text": "Hold the work. Bring both parties together, walk down the one-line and the field equipment, identify every credible source and isolation point, revise the energy-control plan where warranted, and get documented agreement before the vendor has access.",
+     "best": true,
+     "feedback": "Right. A stricter vendor rule is a requirement to reconcile, not an inconvenience. Each employer's people keep their own LOTO responsibilities."
+    }
+   ]
+  },
+  {
+   "id": "takeaway",
+   "type": "debrief",
+   "place": "Entrance",
+   "title": "Energy Marshall field perspective",
+   "core": "Technical correctness alone is not enough. Protect people and live loads with disciplined verification, clear authority at the utility boundary, and respectful coordination with every employer on the job.",
+   "points": [
+    "What separates real undervoltage from a PT or monitoring fault? Independent, authorized checks, not history.",
+    "Who controls each switching step at the utility boundary? The utility on its side, the site's switching authority on ours.",
+    "What would make you stop and re-plan? Any party's requirements not reconciled, or any credible source not accounted for."
+   ]
+  }
+ ],
+ "videos": [
+  {
+   "after": "d1",
+   "title": "When the reading looks familiar",
+   "speaker": "Cody · Energy Marshall Academy",
+   "src": "media/scenarios/S04-video-1.mp4",
+   "points": [
+    "Why 'it was the PT last time' is a clue, not a diagnosis.",
+    "What has to be true before all of MVB's load goes to MVA.",
+    "Where the utility's side ends and yours begins.",
+    "Why a vendor asking for more locks is a reason to stop and reconcile, not to argue."
+   ]
+  }
+ ]
+}
