@@ -1044,7 +1044,7 @@ COP_SECTIONS.forEach((sec, idx) => {
   const cubH = (H - 0.27) / 4;
   sec.cubs.forEach((cb, i) => {
     const cy = SKID_H + H - (0.03 + i * cubH + 0.31);
-    const g = new THREE.Group(); g.position.set(lx, cy, fz); switchboard.add(g);
+    const g = new THREE.Group(); g.position.set(lx, cy, fz); switchboard.add(g); cb.g = g; cb.z0 = fz;
     box(g, 0.46, 0.4, 0.03, mat.blackGloss, 0, 0, 0.015);
     const face = cabinet(g, 0.4, 0.36, 0.1, mat.breaker, texMat(cb.locked || cb.spare ? emaxOpen : emaxClosed, 0.55), 0, 0, 0.06);
     const h = box(g, 0.025, 0.09, 0.03, mat.black, -0.135, -0.06, 0.12); h.castShadow = false;
@@ -2130,14 +2130,28 @@ const JOBS = {
   r3: { title: 'Client IR scan and torque · COP-4.2C main', who: 'Client facilities team', task: 'Torque and infrared check on the main section bus connections.', equip: 'COP-4.2C main section', loto: '2203', label: { ie: 48.2, afb: '148 in', v: '480 VAC', glove: '00', where: 'COP-4.2C main section' }, crew: [['Client facilities · A. Kim'], ['Test vendor · J. Hale', 'I\'m with the client. Their lock covers me.'], ['Electrician · T. Nguyen']], steps: reqSteps('main', [['m3', '480 V main bus']]) },
   lockout: { title: 'Lock out CPP-XFMR-4.2C', who: 'Facilities (training)', task: 'A full lockout from permit to release: find the sources, suit up, isolate both sides, lock and tag, live-dead-live.', equip: 'CPP-XFMR-4.2C', label: { ie: 6.41, afb: '45 in', v: '480 VAC', glove: '00', where: 'MSDB-4.2C2' }, steps: LOCKOUT_STEPS },
 };
+const RACKOUT_STEPS = [
+  { id: 'ro-req', st: null, title: 'Read the request and find the breaker', cue: 'Read the vendor request. Then find the drawout breaker in COP-4.2C that feeds the equipment.' },
+  { id: 'label', type: 'label', st: 'pdc4', title: 'Read the arc flash label', cue: 'Walk to COP-4.2C, section 1. Read the arc flash label before you pick your PPE. Racking is one of the highest-risk tasks you will do.' },
+  { id: 'ppe', type: 'ppe', st: 'ppe', title: 'Suit up to match the label', cue: 'Go to the PPE wall. Pick the suit and gloves the label calls for.' },
+  { id: 'ro-open', st: 'pdc4', title: 'Open the breaker and read the flag', cue: 'Get the control room OK, press OPEN, then read the flag. Never rack a breaker you have not proven open.' },
+  { id: 'ro-rack', st: 'pdc4', title: 'Rack it out to DISCONNECTED', cue: 'Pick how you will rack it, close the door, then rack out one position at a time until the indicator reads DISCONNECTED.' },
+  { id: 'ro-lock', st: 'pdc4', title: 'Lock and tag in DISCONNECTED', cue: 'Lock the racking access so nobody can rack it back in, lock the shutters closed, then hang your tag.' },
+  { id: 'ro-box', st: 'pdc4', title: 'Keys into the group lockbox', cue: 'Put the isolation keys in the group lockbox and add your personal lock.' },
+  { id: 'ldlf', type: 'ldl', st: 'pdc4', sys: 'f', title: 'Live-dead-live: load side', cue: 'Before anybody touches it: prove your meter, test every combination on the load side, prove the meter again.' },
+  { id: 'supp', type: 'supp', st: 'pdc4', title: 'Release to the vendor', cue: 'Zero energy is proven. Your key goes in the supplementary box and every vendor worker locks on before work starts.' },
+];
+JOBS.ro = { title: 'Rack out PDC 4 · release to the test vendor', who: 'Switchgear test vendor', task: 'Insulation-resistance test on the PDC-4.2C4 feeder cable. The vendor needs the breaker racked out, locked and proven dead.', equip: 'COP-4.2C · PDC 4 cubicle', label: { ie: 48.2, afb: '148 in', v: '480 VAC', glove: '00', where: 'COP-4.2C · PDC 4' }, crew: [['Test vendor tech · J. Hale'], ['Vendor helper · S. Ortiz', 'I\'m only carrying the test set in and out. I don\'t need a lock.']], steps: RACKOUT_STEPS };
+STATIONS.pdc4 = { at: new V3(-4.15, 0, 0.45), label: 'Work at COP-4.2C · PDC 4' };
 const suitFor = ie => ie <= 40 ? '40' : ie <= 75 ? '75' : null;
 const suppBoxes = {
   xfmr: groupLockbox(lineup, LX(-8.65) + 0.0, SKID_H + 0.55, 0.66),
   msdb: groupLockbox(lineup, LX(-5.3) - 0.3, SKID_H + 0.62, JOB_FRONT.msdb + 0.03),
   main: groupLockbox(lineup, LX(MAIN_WX), SKID_H + 0.45, 0.6),
+  pdc4: groupLockbox(lineup, LX(-4.15) + 0.32, SKID_H + 0.4, 0.6),
 };
 Object.values(suppBoxes).forEach(g => { g.visible = false; });
-const JOB = { def: JOBS.lockout, id: 'lockout', active: false, mode: 'learn', i: 0, t0: 0, events: [], dev: [], hints: 0, open: false, voice: false, ppe: {}, ldl: null, panel: {}, done: false };
+const JOB = { def: JOBS.lockout, id: 'lockout', active: false, mode: 'learn', i: 0, t0: 0, events: [], dev: [], hints: 0, open: false, voice: false, ppe: {}, ldl: null, panel: {}, done: false, ldlOk: new Set(), flags: {} };
 const jobEl = document.getElementById('job'), jobOv = document.getElementById('jobOv'), jobBody = document.getElementById('jobBody');
 const jesc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const jlog = (t, cls = '') => JOB.events.push({ t: (performance.now() - JOB.t0) / 1000, text: t, cls });
@@ -2158,18 +2172,18 @@ function advance() {
 }
 function startJob(id, mode) {
   if (!mode) { mode = id; id = 'lockout'; }
-  Object.assign(JOB, { def: JOBS[id], id, active: true, mode, i: 0, t0: performance.now(), events: [], dev: [], hints: 0, ppe: {}, ldl: null, panel: {}, done: false });
+  Object.assign(JOB, { def: JOBS[id], id, active: true, mode, i: 0, t0: performance.now(), events: [], dev: [], hints: 0, ppe: {}, ldl: null, panel: {}, done: false, ldlOk: new Set(), flags: {} }); if (id === 'ro') roReset();
   Object.values(jobLocks).forEach(l => { l.visible = false; }); Object.values(suppBoxes).forEach(g => { g.visible = false; });
   document.body.classList.add('jobon'); hideCard();
   jlog(`${JOB.def.title} · started in ${mode} mode`); renderJobHud();
   jsay(mode === 'assess' ? 'Assessment mode. No hints. Every step is recorded. ' + jstep().title + '.' : jstep().cue);
 }
-function stopJob() { JOB.active = false; document.body.classList.remove('jobon'); jobMarker.visible = false; closeJob(); renderJobHud(); }
+function stopJob() { if (JOB.id === 'ro') roReset(); JOB.active = false; document.body.classList.remove('jobon'); jobMarker.visible = false; closeJob(); renderJobHud(); }
 function renderJobHud() {
   if (!JOB.active) {
     const pick = JOB.pick || 'r1';
     jobEl.innerHTML = `<div class="jh"><span>Morning request board · training</span><b>Today's requests</b></div>
-      <div class="reqs">${Object.entries(JOBS).map(([k, j]) => `<button class="req ${k === pick ? 'on' : ''}" data-pick="${k}"><span>${jesc(j.who)}</span><b>${jesc(j.title)}</b>${k === pick ? `<small>${jesc(j.task)}</small>` : ''}</button>`).join('')}</div>
+      <div class="reqs">${Object.entries(JOBS).map(([k, j]) => `<button class="req ${k === pick ? 'on' : ''}" data-pick="${k}"><span>${jesc(j.who)}</span><b>${jesc(j.title)}</b>${window.__career && window.__career.daily() === k ? '<em class="dch">Today ×2 XP</em>' : ''}${k === pick ? `<small>${jesc(j.task)}</small>` : ''}</button>`).join('')}</div>
       <div class="jmodes"><button class="btn" data-j="learn">Learn<small>voice + highlights</small></button><button class="btn" data-j="practice">Practice<small>hints on request</small></button><button class="btn" data-j="assess">Assess<small>no hints · scored</small></button></div>`;
     return;
   }
@@ -2240,7 +2254,7 @@ function renderJob() {
       <div class="jact"><button class="btn hot" data-x="lblcheck">That's my answer</button></div>`;
   } else if (s.type === 'supp') {
     const d = JOB.def, P = JOB.panel; P.crewOn = P.crewOn || {};
-    h = head('Supplementary lockbox · ' + d.equip, 'Zero energy verified · release the crew') + `<p class="jp">Your key goes in the box. Each person who will work on this equipment puts their own lock on the outside. The key stays in until the last lock comes off.</p>
+    h = head('Supplementary lockbox · ' + d.equip, 'Zero energy verified · release the crew') + gateHtml() + `<p class="jp">Your key goes in the box. Each person who will work on this equipment puts their own lock on the outside. The key stays in until the last lock comes off.</p>
       <div class="jact"><button class="btn ${P.sp_key ? 'done' : ''}" data-x="sp-key">${P.sp_key ? '✓ My key is in the supplementary box' : 'Put my key in the supplementary box'}</button></div>
       <div class="crew">${d.crew.map((c, k) => `<div class="cw"><span>${jesc(c[0])}</span>${P.crewOn[k] ? '<b class="on">Locked on</b>' : `<button class="btn" data-crew="${k}" ${P.sp_key ? '' : 'disabled'}>Ask to lock on</button>`}</div>`).join('')}</div>
       ${P.objector != null ? `<div class="paper"><b>${jesc(d.crew[P.objector][0])}:</b> "${jesc(d.crew[P.objector][1])}"</div><div class="jact"><button class="btn" data-x="obj-ok">OK, go ahead without one</button><button class="btn hot" data-x="obj-no">Everyone working on it locks on. No exceptions.</button></div>` : ''}
@@ -2265,16 +2279,18 @@ function renderJob() {
     const P = JOB.panel;
     h = head('CPP-4.2C · 208Y/120V panel', 'Secondary side of the transformer') + `<div class="deadfront one"><button class="brk main ${P.sOpen ? 'open' : ''}" data-x="smain"><i></i><span><b>MAIN</b> · 225A 3P<br>Fed from CPP-XFMR-4.2C</span>${P.s_lock ? '<em>LOCKED</em>' : ''}</button></div>
       <div class="jact">${[['dev', 'Breaker lockout device'], ['lock', 'Personal lock TRN-07'], ['tag', 'Danger tag']].map(([k, t]) => `<button class="btn ${P['s_' + k] ? 'done' : ''}" data-x="slock-${k}" ${P.sOpen ? '' : 'disabled'}>${P['s_' + k] ? '✓ ' : ''}${t}</button>`).join('')}</div>`;
+  } else if (s.id.startsWith('ro-')) {
+    h = roView(s);
   } else if (s.sys) {
     h = ldlView(s.sys);
   } else if (s.id === 'release') {
     const P = JOB.panel;
-    h = head('Release for work', 'Zero energy verified on both sides') + `<div class="paper">Isolation points locked: MSDB-4.2C2 13-15-17 · CPP-4.2C main<br>Live-dead-live: primary ✓ · secondary ✓<br>Keys: group lockbox · personal lock TRN-07</div>
+    h = head('Release for work', 'Zero energy verified on both sides') + gateHtml() + `<div class="paper">Isolation points locked: MSDB-4.2C2 13-15-17 · CPP-4.2C main<br>Live-dead-live: primary ✓ · secondary ✓<br>Keys: group lockbox · personal lock TRN-07</div>
       <div class="jact"><button class="btn ${P.rRadio ? 'done' : ''}" data-x="rradio">${P.rRadio ? '✓ Control room told' : 'Radio: zero energy verified'}</button><button class="btn ${P.rSign ? 'done' : ''}" data-x="rsign">${P.rSign ? '✓ Permit signed' : 'Sign the permit to release'}</button></div>`;
   }
   jobBody.innerHTML = h + '<div class="jmsg" id="jobMsg" aria-live="polite"></div>';
 }
-const LDL_SYS = { m4: { name: '480Y/277 V bus · MSDB-4.2C2', pts: ['A', 'B', 'C', 'N', 'G'], pairs: ['AB', 'BC', 'CA', 'AN', 'BN', 'CN', 'AG', 'BG', 'CG', 'NG'] }, m3: { name: '480 V main bus · COP-4.2C', pts: ['A', 'B', 'C', 'G'], pairs: ['AB', 'BC', 'CA', 'AG', 'BG', 'CG'] }, p: { name: '480 V Δ primary · CPP-XFMR-4.2C H1 H2 H3', pts: ['A', 'B', 'C', 'G'], pairs: ['AB', 'BC', 'CA', 'AG', 'BG', 'CG'] }, s: { name: '208Y/120 V secondary · X1 X2 X3 X0', pts: ['A', 'B', 'C', 'N', 'G'], pairs: ['AB', 'BC', 'CA', 'AN', 'BN', 'CN', 'AG', 'BG', 'CG', 'NG'] } };
+const LDL_SYS = { f: { name: '480 V load side · PDC 4 cable compartment', pts: ['A', 'B', 'C', 'G'], pairs: ['AB', 'BC', 'CA', 'AG', 'BG', 'CG'] }, m4: { name: '480Y/277 V bus · MSDB-4.2C2', pts: ['A', 'B', 'C', 'N', 'G'], pairs: ['AB', 'BC', 'CA', 'AN', 'BN', 'CN', 'AG', 'BG', 'CG', 'NG'] }, m3: { name: '480 V main bus · COP-4.2C', pts: ['A', 'B', 'C', 'G'], pairs: ['AB', 'BC', 'CA', 'AG', 'BG', 'CG'] }, p: { name: '480 V Δ primary · CPP-XFMR-4.2C H1 H2 H3', pts: ['A', 'B', 'C', 'G'], pairs: ['AB', 'BC', 'CA', 'AG', 'BG', 'CG'] }, s: { name: '208Y/120 V secondary · X1 X2 X3 X0', pts: ['A', 'B', 'C', 'N', 'G'], pairs: ['AB', 'BC', 'CA', 'AN', 'BN', 'CN', 'AG', 'BG', 'CG', 'NG'] } };
 function ldlView(sys) {
   const L = JOB.ldl && JOB.ldl.sys === sys ? JOB.ldl : (JOB.ldl = { sys, hangM: false, hangP: false, before: false, after: false, done: new Set(), pick: null, reading: '— — —', order: [] });
   const S = LDL_SYS[sys]; const xs = S.pts.map((_, k) => 70 + k * (380 / (S.pts.length - 1)));
@@ -2312,6 +2328,7 @@ jobBody.addEventListener('click', e => {
     return;
   }
   const x = e.target.closest('[data-x]')?.dataset.x; if (!x) return;
+  if (x.startsWith('ro:')) return roAct(x.slice(3), P);
   if (x === 'read' || x === 'radio') { P[x] = true; jlog(x === 'read' ? 'Reviewed the permit' : 'Radioed the control room'); renderJob(); if (P.read && P.radio) setTimeout(advance, 600); }
   else if (x === 'isocheck') {
     const pick = k => !!P['iso_' + k];
@@ -2362,7 +2379,7 @@ jobBody.addEventListener('click', e => {
     if (!L.before) wrong('Tested before proving the meter. A dead reading means nothing if the meter might be broken', 20, true);
     if (missing.length) wrong(`Skipped ${missing.map(p => p[0] + '–' + p[1]).join(', ')}`, 4 * missing.length, true);
     if (!L.after) wrong('Did not prove the meter again after testing. That is the second "live" in live-dead-live', 20, true);
-    if (L.before && !missing.length && L.after) { jlog(`Live-dead-live complete · ${LDL_SYS[L.sys].name}`, 'good'); feedback(true, 'Live, dead, live. Zero energy verified on this side.'); JOB.ldl = null; setTimeout(advance, 1100); }
+    if (L.before && !missing.length && L.after) { JOB.ldlOk.add(L.sys); jlog(`Live-dead-live complete · ${LDL_SYS[L.sys].name}`, 'good'); feedback(true, 'Live, dead, live. Zero energy verified on this side.'); JOB.ldl = null; setTimeout(advance, 1100); }
     else if (JOB.mode !== 'assess') { L.before = false; L.after = false; L.done.clear(); L.reading = '— — —'; setTimeout(renderJob, 1800); }
     else { JOB.ldl = null; setTimeout(advance, 900); }
   } else if (x === 'rq-lo' || x === 'rq-ok') {
@@ -2375,12 +2392,14 @@ jobBody.addEventListener('click', e => {
     else wrong(`The label reads ${JOB.def.label.ie} cal/cm². That calls for the ${need} cal suit`, 10, true);
   } else if (x === 'sp-key') { if (!P.sp_key) { P.sp_key = true; suppBoxes[jstep().st].visible = true; jlog('Put my key in the supplementary box'); renderJob(); } }
   else if (x === 'obj-ok') { wrong(`Let ${JOB.def.crew[P.objector][0]} work without a lock. Everyone who works on the equipment locks on`, 25, true); P.crewOn[P.objector] = 'skipped'; P.objector = null; renderJob(); }
-  else if (x === 'obj-no') { P.crewOn[P.objector] = true; jlog(`${JOB.def.crew[P.objector][0]} locked on after I insisted`, 'good'); P.objector = null; renderJob(); feedback(true, 'Right. A lock only protects the person who put it on.'); }
+  else if (x === 'obj-no') { JOB.flags.insisted = true; P.crewOn[P.objector] = true; jlog(`${JOB.def.crew[P.objector][0]} locked on after I insisted`, 'good'); P.objector = null; renderJob(); feedback(true, 'Right. A lock only protects the person who put it on.'); }
   else if (x === 'sp-release') {
     const missing = JOB.def.crew.filter((c, k) => P.crewOn[k] !== true);
+    if (!gateCheck()) return;
     if (!P.sp_key) return wrong('Your key has to go in the supplementary box first', 10, true);
     if (missing.length) { wrong(`Released while ${missing.map(c => c[0]).join(', ')} had no lock on the box`, 25, true); if (JOB.mode !== 'assess') return; }
     jlog('Released the equipment to the crew', 'good'); feedback(true, 'Released. The crew is protected by their own locks.'); setTimeout(advance, 1100);
+  } else if ((x === 'rradio' || x === 'rsign') && !gateCheck()) { return;
   } else if (x === 'rradio' || x === 'rsign') { P[x === 'rradio' ? 'rRadio' : 'rSign'] = true; jlog(x === 'rradio' ? 'Radioed: zero energy verified' : 'Signed the permit'); renderJob(); if (P.rRadio && P.rSign) setTimeout(advance, 700); }
 });
 function ldlTap(p) {
@@ -2395,16 +2414,116 @@ function ldlTap(p) {
   if (L.after && key) { L.after = false; }
   renderJob();
 }
+// ---- release gate: nothing goes to a vendor or crew until every live-dead-live on the job is complete
+function gateNeeds() { return JOB.def.steps.filter(x => x.sys).map(x => x.sys); }
+function gateOk() { return gateNeeds().every(k => JOB.ldlOk.has(k)); }
+function gateHtml() {
+  const need = gateNeeds(); if (!need.length) return '';
+  const ok = gateOk();
+  return `<div class="gate ${ok ? 'open' : 'shut'}"><b>${ok ? 'Release gate open' : 'Release gate locked'}</b><span>${need.map(k => `${JOB.ldlOk.has(k) ? '✓' : '✗'} Live-dead-live · ${jesc(LDL_SYS[k].name)}`).join('<br>')}</span></div>`;
+}
+function gateCheck() {
+  if (gateOk()) { JOB.flags.gate = true; return true; }
+  JOB.flags.gateFail = true;
+  wrong('Tried to release without a complete live-dead-live. Nothing is released until zero energy is proven, every time', 40, true);
+  if (JOB.mode === 'assess') { setTimeout(finishJob, 900); return false; }
+  const back = JOB.def.steps.findIndex(x => x.sys && !JOB.ldlOk.has(x.sys));
+  setTimeout(() => { JOB.i = back; JOB.ldl = null; closeJob(); renderJobHud(); jsay('Back to live-dead-live. ' + JOB.def.steps[back].cue); }, 1400);
+  return false;
+}
+// ---- rack-out job: PDC 4 drawout breaker in COP-4.2C
+const RO_CUB = COP_SECTIONS[0].cubs[3];
+const RO_POS = ['CONNECTED', 'TEST', 'DISCONNECTED'];
+const roLock = padlock(RO_CUB.g, 0.2, -0.13, 0.16, mat.orange, 'TRN-07'); roLock.visible = false;
+function roFace(tex) { RO_CUB.g.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m && (m.map === emaxClosed || m.map === emaxOpen)) { m.map = tex; m.needsUpdate = true; } }); }); }
+let roAnim = null;
+function roSlide(to) { roAnim = { from: RO_CUB.g.position.z, to: RO_CUB.z0 + to, t0: performance.now() }; const run = () => { if (!roAnim) return; const k = Math.min(1, (performance.now() - roAnim.t0) / 900), e = k * k * (3 - 2 * k); RO_CUB.g.position.z = roAnim.from + (roAnim.to - roAnim.from) * e; if (k < 1) requestAnimationFrame(run); else roAnim = null; }; requestAnimationFrame(run); }
+function roReset() { roAnim = null; RO_CUB.g.position.z = RO_CUB.z0; roFace(emaxClosed); roLock.visible = false; }
+function roView(s) {
+  const P = JOB.panel, R = P.ro || (P.ro = { pos: 0 });
+  const ind = `<div class="ropos">${RO_POS.map((t, k) => `<span class="${k === R.pos ? 'on' : ''}">${t}</span>`).join('')}</div>`;
+  const flag = `<div class="roflag ${R.open ? 'open' : 'closed'}">${R.open ? 'O · OPEN' : 'I · CLOSED'}</div>`;
+  if (s.id === 'ro-req') {
+    const d = JOB.def, cubs = COP_SECTIONS[0].cubs.concat(COP_SECTIONS[1].cubs.slice(0, 2));
+    return head(d.title, 'Work request · ' + d.who) + `<div class="paper"><b>Task</b> ${jesc(d.task)}<br><b>Equipment</b> PDC-4.2C4 feeder cable (fictional training job)<br><b>Fed from</b> COP-4.2C, section 1, drawout breaker<br><b>Crew</b> ${jesc(d.crew.map(c => c[0]).join(', '))}<br><b>You</b> Energy marshal: isolate, lock, prove dead, release</div>
+      <fieldset class="jf"><legend>Which drawout breaker feeds the equipment?</legend>${cubs.map((c, k) => `<label><input type="radio" name="rocub" data-rocub="${k}"><span>${jesc(c.name)} · ${jesc(c.rating)} · feeds ${jesc(c.id)}</span></label>`).join('')}</fieldset>
+      <div class="jact"><button class="btn hot" data-x="ro:pick">That's the breaker</button></div>`;
+  }
+  if (s.id === 'ro-open') return head('COP-4.2C · PDC 4 cubicle', 'Drawout power breaker · 800AF/500AT') + `<div class="robox">${flag}${ind}</div>
+      <div class="jact"><button class="btn ${R.radio ? 'done' : ''}" data-x="ro:radio">${R.radio ? '✓ Control room: PDC-4.2C4 loads are off for the test' : 'Radio the control room before you open it'}</button>
+      <button class="btn ${R.open ? 'done' : ''}" data-x="ro:open">${R.open ? '✓ Breaker opened' : 'Press OPEN'}</button>
+      <button class="btn ${R.flag ? 'done' : ''}" data-x="ro:flag">${R.flag ? '✓ Green OPEN flag and springs discharged' : 'Read the flag and the spring indicator'}</button>
+      <button class="btn" data-x="ro:skipflag">Skip the flag. It always opens when you press OPEN</button></div>`;
+  if (s.id === 'ro-rack') return head('Racking · PDC 4', 'One position at a time · read the indicator every time') + `<div class="robox">${flag}${ind}</div>
+      <fieldset class="jf"><legend>How will you rack it?</legend>
+        <label><input type="radio" name="rometh" data-rometh="remote" ${R.meth === 'remote' ? 'checked' : ''}><span>Remote racking device · operate from outside the 148 in arc flash boundary</span></label>
+        <label><input type="radio" name="rometh" data-rometh="hand" ${R.meth === 'hand' ? 'checked' : ''}><span>Hand crank, standing at the cubicle door</span></label></fieldset>
+      <div class="jact"><button class="btn ${R.door ? 'done' : ''}" data-x="ro:door">${R.door ? '✓ Door closed and latched' : 'Close and latch the cubicle door'}</button>
+      <button class="btn hot" data-x="ro:step" ${R.pos >= 2 ? 'disabled' : ''}>Rack out one position</button>
+      <button class="btn ${R.shut ? 'done' : ''}" data-x="ro:shut">${R.shut ? '✓ Shutters closed over the bus stabs' : 'Check the shutters'}</button>
+      <button class="btn" data-x="ro:done">Breaker is isolated</button></div>`;
+  if (s.id === 'ro-lock') return head('Lock it in DISCONNECTED', 'PDC 4 · COP-4.2C') + `<div class="robox">${flag}${ind}</div>
+      <div class="jact">${[['rack', 'Padlock the racking access'], ['shut', 'Padlock the shutters closed'], ['tag', 'Danger tag (name, date, reason)']].map(([k, t]) => `<button class="btn ${R['l_' + k] ? 'done' : ''}" data-x="ro:l-${k}">${R['l_' + k] ? '✓ ' : ''}${t}</button>`).join('')}</div>`;
+  if (s.id === 'ro-box') return head('Group lockbox', 'PDC 4 · keys in, your lock on') + `<div class="jact">${[['keys', 'Put the isolation keys in the lockbox'], ['mine', 'Put my personal lock on the lockbox'], ['take', 'Keep the keys in my pocket']].map(([k, t]) => `<button class="btn ${R['b_' + k] ? 'done' : ''}" data-x="ro:b-${k}">${R['b_' + k] ? '✓ ' : ''}${t}</button>`).join('')}</div>`;
+  return '';
+}
+function roAct(a, P) {
+  const R = P.ro || (P.ro = { pos: 0 });
+  const meth = jobBody.querySelector('[data-rometh]:checked')?.dataset.rometh; if (meth) R.meth = meth;
+  if (a === 'pick') {
+    const k = jobBody.querySelector('[data-rocub]:checked')?.dataset.rocub; if (k == null) return feedback(false, 'Pick a breaker.');
+    const c = COP_SECTIONS[0].cubs.concat(COP_SECTIONS[1].cubs.slice(0, 2))[+k];
+    if (c.id === 'PDC-4.2C4') { jlog('Found the breaker: COP-4.2C PDC 4 feeds PDC-4.2C4', 'good'); feedback(true, 'Right. PDC 4 feeds PDC-4.2C4.'); setTimeout(advance, 900); }
+    else wrong(`${c.name} feeds ${c.id}, not PDC-4.2C4. Racking the wrong breaker drops a load nobody planned for`, 15, true);
+  } else if (a === 'radio') { R.radio = true; jlog('Control room confirmed PDC-4.2C4 loads are off'); renderJob(); }
+  else if (a === 'open') {
+    if (!R.radio) return wrong('Opened the breaker without telling the control room. Every switching move gets called in first', 10, true);
+    R.open = true; roFace(emaxOpen); jlog('Pressed OPEN on PDC 4'); renderJob();
+  } else if (a === 'flag') {
+    if (!R.open) return feedback(false, 'Press OPEN first.');
+    R.flag = true; jlog('Read the green OPEN flag and discharged springs', 'good'); renderJob(); feedback(true, 'Open, proven by the flag.'); setTimeout(advance, 900);
+  } else if (a === 'skipflag') wrong('Skipped the flag check. A breaker can fail to open. Read the flag every time before you rack', 15, true);
+  else if (a === 'door') { R.door = true; jlog('Closed and latched the cubicle door'); renderJob(); }
+  else if (a === 'step') {
+    if (!R.meth) return feedback(false, 'Pick how you will rack it first.');
+    if (!R.door) { R.doorMiss = true; wrong('Racked with the door open. This gear is built to rack door-closed. The door is part of your protection', 10); }
+    if (R.meth === 'hand' && !R.handNoted) { R.handNoted = true; deviation('Racked by hand at the door. Use the remote racking device when the site has one and stand outside the arc flash boundary', 8); }
+    if (R.meth === 'remote') JOB.flags.remote = true;
+    R.pos = Math.min(2, R.pos + 1); roSlide(R.pos === 1 ? 0.12 : 0.3); jlog(`Racked to ${RO_POS[R.pos]}${R.meth === 'remote' ? ' with the remote racking device' : ' by hand'}`); renderJob();
+  } else if (a === 'shut') {
+    if (R.pos < 2) return feedback(false, 'The shutters only close once the breaker is fully out.');
+    R.shut = true; jlog('Checked the shutters closed over the bus stabs'); renderJob();
+  } else if (a === 'done') {
+    if (R.pos === 1) return wrong('Stopped in TEST. TEST is not an isolation position. Rack all the way to DISCONNECTED', 20, true);
+    if (R.pos === 0) return wrong('The breaker is still CONNECTED to the bus', 20, true);
+    if (!R.shut) return wrong('Read the shutters before you call it isolated', 5);
+    jlog('PDC 4 racked out to DISCONNECTED', 'good'); feedback(true, R.meth === 'remote' ? 'DISCONNECTED, from outside the arc flash boundary. That\'s how it\'s done.' : 'DISCONNECTED. Next time use the remote racker if the site has one.'); setTimeout(advance, 1100);
+  } else if (a.startsWith('l-')) {
+    const k = a.slice(2), need = ['rack', 'shut', 'tag'].find(o => !R['l_' + o]);
+    if (k !== need) return wrong(k === 'tag' ? 'Locks first, the tag hangs from your lock' : 'Lock the racking access first, so nobody can rack it back in', 5);
+    R['l_' + k] = true; jlog({ rack: 'Padlocked the racking access', shut: 'Padlocked the shutters closed', tag: 'Hung the danger tag' }[k]);
+    if (k === 'rack') roLock.visible = true;
+    renderJob(); if (k === 'tag') { feedback(true, 'Locked and tagged in DISCONNECTED.'); setTimeout(advance, 900); }
+  } else if (a.startsWith('b-')) {
+    const k = a.slice(2);
+    if (k === 'take') return wrong('Isolation keys go in the group lockbox, not your pocket', 10, true);
+    if (k === 'mine' && !R.b_keys) return wrong('Keys go in first, then your personal lock', 5);
+    R['b_' + k] = true; jlog(k === 'keys' ? 'Isolation keys into the group lockbox' : 'Personal lock on the group lockbox'); renderJob();
+    if (R.b_keys && R.b_mine) { feedback(true, 'Group lockbox secured.'); setTimeout(advance, 900); }
+  }
+}
 function finishJob() {
   JOB.active = false; document.body.classList.remove('jobon'); jobMarker.visible = false;
   const lost = JOB.dev.reduce((a, d) => a + d.pts, 0) + (JOB.mode === 'practice' ? JOB.hints * 2 : 0);
   const score = Math.max(0, 100 - lost), crit = JOB.dev.filter(d => d.critical);
   const pass = score >= 80 && (JOB.mode !== 'assess' || crit.length === 0);
   const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const career = window.__career ? window.__career.award({ src: 'job', id: JOB.id, title: JOB.def.title, mode: JOB.mode, score, pass, crit: crit.length, hints: JOB.hints, secs: (performance.now() - JOB.t0) / 1000, flags: JOB.flags }) : null;
   try { const h = JSON.parse(localStorage.getItem('ema-job-history') || '[]'); h.unshift({ at: Date.now(), mode: JOB.mode, score, pass }); localStorage.setItem('ema-job-history', JSON.stringify(h.slice(0, 20))); } catch {}
   JOB.open = true; jobOv.hidden = false;
   jobBody.innerHTML = head(pass ? 'Job complete' : 'Job complete, not passed', `After-action review · ${JOB.mode} mode`) + `
     <div class="score"><div><b>${score}</b><span>score / 100</span></div><div><b>${JOB.dev.length}</b><span>deviations</span></div><div><b>${fmt((performance.now() - JOB.t0) / 1000)}</b><span>time</span></div></div>
+    ${career ? career.html : ''}
     ${crit.length ? `<p class="jmsg no"><b>Critical:</b> ${crit.map(d => jesc(d.text)).join(' · ')}</p>` : ''}
     <h3>Replay</h3><ol class="replay">${JOB.events.map(ev => `<li class="${ev.cls}"><time>${fmt(ev.t)}</time><span>${jesc(ev.text)}</span></li>`).join('')}</ol>
     <div class="jact"><button class="btn hot" data-again="1">Run the job again</button></div>`;
@@ -2414,7 +2533,7 @@ function finishJob() {
   renderJobHud();
 }
 renderJobHud();
-window.__job = JOB; window.__jobApi = { startJob, openJob, advance, step: () => jstep(), JOBS };
+window.__job = JOB; window.__jobApi = { startJob, openJob, advance, step: () => jstep(), JOBS, renderJobHud };
 
 // ---------------------------------------------------------------- loop
 function onResize() { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
@@ -4364,6 +4483,7 @@ ecsSync();
     const rank = crit ? 'Stopped: critical miss' : RANKS.find(r => score >= r[0])[1];
     const prev = best[d.id]; const isBest = !prev || score > prev.score || (score === prev.score && stars > prev.stars);
     if (isBest && !crit) { best[d.id] = { score, stars, rank, secs }; try { localStorage.setItem('ema-td-best', JSON.stringify(best)); } catch {} }
+    R.career = window.__career ? window.__career.award({ src: 'drill', id: 'drill', title: 'Trace drill · ' + d.name, mode: 'drill', score, pass, crit: crit ? 1 : 0, hints: 0, secs, flags: { stars } }) : null;
     logE(`drill:${d.id}`, 'run-score', pass ? 'pass' : 'fail', crit ? 'critical' : '', score, `Trace drill ${d.name}: ${score}/100, ${stars} star(s), ${fmt(secs)}${crit ? ', critical miss' : ''}`);
     const parts = ['Every path found', 'Right isolation devices', 'Stored and control energy', 'Safe options', 'Prove dead', 'Comms and documentation'], max = [30, 20, 15, 15, 10, 10];
     const missedSet = new Set(); d.trace.forEach((o, k) => { if (R.missed.some(m => m.startsWith(DIRS[k] + ':'))) (o.find(x => x[1])[2] || '').split(' ').forEach(id => id && missedSet.add(id)); });
@@ -4383,6 +4503,111 @@ ecsSync();
   const wait = setInterval(() => { if (window.__ready && document.getElementById('tools')) { clearInterval(wait); add(); } }, 300);
   window.__pauseWorld = () => !box.hidden; // the 3D room stops drawing while the drill is open (saves phone battery)
   window.__td = { open: () => { box.hidden = false; picker(); }, start, get run() { return R; }, drills: D, live, box };
+})();
+</script>
+<style>
+/* Rack-out job + release gate */
+#jobOv .gate { border-radius: 6px; padding: 10px 12px; margin: 0 0 10px; display: grid; gap: 4px; font-size: 14px; }
+#jobOv .gate b { font: 800 13px/1.2 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+#jobOv .gate.shut { background: #fde6da; color: #8a3410; border: 2px solid #c4231d; }
+#jobOv .gate.open { background: #e1f0e6; color: #1d5a35; border: 2px solid #2f7d4f; }
+#jobOv .robox { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0 10px; }
+#jobOv .roflag { font: 800 14px/1 var(--f-mono); padding: 10px 12px; border-radius: 4px; color: #fff; }
+#jobOv .roflag.open { background: #2f7d4f; } #jobOv .roflag.closed { background: #c4231d; }
+#jobOv .ropos { display: flex; border: 2px solid #1b2a41; border-radius: 5px; overflow: hidden; }
+#jobOv .ropos span { font: 700 12px/1 var(--f-mono); padding: 10px 10px; color: #4b5870; background: #f4f1ea; }
+#jobOv .ropos span.on { background: #f2b705; color: #141414; }
+#job .dch { display: inline-block; margin-left: 6px; font: 800 10px/1 var(--f-mono); font-style: normal; padding: 3px 5px; border-radius: 3px; background: #f2b705; color: #141414; vertical-align: middle; }
+/* Career: XP, ranks, streaks, badges */
+#careerBtn { background: #f2b705; color: #141414; border-color: #f2b705; font-weight: 800; }
+#career { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(8,12,18,0.72); padding: 16px; }
+#career .cw { width: min(560px, 100%); max-height: 90vh; overflow: auto; background: #f8f6f1; color: #1b2a41; border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+#career .ch { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+#career .ch b { font: 800 26px/1.05 var(--f-display); display: block; } #career .ch span { font: 600 12px/1.3 var(--f-mono); color: #4b5870; text-transform: uppercase; letter-spacing: 0.06em; }
+#career .bar { height: 12px; border-radius: 6px; background: #ddd6c8; overflow: hidden; } #career .bar i { display: block; height: 100%; background: linear-gradient(90deg, #f2b705, #f0662b); }
+#career .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } #career .stats div { background: #fff; border: 1px solid #d6d1c4; border-radius: 6px; padding: 8px; }
+#career .stats b { font: 800 22px/1 var(--f-display); display: block; } #career .stats span { font-size: 12.5px; color: #4b5870; }
+#career .daily { background: #1b2a41; color: #f8f6f1; border-radius: 6px; padding: 10px 12px; font-size: 14px; } #career .daily b { color: #f2b705; }
+#career .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+#career .badge { border: 1px dashed #c9c1b1; border-radius: 6px; padding: 8px; font-size: 12.5px; color: #8a8576; } #career .badge b { display: block; font-size: 14px; }
+#career .badge.got { border: 2px solid #2f7d4f; background: #e1f0e6; color: #1d5a35; } #career .badge.got b::before { content: "★ "; color: #b88a00; }
+#career .runs { margin: 0; padding-left: 18px; font-size: 13.5px; display: grid; gap: 3px; }
+.ctoast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); z-index: 70; background: #1b2a41; color: #f8f6f1; border: 2px solid #f2b705; border-radius: 8px; padding: 10px 14px; font: 700 15px/1.35 var(--f-display); text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.35); animation: ctin 0.35s ease-out; max-width: calc(100vw - 32px); }
+.ctoast small { display: block; font: 600 12px/1.3 var(--f-mono); color: #f2b705; }
+@keyframes ctin { from { opacity: 0; transform: translate(-50%, -12px); } }
+#jobOv .caw { background: #1b2a41; color: #f8f6f1; border-radius: 6px; padding: 10px 12px; font-size: 14px; } #jobOv .caw b { color: #f2b705; }
+@media (prefers-reduced-motion: reduce) { .ctoast { animation: none; } }
+</style>
+<div id="career" hidden role="dialog" aria-modal="true" aria-labelledby="carH"><div class="cw" id="careerBody"></div></div>
+<script>
+(() => {
+  const RANKS = [[0, 'Trainee'], [300, 'Apprentice'], [900, 'Journeyman'], [2000, 'Energy Marshal'], [4000, 'Master Marshal']];
+  const BADGES = {
+    first: ['First job', 'Finish any job or drill'], gate: ['Release gate', 'Release equipment only after a complete live-dead-live'],
+    gate10: ['Never skipped', '10 releases, live-dead-live every time'], rackout: ['Racked out', 'Pass the rack-out job'],
+    remote: ['Safe distance', 'Rack out with the remote racking device'], insisted: ['No exceptions', 'Make every worker lock on'],
+    clean: ['Clean sheet', 'Score 100 in Assess mode'], stars3: ['Three stars', 'Get 3 stars on a Trace Drill'],
+    streak3: ['3-day streak', 'Pass something 3 days in a row'], streak7: ['7-day streak', 'Pass something 7 days in a row'],
+    board: ['Every request', 'Pass every job on the request board'],
+  };
+  const DAILY = ['ro', 'lockout', 'r1', 'drill', 'r2', 'r3'];
+  const MULT = { learn: 0.6, practice: 1, assess: 1.5, drill: 1 };
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const blank = () => ({ xp: 0, badges: {}, days: [], gates: 0, passed: {}, runs: [] });
+  let C = blank(); try { C = Object.assign(blank(), JSON.parse(localStorage.getItem('ema-career') || '{}')); } catch {}
+  const save = () => { try { localStorage.setItem('ema-career', JSON.stringify(C)); } catch {} };
+  const rankOf = xp => { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); return i; };
+  const streak = () => { let n = 0; const d = new Date(); if (!C.days.includes(dayKey(d))) d.setDate(d.getDate() - 1); while (C.days.includes(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
+  const daily = () => DAILY[Math.floor(Date.now() / 864e5) % DAILY.length];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function toast(main, sub) { const t = document.createElement('div'); t.className = 'ctoast'; t.innerHTML = `${esc(main)}${sub ? `<small>${esc(sub)}</small>` : ''}`; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+  function award(r) {
+    const before = rankOf(C.xp), got = [];
+    let xp = r.pass ? Math.round(r.score * (MULT[r.mode] || 1)) : Math.round(r.score * 0.2);
+    const bonus = [];
+    if (r.pass && !r.crit) { xp += 20; bonus.push('no critical +20'); }
+    if (r.pass && r.mode !== 'learn' && !r.hints && r.src === 'job') { xp += 20; bonus.push('no hints +20'); }
+    if (r.pass && r.id === daily()) { xp *= 2; bonus.push("today's challenge ×2"); }
+    C.xp += xp;
+    C.runs.unshift({ at: Date.now(), title: r.title, score: r.score, pass: r.pass, xp }); C.runs = C.runs.slice(0, 12);
+    if (r.pass) { const k = dayKey(); if (!C.days.includes(k)) C.days.push(k); C.days = C.days.slice(-60); C.passed[r.id] = true; }
+    const give = id => { if (!C.badges[id]) { C.badges[id] = Date.now(); got.push(BADGES[id][0]); } };
+    give('first');
+    const f = r.flags || {};
+    if (f.gate && !f.gateFail) { C.gates++; give('gate'); if (C.gates >= 10) give('gate10'); }
+    if (r.id === 'ro' && r.pass) give('rackout');
+    if (f.remote && r.pass) give('remote');
+    if (f.insisted) give('insisted');
+    if (r.mode === 'assess' && r.score === 100) give('clean');
+    if (f.stars === 3) give('stars3');
+    const st = streak(); if (st >= 3) give('streak3'); if (st >= 7) give('streak7');
+    if (['ro', 'lockout', 'r1', 'r2', 'r3'].every(k => C.passed[k])) give('board');
+    save(); paintBtn();
+    const after = rankOf(C.xp), up = after > before;
+    toast(up ? `Rank up: ${RANKS[after][1]}` : `+${xp} XP`, [up ? `+${xp} XP` : '', ...bonus, ...got.map(g => 'badge: ' + g)].filter(Boolean).join(' · '));
+    const html = `<div class="caw"><b>+${xp} XP</b>${bonus.length ? ' · ' + esc(bonus.join(' · ')) : ''}${got.length ? `<br>New badge: <b>${esc(got.join(', '))}</b>` : ''}<br>${esc(RANKS[after][1])} · ${C.xp} XP${up ? ' · <b>rank up!</b>' : ''} · streak ${st} day${st === 1 ? '' : 's'}</div>`;
+    return { xp, up, html };
+  }
+  let btn = null;
+  function paintBtn() { if (!btn) return; const r = rankOf(C.xp); btn.textContent = `${RANKS[r][1]} · ${C.xp} XP${streak() ? ' · 🔥' + streak() : ''}`; }
+  function open() {
+    const r = rankOf(C.xp), next = RANKS[r + 1], base = RANKS[r][0], pct = next ? Math.round((C.xp - base) / (next[0] - base) * 100) : 100;
+    const names = { ro: 'Rack out PDC 4 and release to the test vendor', lockout: 'Full lockout of CPP-XFMR-4.2C', r1: 'Torque check release', r2: 'Insulation test release', r3: 'Client IR scan release', drill: 'Any Trace Drill mission' };
+    document.getElementById('careerBody').innerHTML = `<div class="ch"><div><span>Your career · training</span><b id="carH">${RANKS[r][1]}</b></div><button class="btn" data-c="x">Close</button></div>
+      <div class="bar" aria-label="${pct}% to next rank"><i style="width:${pct}%"></i></div><p style="margin:0;font-size:13.5px;color:#4b5870">${next ? `${C.xp} / ${next[0]} XP to ${next[1]}` : 'Top rank reached'}</p>
+      <div class="stats"><div><b>${C.xp}</b><span>total XP</span></div><div><b>${streak()}</b><span>day streak</span></div><div><b>${Object.keys(C.badges).length}/${Object.keys(BADGES).length}</b><span>badges</span></div></div>
+      <div class="daily"><b>Today's challenge, double XP:</b> ${esc(names[daily()])}</div>
+      <div class="badges">${Object.entries(BADGES).map(([k, [t, d]]) => `<div class="badge ${C.badges[k] ? 'got' : ''}"><b>${esc(t)}</b>${esc(d)}</div>`).join('')}</div>
+      <div><b>Recent</b><ol class="runs">${C.runs.length ? C.runs.map(x => `<li>${esc(x.title)} · ${x.score}/100 · ${x.pass ? 'passed' : 'not passed'} · +${x.xp} XP</li>`).join('') : '<li>Nothing yet. Pick a job on the request board.</li>'}</ol></div>
+      <p style="margin:0;font-size:12.5px;color:#4b5870">XP: score × mode (Learn 0.6, Practice 1, Assess 1.5), +20 with no critical, +20 with no hints, ×2 on today's challenge. Saved on this device.</p>`;
+    document.getElementById('career').hidden = false; window.__careerOpen = true;
+  }
+  function close() { document.getElementById('career').hidden = true; window.__careerOpen = false; }
+  document.getElementById('career').addEventListener('click', e => { if (e.target.id === 'career' || e.target.closest('[data-c="x"]')) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && window.__careerOpen) close(); });
+  const add = () => { const t = document.getElementById('tools'); if (!t || btn) return; btn = document.createElement('button'); btn.id = 'careerBtn'; btn.className = 'btn'; btn.type = 'button'; btn.addEventListener('click', open); t.insertBefore(btn, t.firstChild); paintBtn(); };
+  add(); if (!btn) addEventListener('DOMContentLoaded', add);
+  window.__career = { award, daily, open, state: () => C };
 })();
 </script>
 </body></html>
