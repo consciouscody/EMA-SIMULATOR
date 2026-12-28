@@ -574,6 +574,7 @@ body.ecson #pfKey { display: none; }
   <button class="btn" id="lvOpen">Equipment lessons</button><button class="btn" id="lotoOpen">LOTO loop</button><button class="btn" id="logOpen">Score &amp; log</button><button class="btn" id="scnOpen">Scenarios</button><button class="btn" id="q" aria-pressed="true" title="Toggle ambient occlusion and shadows">High quality</button>
   <span id="vrslot"></span>
 </div>
+<div id="birdZoom" class="hud" aria-label="Bird's-eye zoom"><button class="btn" id="birdIn" title="Zoom in">+</button><button class="btn" id="birdOut" title="Zoom out">−</button></div>
 
 <div id="card" class="hud" hidden>
   <button class="btn close" id="cardClose" aria-label="Close inspection card">✕</button>
@@ -1581,6 +1582,28 @@ const vrBtn = VRButton.createButton(renderer); document.getElementById('vrslot')
 
 // ---------------------------------------------------------------- navigation
 const player = { yaw: -Math.PI / 2, pitch: -0.05 };
+// bird's-eye view: same scene, camera lifted above the player (Sims-style cutaway: overhead pieces hide)
+const bird = { on: false, a: 0.95, d: 9, hidden: null, fogFar: 34 };
+const birdMark = new THREE.Group(); birdMark.visible = false; rig.add(birdMark);
+{
+  const m = new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.5 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 1.0, 6, 14), m); body.position.y = 0.75; birdMark.add(body);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.55, 40), new THREE.MeshBasicMaterial({ color: 0xf2b705, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; birdMark.add(ring);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.4, 4), m); nose.rotation.x = -Math.PI / 2; nose.position.set(0, 1.1, -0.35); birdMark.add(nose);
+}
+function birdSet(on) {
+  bird.on = on; birdMark.visible = on;
+  if (on && !bird.hidden) {
+    bird.hidden = []; const bx = new THREE.Box3();
+    scene.traverse(o => { if (!o.isMesh || !o.visible) return; let p = o; while (p) { if (p === rig) return; p = p.parent; } bx.setFromObject(o); if (bx.min.y > 2.6 && isFinite(bx.min.y)) bird.hidden.push(o); });
+  }
+  (bird.hidden || []).forEach(o => { o.visible = !on; });
+  if (scene.fog) scene.fog.far = on ? 70 : bird.fogFar;
+  if (!on) { camera.position.set(0, EYE, 0); bird.hidden = null; }
+  const b = document.getElementById('birdBtn'); if (b) { b.setAttribute('aria-pressed', on); b.textContent = on ? 'Walk view' : "Bird's-eye view"; }
+  document.body.classList.toggle('birdon', on);
+}
+window.__bird = { set: birdSet, state: bird };
 rig.position.set(-9.1, 0, -1.4);
 const BOUND = { x0: -9.55, x1: 9.5, z0: -3.25, z1: 1.0 };
 const keys = new Set();
@@ -1594,7 +1617,7 @@ el.addEventListener('pointerdown', e => { drag = { id: e.pointerId, x: e.clientX
 el.addEventListener('pointermove', e => {
   if (!drag || drag.id !== e.pointerId) return;
   const k = e.pointerType === 'touch' ? 0.006 : 0.0042;
-  player.yaw -= (e.clientX - drag.x) * k; player.pitch -= (e.clientY - drag.y) * k;
+  player.yaw -= (e.clientX - drag.x) * k; if (bird.on) bird.a = Math.max(0.45, Math.min(1.5, bird.a + (e.clientY - drag.y) * k)); else player.pitch -= (e.clientY - drag.y) * k;
   player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch)); drag.x = e.clientX; drag.y = e.clientY;
 });
 el.addEventListener('pointerup', e => {
@@ -1603,7 +1626,7 @@ el.addEventListener('pointerup', e => {
   if (moved < 8 && dt < 500) pickAt(e.clientX, e.clientY);
 });
 el.addEventListener('pointercancel', () => { drag = null; });
-el.addEventListener('wheel', e => { e.preventDefault(); const f = new V3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw)); moveBy(f.multiplyScalar(-e.deltaY * 0.0025)); }, { passive: false });
+el.addEventListener('wheel', e => { e.preventDefault(); if (bird.on) { bird.d = Math.max(4, Math.min(20, bird.d * (1 + e.deltaY * 0.001))); return; } const f = new V3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw)); moveBy(f.multiplyScalar(-e.deltaY * 0.0025)); }, { passive: false });
 
 const joy = document.getElementById('joy'); const knob = joy.querySelector('i'); const joyVec = { x: 0, y: 0 };
 if (coarse) joy.hidden = false;
@@ -2570,7 +2593,8 @@ renderer.setAnimationLoop(() => {
   if (keys.has('ArrowLeft') || keys.has('KeyQ')) player.yaw += 1.6 * dt; if (keys.has('ArrowRight') || keys.has('KeyE')) player.yaw -= 1.6 * dt;
   mv.addScaledVector(fwd, -joyVec.y).addScaledVector(right, joyVec.x);
   if (mv.lengthSq() > 0 && !inspecting && !boardOpen && !JOB.open) { if (mv.length() > 1) mv.normalize(); moveBy(mv.multiplyScalar(sp)); tween = null; }
-  camera.rotation.set(player.pitch, player.yaw, 0);
+  if (bird.on) { const r = bird.d * Math.cos(bird.a); camera.position.set(Math.sin(player.yaw) * r, EYE + bird.d * Math.sin(bird.a), Math.cos(player.yaw) * r); camera.rotation.set(-bird.a, player.yaw, 0); birdMark.rotation.y = player.yaw; }
+  else camera.rotation.set(player.pitch, player.yaw, 0);
   updatePrompt();
   if (window.__bay) window.__bay.tick(wdt); if (window.__pf) window.__pf.tick(wdt); if (window.__scnTick) window.__scnTick(wdt);
   if (jobMarker.visible) { jobMarker.rotation.y += dt * 1.5; jobMarker.children[1].position.y = 2.45 + Math.sin(clock.elapsedTime * 3) * 0.08; }
@@ -4608,6 +4632,24 @@ ecsSync();
   const add = () => { const t = document.getElementById('tools'); if (!t || btn) return; btn = document.createElement('button'); btn.id = 'careerBtn'; btn.className = 'btn'; btn.type = 'button'; btn.addEventListener('click', open); t.insertBefore(btn, t.firstChild); paintBtn(); };
   add(); if (!btn) addEventListener('DOMContentLoaded', add);
   window.__career = { award, daily, open, state: () => C };
+})();
+</script>
+<style>
+#birdBtn { background: #f2b705; color: #141414; border-color: #f2b705; }
+#birdZoom { position: fixed; right: 12px; top: 50%; transform: translateY(-50%); display: none; flex-direction: column; gap: 8px; z-index: 6; }
+#birdZoom .btn { width: 48px; height: 48px; font-size: 24px; font-weight: 800; padding: 0; }
+body.birdon #birdZoom { display: flex; }
+body.clean #birdZoom { display: none !important; }
+</style>
+<script>
+(() => {
+  const add = () => { const t = document.getElementById('tools'); if (!t || document.getElementById('birdBtn') || !window.__bird) return false;
+    const b = document.createElement('button'); b.id = 'birdBtn'; b.className = 'btn'; b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.textContent = "Bird's-eye view"; b.title = "Lift the camera above you (V)";
+    b.addEventListener('click', () => window.__bird.set(!window.__bird.state.on)); t.insertBefore(b, t.firstChild); return true; };
+  const tryAdd = () => { if (!add()) setTimeout(tryAdd, 300); }; tryAdd();
+  const z = f => { const B = window.__bird; if (B) B.state.d = Math.max(4, Math.min(20, B.state.d * f)); };
+  document.getElementById('birdIn').addEventListener('click', () => z(0.8)); document.getElementById('birdOut').addEventListener('click', () => z(1.25));
+  addEventListener('keydown', e => { if (e.code === 'KeyV' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') && window.__bird) window.__bird.set(!window.__bird.state.on); });
 })();
 </script>
 </body></html>
