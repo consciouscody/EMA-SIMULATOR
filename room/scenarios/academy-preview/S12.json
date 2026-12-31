@@ -1,0 +1,123 @@
+{
+  "id": "S12",
+  "version": "1.0-draft",
+  "title": "Unauthorized breaker operation",
+  "level": "Energy Marshal · Construction",
+  "status": "draft · needs review",
+  "minutes": 7,
+  "objectives": [
+    "Treat a mismatch between documented status and observed breaker position as a stop condition",
+    "Suspend the affected activity and establish verified system status",
+    "Assess impacts on other crews and work authorizations before work resumes",
+    "Establish and communicate switching authority before energization begins"
+  ],
+  "steps": [
+    {
+      "id": "open",
+      "type": "scene",
+      "place": "ATS lineup",
+      "where": "Partial energization and active commissioning",
+      "title": "The breaker is not where the log says",
+      "text": "During a walkthrough you find a discrepancy between the documented equipment status and the observed breaker position. A commissioning technician explains that the team operated the breaker during testing without telling you. The technician says, \"We were just testing our equipment. We didn't think we needed your permission.\"",
+      "video": "media/scenarios/ema-v20261230/S12-MID.mp4"
+    },
+    {
+      "id": "d1",
+      "type": "decide",
+      "place": "ATS lineup",
+      "title": "Decision 1",
+      "question": "What would you do?",
+      "options": [
+        {
+          "text": "Accept the explanation and allow testing to continue.",
+          "critical": true,
+          "feedback": "Nobody has established what else changed or who else is exposed. The breaker was operated without anyone knowing."
+        },
+        {
+          "text": "Assume the discrepancy can be resolved by updating the equipment status log alone.",
+          "critical": true,
+          "feedback": "Matching the log to the breaker doesn't tell you the system status or what the operation affected."
+        },
+        {
+          "text": "Suspend the affected activity, establish a verified system status, assess impacts on other crews and work authorizations, and reinforce the site's designated switching authorization process.",
+          "best": true,
+          "feedback": "Right. The discrepancy is investigated and documented, and appropriate authorization and verified conditions are confirmed before affected work resumes."
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "type": "checklist",
+      "place": "One-line board",
+      "title": "Before affected work resumes",
+      "question": "What must be done before the affected work resumes? Select every one that applies.",
+      "items": [
+        {
+          "text": "The affected activity is suspended",
+          "required": true
+        },
+        {
+          "text": "A verified system status is established",
+          "required": true
+        },
+        {
+          "text": "Impacts on other crews and work authorizations are assessed",
+          "required": true
+        },
+        {
+          "text": "The discrepancy is investigated and documented",
+          "required": true
+        },
+        {
+          "text": "Appropriate authorization and verified conditions are confirmed",
+          "required": true
+        },
+        {
+          "text": "The technician's explanation that they were only testing their own equipment",
+          "required": false
+        },
+        {
+          "text": "The equipment status log is updated to match the breaker position",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "d2",
+      "type": "decide",
+      "place": "One-line board",
+      "title": "Decision 3",
+      "question": "How should breaker operations be requested on this site from now on?",
+      "options": [
+        {
+          "text": "Commissioning may operate breakers during its own tests without asking.",
+          "critical": true,
+          "feedback": "Having authority to conduct a commissioning test does not automatically confer authority to change the site's energy configuration."
+        },
+        {
+          "text": "Commissioning operates breakers and tells the Energy Marshal afterward.",
+          "feedback": "Telling you afterward removes your chance to say no and to protect other crews."
+        },
+        {
+          "text": "Commissioning requests breaker operations through the Energy Marshal team. Only designated, qualified and authorized personnel perform them under approved site procedures. The Energy Marshal can deny requests that conflict with safe work, isolation boundaries or ongoing testing.",
+          "best": true,
+          "feedback": "Right. This keeps you informed of changes and gives you the opportunity to say no when necessary."
+        }
+      ]
+    },
+    {
+      "id": "takeaway",
+      "type": "debrief",
+      "place": "Entrance",
+      "title": "Energy Marshall field perspective",
+      "core": "Establish your authority early in the job. On this site a commissioning team doesn't independently operate breakers. It requests the operation through the Energy Marshal team. Having authority to conduct a commissioning test does not automatically confer authority to change the site's energy configuration. Establish and communicate switching authority before energization begins, rather than waiting for a violation.",
+      "points": [
+        "What was the real problem? The breaker was operated without notifying the Energy Marshal.",
+        "What stops it next time? Commissioning requests operations through the Energy Marshal team, and only designated, authorized people operate.",
+        "What authority does the Energy Marshal keep? The authority to deny requests that conflict with safe work, isolation boundaries or ongoing testing."
+      ],
+      "video": "media/scenarios/ema-v20261230/S12-END.mp4"
+    }
+  ],
+  "videos": []
+}

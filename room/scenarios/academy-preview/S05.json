@@ -1,0 +1,150 @@
+{
+  "id": "S05",
+  "version": "1.2-draft",
+  "title": "UPS load-bank test: an unidentified cable during commissioning",
+  "level": "LOTO Coordinator · Energy Marshal",
+  "status": "draft · needs review",
+  "minutes": 7,
+  "objectives": [
+    "Hold a six-hour UPS load-bank test when a cable that is not on the drawings appears",
+    "Open an RFI to identify the cable and where it comes from",
+    "Hold the affected work, and keep unaffected work moving only where it is verified clear and approved",
+    "Verify the work is clear of the hazard, the energy controls are confirmed and approvals are in place before any go-ahead"
+  ],
+  "steps": [
+    {
+      "id": "meet",
+      "type": "scene",
+      "place": "UPS-4.2C",
+      "where": "Commissioning coordination · before turnover",
+      "title": "A cable that is not on the drawings",
+      "text": "The building is still under construction and commissioning, before turnover to the owner. A UPS vendor is getting ready for a six-hour load-bank test. On the walkdown you spot a cable coming into the UPS that isn't on the drawings.",
+      "video": "media/scenarios/ema-v20261230/S05-MID.mp4"
+    },
+    {
+      "id": "d1",
+      "type": "decide",
+      "place": "UPS-4.2C",
+      "title": "Decision 1",
+      "question": "What do you do first?",
+      "options": [
+        {
+          "text": "Let the six-hour test start. The vendor has the plan, and the cable is probably left over from earlier work.",
+          "critical": true,
+          "next": "approveFeed",
+          "feedback": "A cable that isn't on the drawings is an unknown. Assuming it is irrelevant is how people get hurt."
+        },
+        {
+          "text": "Cancel all work in the area until the cable is identified.",
+          "feedback": "Stopping the affected work is correct, but this goes further than it needs to. Work that is verified clear and approved can keep moving, and that is part of the job."
+        },
+        {
+          "text": "Hold the load-bank test and any other affected work. Open an RFI, a request for information, to identify the cable and where it comes from.",
+          "best": true,
+          "next": "walk",
+          "feedback": "Right. Stop and verify. The RFI is how the cable gets identified through the project, not by guessing in the field."
+        }
+      ]
+    },
+    {
+      "id": "approveFeed",
+      "type": "scene",
+      "place": "UPS-4.2C",
+      "where": "Before the test starts",
+      "title": "What the shortcut missed",
+      "consequence": true,
+      "text": "Before load is applied, the electrical contractor asks where the cable comes from. Nobody can say, and nobody can say whether it is energized. The test would have started with an unidentified connection at the equipment under test. It is held late, with the vendor ready to go.",
+      "then": "walk"
+    },
+    {
+      "id": "walk",
+      "type": "scene",
+      "place": "UPS-4.2C",
+      "where": "Commissioning coordination",
+      "title": "Open the RFI",
+      "text": "The load-bank test and the other affected work are on hold. An RFI is open to identify the cable and where it comes from. While that is being resolved, the vendor asks whether they can take on another part of the job, and commissioning asks whether they can continue somewhere else."
+    },
+    {
+      "id": "d2",
+      "type": "decide",
+      "place": "UPS-4.2C",
+      "title": "Decision 2",
+      "question": "While the RFI is open, what do you do about the other activities?",
+      "options": [
+        {
+          "text": "Let all work continue. The RFI is open, so the cable is being handled.",
+          "critical": true,
+          "feedback": "An open RFI is not a cleared hazard. The affected UPS work stays on hold until the discrepancy is resolved."
+        },
+        {
+          "text": "Stop every crew in the building until the RFI is answered.",
+          "feedback": "The project doesn't have to stop. Work that is clear of the hazard can move once it is verified and approved."
+        },
+        {
+          "text": "Keep the affected UPS work on hold. Release other work only after verifying it is clear of the hazard, confirming the energy controls and getting the necessary approvals.",
+          "best": true,
+          "feedback": "Right. This is where an experienced Energy Marshal earns their keep: protect people and keep the project moving whenever it is safe."
+        }
+      ]
+    },
+    {
+      "id": "pressure",
+      "type": "scene",
+      "place": "One-line board",
+      "where": "Go/no-go review",
+      "title": "Time pressure",
+      "text": "The vendor says the delay hurts their schedule. Commissioning wants crews productive. The affected UPS work stays on hold until the cable discrepancy is resolved and it is verified safe to proceed."
+    },
+    {
+      "id": "gonogo",
+      "type": "checklist",
+      "place": "One-line board",
+      "title": "Decision 3 · Before the held work resumes",
+      "question": "What must be in hand before the affected UPS work resumes? Select every one that applies.",
+      "items": [
+        {
+          "text": "The RFI answered: the cable identified and where it comes from",
+          "required": true
+        },
+        {
+          "text": "Drawings reconciled with what is in the field",
+          "required": true
+        },
+        {
+          "text": "The work verified clear of the hazard",
+          "required": true
+        },
+        {
+          "text": "The energy controls confirmed",
+          "required": true
+        },
+        {
+          "text": "The necessary approvals in place before the go-ahead",
+          "required": true
+        },
+        {
+          "text": "The vendor's word that the cable is old and dead",
+          "required": false
+        },
+        {
+          "text": "A label on the cable and a note to look into it later",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "takeaway",
+      "type": "debrief",
+      "place": "Entrance",
+      "title": "Energy Marshall field perspective",
+      "core": "A lot of the time the simulator's correct answer is stop and verify. That is the first decision. The next question is how to help crews keep working safely. The affected UPS work stays on hold until the cable discrepancy is resolved and it is verified safe to proceed. Unaffected work can move once it is verified clear, the controls are confirmed and the approvals are in place.",
+      "points": [
+        "What changed the decision? A cable coming into the UPS that isn't on the drawings.",
+        "How does the cable get identified? An RFI, not a guess in the field.",
+        "What can keep moving? Work verified clear of the hazard, with controls confirmed and approvals in place."
+      ],
+      "video": "media/scenarios/ema-v20261230/S05-END.mp4"
+    }
+  ],
+  "videos": []
+}

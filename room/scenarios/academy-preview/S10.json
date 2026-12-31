@@ -1,0 +1,122 @@
+{
+  "id": "S10",
+  "version": "1.0-draft",
+  "title": "Defective equipment and energization pressure",
+  "level": "Energy Marshal · Construction",
+  "status": "draft · needs review",
+  "minutes": 7,
+  "objectives": [
+    "Establish how far a defect extends before any energization decision",
+    "Weigh the defect against the proposed energization, not against the schedule",
+    "Decide whether unaffected equipment can proceed only under a verified, approved plan",
+    "Postpone the affected energization when safe conditions cannot be established"
+  ],
+  "steps": [
+    {
+      "id": "open",
+      "type": "scene",
+      "place": "Main switchboard",
+      "where": "Initial energization · final equipment checks",
+      "title": "A defective module, a hard window",
+      "text": "A newly installed medium-voltage lineup is scheduled for energization. During final equipment checks, the manufacturer's technician finds a defective factory-installed control module. The replacement part will not arrive for two days. The general contractor is worried about losing the scheduled energization window and asks you whether the remaining equipment can still be energized.",
+      "video": "media/scenarios/ema-v20261230/S10-MID.mp4"
+    },
+    {
+      "id": "d1",
+      "type": "decide",
+      "place": "Main switchboard",
+      "title": "Decision 1",
+      "question": "What would you do?",
+      "options": [
+        {
+          "text": "Proceed because the general contractor has approved energization.",
+          "critical": true,
+          "feedback": "The GC's approval is a schedule decision. It doesn't show the equipment is ready. Schedule pressure does not override equipment readiness."
+        },
+        {
+          "text": "Cancel the entire energization event immediately.",
+          "feedback": "Cancelling everything skips the real question: whether unaffected equipment can proceed under a verified, approved plan. The Energy Marshal's job is not simply to approve or deny."
+        },
+        {
+          "text": "Coordinate with the manufacturer, commissioning team and electrical contractor to determine whether a revised energization scope is safe and can be formally approved.",
+          "best": true,
+          "feedback": "Right. Establish the extent of the defect, evaluate its impact on the proposed energization and decide whether unaffected equipment can proceed under a verified, approved plan. If safe conditions can't be established, the affected energization is postponed."
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "type": "checklist",
+      "place": "One-line board",
+      "title": "Revised energization scope",
+      "question": "What must be settled before any revised energization scope is approved? Select every one that applies.",
+      "items": [
+        {
+          "text": "The extent of the equipment defect is established",
+          "required": true
+        },
+        {
+          "text": "The impact of the defect on the proposed energization is evaluated",
+          "required": true
+        },
+        {
+          "text": "The manufacturer, commissioning team and electrical contractor weigh in on whether a revised scope is safe",
+          "required": true
+        },
+        {
+          "text": "Unaffected equipment is energized only under a verified, formally approved plan",
+          "required": true
+        },
+        {
+          "text": "If safe conditions can't be established, the affected energization is postponed",
+          "required": true
+        },
+        {
+          "text": "The GC has said the window can't be lost",
+          "required": false
+        },
+        {
+          "text": "The replacement part is coming in two days, so the defect can be ignored until then",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "d2",
+      "type": "decide",
+      "place": "One-line board",
+      "title": "Decision 3",
+      "question": "The GC is pushing to keep the window. How do you describe your responsibility as the Energy Marshal?",
+      "options": [
+        {
+          "text": "My job is to approve the energization so the window isn't lost.",
+          "critical": true,
+          "feedback": "Approving to protect the window puts schedule ahead of equipment readiness."
+        },
+        {
+          "text": "My job is to deny energization of anything when a defect turns up.",
+          "feedback": "Denying everything is as incomplete as approving everything. The question is what can safely proceed."
+        },
+        {
+          "text": "Understand the equipment, ask the right questions and look for safe alternatives without compromising personnel safety or equipment integrity.",
+          "best": true,
+          "feedback": "Right. The responsibility is not simply to approve or deny energization."
+        }
+      ]
+    },
+    {
+      "id": "takeaway",
+      "type": "debrief",
+      "place": "Entrance",
+      "title": "Energy Marshall field perspective",
+      "core": "Schedule pressure does not override equipment readiness. The Energy Marshal's responsibility is not simply to approve or deny energization. It is to understand the equipment, ask the right questions and look for safe alternatives without compromising personnel safety or equipment integrity.",
+      "points": [
+        "What changed the decision? A defective factory-installed control module found before initial energization.",
+        "Who had to be involved? The manufacturer, commissioning and the electrical contractor, with the GC informed.",
+        "What happens if safe conditions can't be established? The affected energization is postponed."
+      ],
+      "video": "media/scenarios/ema-v20261230/S10-END.mp4"
+    }
+  ],
+  "videos": []
+}

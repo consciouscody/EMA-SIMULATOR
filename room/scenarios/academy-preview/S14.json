@@ -1,0 +1,122 @@
+{
+  "id": "S14",
+  "version": "1.0-draft",
+  "title": "Temporary power and network communications",
+  "level": "Energy Marshal · Construction",
+  "status": "draft · needs review",
+  "minutes": 7,
+  "objectives": [
+    "Ask who depends on temporary power before approving its removal",
+    "Identify affected systems with network engineering, commissioning and construction",
+    "Hold the affected removal until dependencies are addressed and responsible parties confirm readiness",
+    "Arrange a verified, approved transition or interruption window"
+  ],
+  "steps": [
+    {
+      "id": "open",
+      "type": "scene",
+      "place": "Controls wall",
+      "where": "Partial energization and active commissioning",
+      "title": "Remove the temporary power",
+      "text": "Construction needs a temporary power installation removed to make room for permanent infrastructure. The network engineering team is still relying on that temporary power for communications that support ongoing equipment startup and commissioning. The request to remove it comes to you.",
+      "video": "media/scenarios/ema-v20261230/S14-MID.mp4"
+    },
+    {
+      "id": "d1",
+      "type": "decide",
+      "place": "Controls wall",
+      "title": "Decision 1",
+      "question": "What would you do?",
+      "options": [
+        {
+          "text": "Authorize removal because the temporary installation is no longer needed by the requesting contractor.",
+          "critical": true,
+          "feedback": "The requesting contractor isn't the only user. Temporary construction power may be supporting systems other contractors don't realize are still in use."
+        },
+        {
+          "text": "Reject all temporary power removal until construction is complete.",
+          "feedback": "That blocks permanent work that may be able to proceed. The task is to manage the transition."
+        },
+        {
+          "text": "Identify affected users, coordinate network and commissioning requirements, and arrange a verified, approved transition or interruption window before authorizing removal.",
+          "best": true,
+          "feedback": "Right. Work with the network engineers, commissioning and construction contractors to identify affected systems and agree an acceptable transition plan."
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "type": "checklist",
+      "place": "One-line board",
+      "title": "Before removal is authorized",
+      "question": "What must be done before the temporary power is removed? Select every one that applies.",
+      "items": [
+        {
+          "text": "Affected users and systems are identified, including network and commissioning",
+          "required": true
+        },
+        {
+          "text": "Network and commissioning requirements are coordinated with construction",
+          "required": true
+        },
+        {
+          "text": "A transition plan or interruption window is verified and approved",
+          "required": true
+        },
+        {
+          "text": "The responsible parties confirm they are ready",
+          "required": true
+        },
+        {
+          "text": "The affected removal is held until its dependencies are addressed",
+          "required": true
+        },
+        {
+          "text": "The requesting contractor says they no longer use it",
+          "required": false
+        },
+        {
+          "text": "It was installed for construction, so nobody else could be using it",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "d2",
+      "type": "decide",
+      "place": "One-line board",
+      "title": "Decision 3",
+      "question": "What do you ask first when a removal request arrives?",
+      "options": [
+        {
+          "text": "Ask only the contractor who wants it removed.",
+          "feedback": "They are the one party who knows the least about who else depends on it."
+        },
+        {
+          "text": "Assume anything not on the construction schedule is not using it.",
+          "critical": true,
+          "feedback": "Temporary construction power may be supporting systems the contractors don't realize are still in use."
+        },
+        {
+          "text": "Who depends on it, what activities could be affected, and how can the transition be coordinated without unnecessary disruption?",
+          "best": true,
+          "feedback": "Right. Those are the questions the Energy Marshal needs answered before approving removal."
+        }
+      ]
+    },
+    {
+      "id": "takeaway",
+      "type": "debrief",
+      "place": "Entrance",
+      "title": "Energy Marshall field perspective",
+      "core": "Temporary construction power may be supporting systems that other contractors do not realize are still in use. The Energy Marshal needs to ask who depends on it, what activities could be affected, and how the transition can be coordinated without unnecessary disruption. Understand the dependencies behind temporary power before approving its removal.",
+      "points": [
+        "Who was affected? The network engineering team, supporting equipment startup and commissioning.",
+        "What changed the decision? The dependency behind the temporary power, not the request to remove it.",
+        "What releases the removal? A verified, approved transition or interruption window."
+      ],
+      "video": "media/scenarios/ema-v20261230/S14-END.mp4"
+    }
+  ],
+  "videos": []
+}

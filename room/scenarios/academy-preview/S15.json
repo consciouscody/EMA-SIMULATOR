@@ -1,0 +1,122 @@
+{
+  "id": "S15",
+  "version": "1.0-draft",
+  "title": "Temporary power and equipment preservation",
+  "level": "Energy Marshal · Construction",
+  "status": "draft · needs review",
+  "minutes": 7,
+  "objectives": [
+    "Understand why temporary power exists before approving its removal",
+    "Confirm manufacturer preservation requirements for installed equipment",
+    "Do not assume installed equipment is protected because it is not yet energized for normal operation",
+    "Coordinate an approved transition that maintains the required protection"
+  ],
+  "steps": [
+    {
+      "id": "open",
+      "type": "scene",
+      "place": "MSDB-4.2C1",
+      "where": "Electrical equipment installed, no permanent environmental controls yet",
+      "title": "Equipment is installed, the building is not climate-controlled",
+      "text": "Electrical lineups have been installed in a building that is not yet climate-controlled. Temporary power is supporting equipment preservation systems, including manufacturer-specified protection against adverse environmental conditions. Construction needs the temporary installations removed to complete permanent electrical work, but the equipment still requires preservation.",
+      "video": "media/scenarios/ema-v20261230/S15-MID.mp4"
+    },
+    {
+      "id": "d1",
+      "type": "decide",
+      "place": "MSDB-4.2C1",
+      "title": "Decision 1",
+      "question": "What would you do?",
+      "options": [
+        {
+          "text": "Approve temporary power removal because the electrical installation needs to progress.",
+          "critical": true,
+          "feedback": "Progress on the installation doesn't remove the equipment's preservation requirement."
+        },
+        {
+          "text": "Refuse all construction work until permanent climate control is available.",
+          "feedback": "That stops work that could proceed. The job is to keep the protection in place while construction continues."
+        },
+        {
+          "text": "Coordinate with the equipment manufacturer, construction and mechanical teams to verify preservation requirements and establish an approved transition that maintains the required protection.",
+          "best": true,
+          "feedback": "Right. Confirm the equipment-specific requirements, assess the proposed interruption and available approved alternatives, and coordinate before authorizing affected work."
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "type": "checklist",
+      "place": "One-line board",
+      "title": "Before temporary power is removed",
+      "question": "What must be in place before the affected work is authorized? Select every one that applies.",
+      "items": [
+        {
+          "text": "Equipment-specific preservation requirements are confirmed with the manufacturer",
+          "required": true
+        },
+        {
+          "text": "The proposed interruption and available approved alternatives are assessed",
+          "required": true
+        },
+        {
+          "text": "The transition is coordinated with construction and mechanical teams",
+          "required": true
+        },
+        {
+          "text": "The required protection is maintained through the transition",
+          "required": true
+        },
+        {
+          "text": "Installed equipment that has not been energized is treated as needing protection too",
+          "required": true
+        },
+        {
+          "text": "The equipment hasn't been energized for normal operation, so it doesn't need protection",
+          "required": false
+        },
+        {
+          "text": "The permanent electrical work has to finish first",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "d2",
+      "type": "decide",
+      "place": "One-line board",
+      "title": "Decision 3",
+      "question": "Why does this temporary power matter before the equipment is commissioned?",
+      "options": [
+        {
+          "text": "It only supports startup and testing.",
+          "critical": true,
+          "feedback": "Temporary power may serve a purpose beyond startup and testing."
+        },
+        {
+          "text": "It is a convenience that can be dropped when it is in the way.",
+          "feedback": "It is doing a job. If you don't know what that job is, you can't judge when it can be removed."
+        },
+        {
+          "text": "It may be protecting the equipment, so understand why it exists, when it can safely be removed and how construction can continue without compromising the manufacturer's requirements.",
+          "best": true,
+          "feedback": "Right. That is how construction continues without damaging installed equipment."
+        }
+      ]
+    },
+    {
+      "id": "takeaway",
+      "type": "debrief",
+      "place": "Entrance",
+      "title": "Energy Marshall field perspective",
+      "core": "Equipment preservation is an important obligation throughout data center construction. Temporary power may serve a purpose beyond startup and testing. The Energy Marshal must understand why the temporary power exists, when it can safely be removed and how construction can continue without compromising the manufacturer's preservation requirements.",
+      "points": [
+        "What was the temporary power doing? Supporting manufacturer-specified equipment preservation.",
+        "What can't you assume? That installed equipment is protected just because it hasn't been energized for normal operation.",
+        "Who confirms the requirements? The equipment manufacturer, with construction and mechanical coordinated."
+      ],
+      "video": "media/scenarios/ema-v20261230/S15-END.mp4"
+    }
+  ],
+  "videos": []
+}
