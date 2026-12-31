@@ -1601,7 +1601,8 @@ function buildComposer() {
   composer.addPass(new OutputPass());
 }
 buildComposer();
-let high = !coarse;
+const launchView = new URLSearchParams(location.search);
+let high = !coarse && launchView.get('quality') !== 'fast';
 const qBtn = document.getElementById('q');
 function applyQuality() {
   qBtn.setAttribute('aria-pressed', String(high)); qBtn.textContent = high ? 'High quality' : 'Fast mode';
@@ -4828,7 +4829,10 @@ body.clean #cutLabels, body.clean #cutHint { display:none!important; }
 (() => {
   const add = () => { const t = document.getElementById('tools'); if (!t || document.getElementById('birdBtn') || !window.__bird) return false;
     const b = document.createElement('button'); b.id = 'birdBtn'; b.className = 'btn'; b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.textContent = '3D cutaway'; b.title = 'Toggle orthographic 3D cutaway / POV (V)';
-    b.addEventListener('click', () => window.__bird.set(!window.__bird.state.on)); t.insertBefore(b, t.firstChild); return true; };
+    b.addEventListener('click', () => window.__bird.set(!window.__bird.state.on)); t.insertBefore(b, t.firstChild);
+    const mode=new URLSearchParams(location.search).get('view');
+    if(mode==='cutaway'||mode==='campus') { window.__bird.set(true); if(mode==='campus') window.__bird.campus(true); }
+    return true; };
   const tryAdd = () => { if (!add()) setTimeout(tryAdd, 300); }; tryAdd();
   const z = f => { const B = window.__bird; if (B) B.zoom(f); };
   document.getElementById('birdCampus').addEventListener('click',()=>{const B=window.__bird; if(B) B.campus(!B.state.campus);});
