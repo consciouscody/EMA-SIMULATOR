@@ -1629,13 +1629,18 @@ const CUT_DISTANCE = 180;
 const bird = { on: false, zoom: 1, region: '', span: 0, campus: false, azimuth: 45 };
 const CUT_CAMPUS = ['Campus overview', -11, 51, -8, 132, 10];
 function cutRotate(delta) {
-  bird.azimuth = THREE.MathUtils.clamp(bird.azimuth + delta, 25, 65);
+  if (cine.run) cineStop();
+  cutSetAzimuth(THREE.MathUtils.clamp(bird.azimuth + delta, 25, 65));
+}
+function cutSetAzimuth(angle) {
+  bird.azimuth = angle;
   const a = THREE.MathUtils.degToRad(bird.azimuth), elev = Math.atan(1/Math.sqrt(2));
   cutDir.set(Math.sin(a)*Math.cos(elev), Math.sin(elev), Math.cos(a)*Math.cos(elev)).normalize();
   cutRight.set(Math.cos(a), 0, -Math.sin(a)).normalize();
   cutUp.crossVectors(cutDir, cutRight).normalize();
 }
 function cutCampus(on) {
+  if (cine.run) cineStop();
   bird.campus=!!on; bird.zoom=1; updateCutCamera();
   cutHint.textContent=bird.campus?'Full campus · Select a labeled area to walk there · Rotate / zoom': '3D cutaway · WASD / joystick to walk · Rotate / zoom using view controls';
   const b=document.getElementById('birdCampus');
@@ -1657,8 +1662,12 @@ function cutRegion(x, z) {
   if (x < 16.4) return ['Corridor', 9.4, 17, -4, 0.5, 3];
   return ['Equipment Bay', 16.4, 30.4, -7, 4, 5];
 }
-function cutZoom(factor) { bird.zoom = Math.max(0.65, Math.min(3.5, bird.zoom * factor)); }
+function cutZoom(factor) { if(cine.run) cineStop(); bird.zoom = Math.max(0.65, Math.min(3.5, bird.zoom * factor)); }
 function updateCutCamera() {
+  if (cine.run) { cinePose(cine.run); return; }
+  cutNormalPose();
+}
+function cutNormalPose() {
   const p = rig.position;
   const [name, x0, x1, z0, z1, h] = bird.campus ? CUT_CAMPUS : cutRegion(p.x, p.z);
   bird.region = name;
@@ -1676,11 +1685,72 @@ function updateCutCamera() {
   const half = Math.max(maxY, maxX / aspect) * (bird.campus ? 1.30 : 1.25) / bird.zoom;
   const t = bird.campus ? 0 : Math.max(0, Math.min(1, (bird.zoom - 1) / 1.4));
   cutGround.set(p.x, 0.75, p.z); cutTarget.lerp(cutGround, t);
+  cutApplyFrame(cutTarget, half, aspect);
+}
+function cutApplyFrame(target, half, aspect) {
   bird.span = half;
   cutCamera.left = -half * aspect; cutCamera.right = half * aspect;
   cutCamera.top = half; cutCamera.bottom = -half;
-  cutCamera.position.copy(cutTarget).addScaledVector(cutDir, CUT_DISTANCE);
-  cutCamera.lookAt(cutTarget); cutCamera.updateProjectionMatrix(); cutCamera.updateMatrixWorld(true);
+  cutCamera.position.copy(target).addScaledVector(cutDir, CUT_DISTANCE);
+  cutCamera.lookAt(target); cutCamera.updateProjectionMatrix(); cutCamera.updateMatrixWorld(true);
+}
+// Camera-only flyover: actual geometry, not a separate animation or a simulated walk.
+const cine = { run: null };
+const cineEase = u => { u = Math.max(0, Math.min(1,u)); return u*u*u*(u*(u*6-15)+10); };
+function cineTimeline(t) {
+  const rise = cineEase(t/2.25), turn=cineEase((t-2.25)/5.5), fall=cineEase((t-7.75)/2.25);
+  return { wide: t<2.25?rise:t<7.75?1:1-fall, turn, ended:t>=10 };
+}
+const cineTarget = new V3(), cineLocalTarget = new V3(), cineWideTarget = new V3();
+function cineFit(bounds, target, aspect, margin) {
+  const [,x0,x1,z0,z1,h]=bounds;
+  target.set((x0+x1)/2,h/2,(z0+z1)/2);
+  let maxX=0,maxY=0;
+  for(const x of [x0,x1]) for(const y of [0,h]) for(const z of [z0,z1]) {
+    cutProject.set(x,y,z).sub(target);
+    maxX=Math.max(maxX,Math.abs(cutProject.dot(cutRight)));
+    maxY=Math.max(maxY,Math.abs(cutProject.dot(cutUp)));
+  }
+  return Math.max(maxY,maxX/aspect)*margin;
+}
+function cinePose(run) {
+  const f=cineTimeline(run.t), aspect=Math.max(.1,innerWidth/Math.max(1,innerHeight));
+  // Orbit exactly once, then return to the original heading. Elevation is fixed.
+  cutSetAzimuth(run.azimuth+360*f.turn);
+  const local=run.campus?CUT_CAMPUS:cutRegion(run.pos.x,run.pos.z);
+  const base=cineFit(local,cineLocalTarget,aspect,run.campus?1.30:1.25)/run.zoom;
+  if(!run.campus) cineLocalTarget.lerp(cutGround.set(run.pos.x,.75,run.pos.z),Math.max(0,Math.min(1,(run.zoom-1)/1.4)));
+  const wide=cineFit(CUT_CAMPUS,cineWideTarget,aspect,1.30);
+  cineTarget.copy(cineLocalTarget).lerp(cineWideTarget,f.wide);
+  // Exponential interpolation creates a lens-like zoom rather than constant-speed scaling.
+  const half=Math.exp(Math.log(base)*(1-f.wide)+Math.log(Math.max(wide,base*1.15))*f.wide);
+  cutApplyFrame(cineTarget,half,aspect);
+}
+function cineBlocker() { return renderer.xr.isPresenting || inspecting || boardOpen || JOB.open || window.__careerOpen || !document.getElementById('scnModal').hidden || (window.__pauseWorld && window.__pauseWorld()); }
+function cineButton(active) {
+  const b=document.getElementById('cineBtn'); if(b) { b.textContent=active?'Stop flyover':'Cinematic flyover'; b.setAttribute('aria-pressed',String(active)); }
+  document.body.classList.toggle('cineon',active);
+}
+function cineStart() {
+  if(cine.run) { cineStop(); return; }
+  if(cineBlocker() || tween) return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if(!bird.on) birdSet(true); cutCampus(!bird.campus); return;
+  }
+  const saved={on:bird.on,azimuth:bird.azimuth,zoom:bird.zoom,campus:bird.campus};
+  if(!bird.on) birdSet(true);
+  cine.run={t:0,saved,pos:rig.position.clone(),azimuth:bird.azimuth,zoom:bird.zoom,campus:bird.campus};
+  keys.clear(); joyEnd(); cineButton(true);
+  cutHint.textContent='Cinematic flyover · Stop anytime · Esc to return';
+  cinePose(cine.run);
+}
+function cineStop() {
+  const run=cine.run; if(!run)return;
+  cine.run=null;
+  cutSetAzimuth(run.saved.azimuth);
+  if(!run.saved.on) birdSet(false);
+  else { cutCampus(run.saved.campus); bird.zoom=run.saved.zoom; cutNormalPose(); }
+  cineButton(false); keys.clear(); joyEnd();
 }
 const cutLabels = document.createElement('div'); cutLabels.id = 'cutLabels'; cutLabels.setAttribute('aria-label','Campus locations');
 document.body.appendChild(cutLabels);
@@ -1729,6 +1799,7 @@ const birdMark = new THREE.Group(); birdMark.visible = false; rig.add(birdMark);
   const nose = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.4, 4), m); nose.rotation.x = -Math.PI / 2; nose.position.set(0, 0.10, -0.65); birdMark.add(nose);
 }
 function birdSet(on) {
+  if(cine.run) cineStop();
   on = !!on;
   if (renderer.xr.isPresenting && on) return;
   if (bird.on === on) return;
@@ -1742,7 +1813,7 @@ function birdSet(on) {
 // XR always uses the original perspective rig, never the cutaway camera.
 renderer.xr.addEventListener('sessionstart', () => birdSet(false));
 window.__bird = { set: birdSet, state: bird, zoom: cutZoom,
-  campus: cutCampus, rotate: cutRotate, get cameraType() { return activeCamera().type; },
+  campus: cutCampus, rotate: cutRotate, flyover: cineStart, stopFlyover: cineStop, get flyoverActive() { return !!cine.run; }, get cameraType() { return activeCamera().type; },
   get cameraPose() { return activeCamera().position.toArray(); },
   get playerPose() { return { position: rig.position.toArray(), yaw: player.yaw, pitch: player.pitch }; },
   get shell() { return cutShell.map(x => ({ role: x.mode, visible: x.mesh.visible, proxyVisible: x.proxy?.visible || false })); }
@@ -1755,6 +1826,9 @@ addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 
 const el = renderer.domElement;
+document.addEventListener('pointerdown', e => { if(cine.run && !e.target.closest?.('#cineBtn')) cineStop(); }, true);
+addEventListener('keydown',e=>{ if(cine.run && ['Escape','KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyV','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) cineStop(); },true);
+addEventListener('blur',()=>{ if(cine.run) cineStop(); });
 let drag = null;
 el.addEventListener('pointerdown', e => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() }; el.setPointerCapture(e.pointerId); tween = null; });
 el.addEventListener('pointermove', e => {
@@ -2721,6 +2795,10 @@ const clock = new THREE.Clock();
 const fwd = new V3(), right = new V3();
 renderer.setAnimationLoop(() => {
   const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.05), wdt = Math.min(rawDt, 0.25);
+  if(cine.run) {
+    if(cineBlocker() || tween) cineStop();
+    else { cine.run.t=Math.min(10,cine.run.t+wdt); if(cineTimeline(cine.run.t).ended) cineStop(); }
+  }
   if (!renderer.xr.isPresenting && window.__pauseWorld && window.__pauseWorld()) return; // a full-screen panel (Trace Drill) is open: skip drawing the room
   if (renderer.xr.isPresenting) {
     const session = renderer.xr.getSession(); const xrCam = renderer.xr.getCamera();
@@ -2756,7 +2834,7 @@ renderer.setAnimationLoop(() => {
     if (mv.length() > 1) mv.normalize(); moveBy(mv.multiplyScalar(sp)); tween = null;
   }
   camera.rotation.set(player.pitch, player.yaw, 0);
-  if (bird.on) { birdMark.rotation.y = player.yaw; updateCutCamera(); updateCutLabels(); }
+  if (bird.on) { birdMark.rotation.y = player.yaw; updateCutCamera(); if(!cine.run) updateCutLabels(); }
   updatePrompt();
   if (window.__bay) window.__bay.tick(wdt); if (window.__pf) window.__pf.tick(wdt); if (window.__scnTick) window.__scnTick(wdt);
   if (jobMarker.visible) { jobMarker.rotation.y += dt * 1.5; jobMarker.children[1].position.y = 2.45 + Math.sin(clock.elapsedTime * 3) * 0.08; }
@@ -4830,12 +4908,19 @@ body.birdon #cutLabels { display:block; position:fixed; inset:0; z-index:4; }
 #cutLabels span[hidden] { display:none; }
 body.birdon #cutHint { display:block; position:fixed; left:50%; bottom:calc(69px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); z-index:5; background:#17232de6; color:white; padding:7px 11px; border-radius:6px; text-align:center; font:600 11px/1.4 system-ui,sans-serif; max-width:68vw; }
 body.clean #cutLabels, body.clean #cutHint { display:none!important; }
+#cineBtn { border-color:#f2b705; }
+#cineBtn[aria-pressed="true"] { background:#f2b705;color:#141414; }
+body.cineon #cutLabels, body.cineon #birdZoom, body.cineon #inspectPrompt { display:none!important; }
+body.cineon #cutHint { display:block; }
+
 </style>
 <script>
 (() => {
   const add = () => { const t = document.getElementById('tools'); if (!t || document.getElementById('birdBtn') || !window.__bird) return false;
     const b = document.createElement('button'); b.id = 'birdBtn'; b.className = 'btn'; b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.textContent = '3D cutaway'; b.title = 'Toggle orthographic 3D cutaway / POV (V)';
     b.addEventListener('click', () => window.__bird.set(!window.__bird.state.on)); t.insertBefore(b, t.firstChild);
+    const f=document.createElement('button'); f.id='cineBtn'; f.type='button'; f.className='btn'; f.textContent='Cinematic flyover'; f.setAttribute('aria-pressed','false'); f.title='Pull back, orbit the real campus, then return to your present location';
+    f.addEventListener('click',()=>window.__bird.flyover()); t.insertBefore(f,b.nextSibling);
     const mode=new URLSearchParams(location.search).get('view');
     if(mode==='cutaway'||mode==='campus') { window.__bird.set(true); if(mode==='campus') window.__bird.campus(true); }
     return true; };
