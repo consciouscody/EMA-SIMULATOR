@@ -1,49 +1,50 @@
 {
  "id": "S02",
- "version": "1.1-draft",
- "title": "Unexpected transformer temperature alarm",
+ "version": "1.2-draft",
+ "title": "NETA testing: downstream transformers can be energized without utility power",
  "level": "LOTO Coordinator · Energy Marshal",
  "status": "draft · needs review",
  "minutes": 8,
  "objectives": [
-  "Hold adjacent work while an abnormal indication is evaluated",
-  "Tell an instrument fault apart from real overheating using qualified, independent checks",
-  "Bring commissioning, operations and the client in before any feed change",
-  "Release suspended work only on evidence and authorization, not schedule"
+  "Recognize that NETA test equipment can energize downstream transformers even when utility power is off",
+  "Secure and account for the whole test path before test voltage is introduced",
+  "Barricade every affected transformer, post the MV switchgear doors, control access and monitor the area",
+  "Hold any troubleshooting that conflicts with the test until the testing team safely releases the area and the required access controls are in place"
  ],
  "steps": [
   {
    "id": "open",
    "type": "scene",
    "place": "Transformer row",
-   "where": "2:15 p.m. · Transformer row",
-   "title": "A reading starts to move",
-   "text": "Commissioning is running an integrated test on a newly energized section of Loop Two. The temperature value for XFMR-T07 starts fluctuating on the HMI. A vendor crew is due to open an adjacent breaker cubicle in twenty minutes. Nobody knows yet if this is real overheating, a bad sensor, or a communications fault."
+   "where": "Transformer row · test day",
+   "title": "Utility power is not on",
+   "text": "The NETA testing team is preparing to introduce test voltage through their test equipment into the medium-voltage switchgear and the loop it feeds. Utility power is not on. The transformers on the loop sit outside, and the gear inside them has not been installed yet, so it is easy to assume they are not in play. Separately, the MV switchgear vendor has reported a temperature alarm and wants to start troubleshooting.",
+   "video": "media/scenarios/ema-v20261230/S02-MID.mp4"
   },
   {
    "id": "d1",
    "type": "decide",
    "place": "Transformer row",
    "title": "Pause 1",
-   "question": "What do you do first?",
+   "question": "Utility power isn't on and the gear inside the outdoor transformers hasn't been installed. How do you treat those transformers during the NETA test?",
    "options": [
     {
-     "text": "Let the vendor go ahead. The cubicle is next door, not the transformer.",
+     "text": "They're not in play. Utility power is off and nothing is installed inside, so only the switchgear needs controls.",
      "critical": true,
      "next": "conseq1",
-     "feedback": "An adjacent cubicle is not automatically safe. Nobody has shown what it shares with the transformer or what the abnormal condition means."
+     "feedback": "Construction can fool people. The NETA test equipment can energize those downstream transformers. Utility power being off doesn't mean hazardous voltage isn't present."
     },
     {
-     "text": "Hold the adjacent work. Bring together commissioning, the electrical lead and operations, and have qualified people compare the HMI with independent indications.",
+     "text": "Barricade the switchgear and post the test area. The outdoor transformers can be dealt with after the test.",
+     "critical": true,
+     "next": "conseq1",
+     "feedback": "The transformers on the loop are part of the test path. Leaving them uncontrolled leaves people exposed to whatever the test can make live."
+    },
+    {
+     "text": "Treat every transformer on the loop as possibly live from the test. Secure the whole test path: barricade all affected transformers, post signs on the MV switchgear doors, control access and monitor the area.",
      "best": true,
      "next": "mechcall",
-     "feedback": "Right. You stop assumptions from turning into action and get the right people looking at real evidence."
-    },
-    {
-     "text": "Ask someone to reset the HMI alarm and see if it clears.",
-     "critical": true,
-     "next": "conseq1",
-     "feedback": "Clearing an alarm destroys evidence and proves nothing about the equipment. It could be a real temperature."
+     "feedback": "Right. Clearing the path means securing the entire test path so the NETA team can introduce voltage, and knowing exactly where that voltage can travel and what it can make live."
     }
    ]
   },
@@ -51,49 +52,49 @@
    "id": "conseq1",
    "type": "scene",
    "place": "Transformer row",
-   "where": "Ten minutes later",
+   "where": "Before the test starts",
    "title": "What the shortcut missed",
    "consequence": true,
-   "text": "The vendor crew is staging at the adjacent cubicle when commissioning radios: the integrated test is still running on this section, and a test source is connected. Nobody had checked. The work is stopped late, with people already at the gear.",
+   "text": "The NETA team is ready to introduce voltage when someone notices the outdoor transformers on the loop were never barricaded or marked. With the test equipment connected, they could have been energized with people standing next to them. The test is stopped before voltage is applied, and the path has to be secured the way it should have been the first time.",
    "then": "mechcall"
   },
   {
    "id": "mechcall",
    "type": "scene",
    "place": "MV aisle",
-   "where": "Call · commissioning and operations",
+   "where": "Call · NETA and the MV switchgear vendor",
    "title": "Cross-team checkpoint",
-   "text": "You call commissioning and operations. Which tests are running on this distribution? Which live loads depend on it? Is any test equipment or temporary source connected? Who can approve a change? Nothing moves until those answers are in."
+   "text": "You bring the MV switchgear vendor in on the temperature alarm right away and make sure they know NETA testing is underway. Which transformers are on the test path? Who controls access to the area? Who tells the vendor when the testing team has released it? Nothing that conflicts with the test moves until those answers are in."
   },
   {
    "id": "esc",
    "type": "scene",
    "place": "MV yard",
    "where": "New information",
-   "title": "The pressure builds",
-   "text": "Commissioning reports the section is midway through a timed test. Operations says a transfer could keep the live hall's IT load powered, but it would interrupt the test and change what is energized on two other transformers. The vendor says the inspection must happen today."
+   "title": "The conflict",
+   "text": "The vendor wants to start troubleshooting the alarm now. The NETA team says their test is underway and can't be interrupted safely for another hour. Both have schedules to keep."
   },
   {
    "id": "d2",
    "type": "decide",
    "place": "MV yard",
    "title": "Pause 2",
-   "question": "Commissioning can't stop the test safely for another hour, and the transfer hasn't been reviewed. What do you do?",
+   "question": "The vendor says the alarm needs attention today. The NETA test is still running on the same path. What do you do?",
    "options": [
     {
-     "text": "Do the transfer. IT stays powered, so it's fine.",
+     "text": "Let the vendor troubleshoot. An alarm is a different problem from the test.",
      "critical": true,
-     "feedback": "Keeping IT powered isn't the question. An unreviewed transfer in the middle of a test changes what is energized on equipment people may be working near."
+     "feedback": "Troubleshooting that conflicts with the test puts people on equipment the test may be energizing. The two jobs share the same path."
     },
     {
-     "text": "Keep the inspection on hold. No feed change for the schedule. Re-plan or reschedule until the test, boundaries and authorization are settled.",
+     "text": "Hold the troubleshooting. Anything that conflicts with the test waits until the testing team safely releases the affected area and the required access controls are in place.",
      "best": true,
-     "feedback": "Right. Schedule pressure doesn't change the hazard. Hold until it's proven."
+     "feedback": "Right. The vendor is brought in and informed, and the conflicting work waits for the release."
     },
     {
-     "text": "Let the vendor open the cubicle door only, without touching anything inside.",
+     "text": "Let the vendor work from outside the barricade, since it's only an alarm.",
      "critical": true,
-     "feedback": "Opening an enclosure is access. The boundary isn't verified and the abnormal condition isn't explained."
+     "feedback": "The barricade marks the test path. Work on equipment connected to that path is the conflict, whether or not the person is inside the tape."
     }
    ]
   },
@@ -103,41 +104,41 @@
    "place": "Transformer row",
    "where": "Instructor reveal",
    "title": "One possible resolution",
-   "text": "Qualified personnel compare the HMI reading with independent equipment indications and manufacturer-supported diagnostics. In this fictional case they establish the temperature sensor is defective. That was not assumed in advance. The inspection stays held until the test is finished, equipment condition and boundaries are verified, and work authorization is given. The team records findings, approvals and restart conditions."
+   "text": "The NETA team completes the test and safely releases the affected area. The barricades, signs and access controls stay in place until that release. Only then does the vendor begin work on the alarm, already aware that testing took place. The team records who released what and when."
   },
   {
    "id": "release",
    "type": "checklist",
    "place": "Transformer row",
-   "title": "Releasing the suspended work",
-   "question": "What must be in place before the held inspection is released? Select every one that applies.",
+   "title": "Releasing the held troubleshooting",
+   "question": "What must be in place before the held troubleshooting is released? Select every one that applies.",
    "items": [
     {
-     "text": "The abnormal reading explained by qualified, independent checks",
+     "text": "The NETA team has finished and safely released the affected area",
      "required": true
     },
     {
-     "text": "Commissioning test finished or safely separated, and test sources disconnected",
+     "text": "The required access controls are in place for the vendor's work",
      "required": true
     },
     {
-     "text": "Commissioning test status and other crews accounted for",
+     "text": "Every transformer on the loop was accounted for in the test path, not just the switchgear",
      "required": true
     },
     {
-     "text": "Every possible electrical and backfeed source identified for the work boundary",
+     "text": "The vendor knows NETA testing took place and what the test path could make live",
      "required": true
     },
     {
-     "text": "Documented authorization from the designated authority to release the work",
+     "text": "Barricades and MV switchgear door signs stay up until the testing team releases the area",
      "required": true
     },
     {
-     "text": "The alarm has stopped flashing on the HMI",
+     "text": "Utility power is still off",
      "required": false
     },
     {
-     "text": "The vendor confirms they're ready and the window is today only",
+     "text": "The outdoor transformers have no gear installed inside yet",
      "required": false
     }
    ]
@@ -147,25 +148,25 @@
    "type": "debrief",
    "place": "Entrance",
    "title": "Energy Marshall field perspective",
-   "core": "An alarm is a question, not an answer. Hold the work, bring the leads together, let qualified people prove what's real, and never make a feed change just to save the schedule.",
+   "core": "Construction can fool people. The transformers outside may have nothing installed inside, but the NETA test equipment can still energize them. Secure the whole test path, control access and monitor it. Conflicting work waits until the testing team safely releases the area. Just because utility power isn't on doesn't mean hazardous voltage isn't present.",
    "points": [
-    "Which teams had to be consulted? Electrical, commissioning, operations, the client, the vendor and safety.",
-    "Why not transfer to keep the schedule? An unreviewed transfer mid-test changes what is energized around people.",
-    "What released the work? Evidence and authorization, not the vendor's deadline."
-   ]
+    "What did the test equipment change? It can energize every downstream transformer on the loop, even without utility power.",
+    "What clears the path? Barricades on all affected transformers, signs on the MV switchgear doors, controlled access and monitoring.",
+    "What waits? Any troubleshooting that conflicts with the test, until the testing team safely releases the area."
+   ],
+   "video": "media/scenarios/ema-v20261230/S02-END.mp4"
   }
  ],
  "videos": [
   {
    "after": "d1",
-   "title": "An alarm is a question, not an answer",
+   "title": "Utility power off is not zero voltage",
    "speaker": "Cody · Energy Marshall Academy",
    "src": "media/scenarios/S02-video-1.mp4",
    "points": [
-    "What the energy control specialist sees when an HMI value starts moving.",
-    "Why you hold the work next door before anyone knows the cause.",
-    "How qualified people prove a bad sensor versus a real problem: independent indications, not resetting the alarm.",
-    "Why you never move power just to save a vendor's schedule."
+    "Why transformers with nothing installed inside can still be energized by NETA test equipment.",
+    "What clearing the path means: the whole test path, not one cabinet.",
+    "Who has to know before test voltage is introduced."
    ]
   }
  ]

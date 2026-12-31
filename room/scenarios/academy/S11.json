@@ -1,0 +1,123 @@
+{
+ "id": "S11",
+ "version": "1.0-draft",
+ "title": "Changing energy boundaries",
+ "level": "Energy Marshal · Construction",
+ "status": "draft · needs review",
+ "minutes": 7,
+ "objectives": [
+  "Recognize that isolation arrangements go stale as construction changes the system",
+  "Reevaluate the current configuration before accepting a previous isolation plan",
+  "Verify every applicable energy source and establish an approved isolation plan before access",
+  "Coordinate contractors, manufacturers and commissioning to establish current electrical conditions"
+ ],
+ "steps": [
+  {
+   "id": "open",
+   "type": "scene",
+   "place": "MV aisle",
+   "where": "Partial building energization",
+   "title": "Same equipment, different building",
+   "text": "Several data halls have been energized while construction continues elsewhere in the building. An equipment manufacturer returns to replace a defective component inside a lineup. The same technician worked on this equipment two weeks earlier and expects the previous isolation arrangements to remain adequate. Additional electrical infrastructure has been energized since that visit, which may have changed the available energy sources.",
+   "video": "media/scenarios/ema-v20261230/S11-MID.mp4"
+  },
+  {
+   "id": "d1",
+   "type": "decide",
+   "place": "MV aisle",
+   "title": "Decision 1",
+   "question": "What would you do?",
+   "options": [
+    {
+     "text": "Accept the previous isolation arrangements.",
+     "critical": true,
+     "feedback": "Those arrangements were built for the system as it was two weeks ago. More infrastructure has been energized since."
+    },
+    {
+     "text": "Assume the equipment is safe because its normal source is unavailable.",
+     "critical": true,
+     "feedback": "The normal source isn't the only source. With more of the building energized, other sources may now reach the equipment."
+    },
+    {
+     "text": "Reevaluate the current system configuration, verify all applicable energy sources, and establish an approved isolation plan before authorizing access.",
+     "best": true,
+     "feedback": "Right. Coordinate with the affected contractors, manufacturers and commissioning personnel to establish the current electrical conditions and verify the work can proceed safely."
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "type": "checklist",
+   "place": "One-line board",
+   "title": "Before access is authorized",
+   "question": "What must be done before the manufacturer is given access? Select every one that applies.",
+   "items": [
+    {
+     "text": "The current system configuration is reevaluated, not assumed from the last visit",
+     "required": true
+    },
+    {
+     "text": "All applicable energy sources are identified and verified",
+     "required": true
+    },
+    {
+     "text": "An approved isolation plan is established before access is authorized",
+     "required": true
+    },
+    {
+     "text": "Affected contractors, manufacturers and commissioning personnel are coordinated",
+     "required": true
+    },
+    {
+     "text": "The current electrical conditions are established before the requested work proceeds",
+     "required": true
+    },
+    {
+     "text": "The technician's record of the isolation used two weeks ago",
+     "required": false
+    },
+    {
+     "text": "The normal source for the lineup is unavailable",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "type": "decide",
+   "place": "One-line board",
+   "title": "Decision 3",
+   "question": "The technician insists the same isolation worked two weeks ago. What principle do you rely on?",
+   "options": [
+    {
+     "text": "Isolation that was adequate before stays adequate.",
+     "critical": true,
+     "feedback": "As construction progresses the electrical infrastructure changes."
+    },
+    {
+     "text": "Reuse the earlier plan and add one extra check at the equipment.",
+     "feedback": "One extra check on an outdated plan doesn't tell you what has changed. The boundary itself has to be re-established."
+    },
+    {
+     "text": "Keep track of how the system has changed and never rely solely on previous conditions.",
+     "best": true,
+     "feedback": "Right. Isolation that was adequate two weeks ago may not be sufficient today."
+    }
+   ]
+  },
+  {
+   "id": "takeaway",
+   "type": "debrief",
+   "place": "Entrance",
+   "title": "Energy Marshall field perspective",
+   "core": "Energy boundaries evolve throughout construction. Isolation arrangements that were adequate two weeks ago may no longer be sufficient today. An effective Energy Marshal maintains awareness of those changes and never relies solely on previous conditions.",
+   "points": [
+    "What changed? More of the building was energized after the technician's last visit.",
+    "What can't you rely on? The previous isolation arrangements or the normal source being unavailable.",
+    "Who verifies the new conditions? The Energy Marshal with the affected contractors, manufacturers and commissioning."
+   ],
+   "video": "media/scenarios/ema-v20261230/S11-END.mp4"
+  }
+ ],
+ "videos": []
+}

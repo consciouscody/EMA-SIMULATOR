@@ -1,0 +1,123 @@
+{
+ "id": "S16",
+ "version": "1.0-draft",
+ "title": "Rooftop equipment LOTO and vendor handover",
+ "level": "Energy Marshal · Construction",
+ "status": "draft · needs review",
+ "minutes": 7,
+ "objectives": [
+  "Do not energize someone else's equipment because the GC asks",
+  "Keep Energy Marshal-controlled feeder lockouts in place until a verified, coordinated handover",
+  "Have the responsible equipment vendor present to confirm readiness",
+  "Document any formal transfer of responsibility and preserve all required personal and group lockout protections"
+ ],
+ "steps": [
+  {
+   "id": "open",
+   "type": "scene",
+   "place": "MSDB-4.2C2",
+   "where": "Initial energization of rooftop mechanical equipment",
+   "title": "The GC wants the rooftop running",
+   "text": "The GC requests energization of rooftop air handling units, rooftop units and exhaust fans supplied by the mechanical distribution switchboard. The electrical team proposes energizing the feeders and moving its lockouts to the rooftop equipment before the responsible equipment vendor arrives.",
+   "video": "media/scenarios/ema-v20261230/S16-MID.mp4"
+  },
+  {
+   "id": "d1",
+   "type": "decide",
+   "place": "MSDB-4.2C2",
+   "title": "Decision 1",
+   "question": "What would you do?",
+   "options": [
+    {
+     "text": "Authorize energization because the GC requested it.",
+     "critical": true,
+     "feedback": "Don't energize someone else's equipment just because the GC requests it."
+    },
+    {
+     "text": "Approve the proposed relocation of the feeder lockouts before the equipment vendor arrives.",
+     "critical": true,
+     "feedback": "Moving the lockouts before the vendor is present gives up control and visibility ahead of a verified handover."
+    },
+    {
+     "text": "Maintain the existing controlled isolation until the responsible vendor is present, equipment readiness is established, and the approved initial energization and handover process can proceed.",
+     "best": true,
+     "feedback": "Right. Premature energization can damage equipment and create disputes over responsibility."
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "type": "checklist",
+   "place": "One-line board",
+   "title": "Before initial energization",
+   "question": "What should be in place before the rooftop equipment is energized? Select every one that applies.",
+   "items": [
+    {
+     "text": "The responsible mechanical contractor, equipment vendor and commissioning team are coordinated",
+     "required": true
+    },
+    {
+     "text": "Equipment readiness and the required authorizations are confirmed",
+     "required": true
+    },
+    {
+     "text": "Energy Marshal-controlled feeder lockouts stay in the electrical room wherever the approved isolation plan permits",
+     "required": true
+    },
+    {
+     "text": "Any formal transfer of responsibility is documented",
+     "required": true
+    },
+    {
+     "text": "All required personal and group lockout protections are preserved",
+     "required": true
+    },
+    {
+     "text": "The GC has requested energization",
+     "required": false
+    },
+    {
+     "text": "The lockouts are moved to the rooftop equipment so the electrical team is finished",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "type": "decide",
+   "place": "One-line board",
+   "title": "Decision 3",
+   "question": "Where do you prefer to keep the feeder lockouts, and why?",
+   "options": [
+    {
+     "text": "On the rooftop equipment, so the electrical team can move on.",
+     "critical": true,
+     "feedback": "That gives up control and visibility before the vendor is present."
+    },
+    {
+     "text": "Wherever the vendor prefers.",
+     "feedback": "The approved isolation plan and the Energy Marshal's accountability decide where, not preference."
+    },
+    {
+     "text": "Downstairs in the electrical room wherever the approved isolation plan permits. It improves visibility and accountability.",
+     "best": true,
+     "feedback": "Right. Keep control, visibility and accountability until a verified, coordinated vendor handover is complete."
+    }
+   ]
+  },
+  {
+   "id": "takeaway",
+   "type": "debrief",
+   "place": "Entrance",
+   "title": "Energy Marshall field perspective",
+   "core": "Maintain control, visibility and accountability until a verified, coordinated vendor handover is complete. Do not energize someone else's equipment just because the GC requests it. Have the responsible equipment vendor present to confirm readiness and take part in the coordinated initial energization and handover.",
+   "points": [
+    "What was proposed? Energizing the feeders and moving lockouts to the rooftop before the vendor arrived.",
+    "What did the Energy Marshal do? Maintained the controlled isolation until the vendor was present and readiness was established.",
+    "What goes wrong otherwise? Premature energization can damage equipment and create disputes over responsibility."
+   ],
+   "video": "media/scenarios/ema-v20261230/S16-END.mp4"
+  }
+ ],
+ "videos": []
+}

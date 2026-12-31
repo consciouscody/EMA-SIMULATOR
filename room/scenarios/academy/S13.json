@@ -1,0 +1,118 @@
+{
+ "id": "S13",
+ "version": "1.0-draft",
+ "title": "Temporary power and mechanical startup",
+ "level": "Energy Marshal · Construction",
+ "status": "draft · needs review",
+ "minutes": 7,
+ "objectives": [
+  "Separate temporary startup power from permanent energization readiness",
+  "Hold the affected permanent energization until its required permanent control power is complete and verified",
+  "Coordinate electrical, mechanical, vendor and commissioning teams so the hold is only as long as necessary",
+  "Evaluate whether unaffected activities can continue safely"
+ ],
+ "steps": [
+  {
+   "id": "open",
+   "type": "scene",
+   "place": "Controls wall",
+   "where": "Mechanical startup and preparation for initial permanent energization",
+   "title": "Startup is running on temporary control power",
+   "text": "The permanent control power installation for an air handling unit (AHU/DAHU) is behind schedule. An approved temporary control power arrangement has let the mechanical vendor begin startup and recover some time. The GC now wants to proceed with initial permanent energization, but the required permanent control power has not been completed.",
+   "video": "media/scenarios/ema-v20261230/S13-MID.mp4"
+  },
+  {
+   "id": "d1",
+   "type": "decide",
+   "place": "Controls wall",
+   "title": "Decision 1",
+   "question": "What would you do?",
+   "options": [
+    {
+     "text": "Proceed with permanent energization because the temporary arrangement has supported startup.",
+     "critical": true,
+     "feedback": "A temporary startup arrangement does not replace the prerequisites for permanent energization."
+    },
+    {
+     "text": "Cancel all mechanical startup activities across the project.",
+     "feedback": "That goes much further than the problem. Only the affected energization needs to be held, and unaffected activities should be evaluated."
+    },
+    {
+     "text": "Hold the affected permanent energization, coordinate completion and verification of its required permanent control power, and evaluate whether unaffected activities can continue safely.",
+     "best": true,
+     "feedback": "Right. Confirm the permanent installation and the applicable readiness prerequisites are satisfied before authorizing the affected energization under the approved site plan."
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "type": "checklist",
+   "place": "One-line board",
+   "title": "Before the affected energization",
+   "question": "What must happen before the affected permanent energization is authorized? Select every one that applies.",
+   "items": [
+    {
+     "text": "The required permanent control power installation is completed and verified",
+     "required": true
+    },
+    {
+     "text": "The electrical contractor, mechanical contractor, equipment vendor and commissioning team are coordinated",
+     "required": true
+    },
+    {
+     "text": "The applicable readiness prerequisites are confirmed satisfied under the approved site plan",
+     "required": true
+    },
+    {
+     "text": "Unaffected activities are evaluated and continued only where it is safe",
+     "required": true
+    },
+    {
+     "text": "The temporary arrangement has worked for startup, so permanent energization is ready",
+     "required": false
+    },
+    {
+     "text": "The GC's schedule request is treated as the authorization",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "type": "decide",
+   "place": "One-line board",
+   "title": "Decision 3",
+   "question": "The hold costs time. How do you handle the delay?",
+   "options": [
+    {
+     "text": "Temporary power recovered the schedule, so skip the permanent step to hold onto the gain.",
+     "critical": true,
+     "feedback": "Temporary power is a schedule recovery tool, not a substitute for permanent energization readiness."
+    },
+    {
+     "text": "Don't discuss the schedule. The hold is the hold.",
+     "feedback": "Sometimes holding an affected activity is necessary, but you coordinate with construction and commissioning so the delay is limited to what is necessary."
+    },
+    {
+     "text": "Hold the affected activity, and coordinate with construction and commissioning so the delay is limited to what is necessary.",
+     "best": true,
+     "feedback": "Right. Sometimes holding briefly is necessary to complete the job correctly."
+    }
+   ]
+  },
+  {
+   "id": "takeaway",
+   "type": "debrief",
+   "place": "Entrance",
+   "title": "Energy Marshall field perspective",
+   "core": "Temporary power can help construction recover lost time, but a temporary startup arrangement does not replace permanent energization prerequisites. Sometimes holding an affected activity briefly is necessary to complete the job correctly. Temporary power is a schedule recovery tool, not a substitute for permanent energization readiness.",
+   "points": [
+    "What did the temporary power do? It let mechanical startup begin and recover time.",
+    "What did it not do? Complete the required permanent control power.",
+    "How is the delay kept small? Coordinate with construction and commissioning so it is limited to what is necessary."
+   ],
+   "video": "media/scenarios/ema-v20261230/S13-END.mp4"
+  }
+ ],
+ "videos": []
+}

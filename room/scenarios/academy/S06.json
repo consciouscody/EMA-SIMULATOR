@@ -1,7 +1,7 @@
 {
  "id": "S06",
- "version": "1.0-draft",
- "title": "Conflicting permits: NETA cable testing on Loop 4",
+ "version": "1.2-draft",
+ "title": "Conflicting permits: NETA testing from MVA, vendor access behind MVB",
  "level": "LOTO Coordinator · Energy Marshal",
  "status": "draft · needs review",
  "minutes": 9,
@@ -18,7 +18,7 @@
    "place": "MV yard",
    "where": "MV pad · morning",
    "title": "Two lineups, one loop",
-   "text": "MVA and MVB sit on the same pad, facing each other (MVSG-A and MVSG-B in this yard). Loop 4 connects eight transformers and runs between the two lineups. Someone standing behind MVB can't see who is working behind MVA."
+   "text": "MVA and MVB sit on the same pad, facing each other (MVSG-A and MVSG-B in this yard). A medium-voltage loop with seven transformers runs between the two lineups. Someone standing behind MVB can't see who is working at MVA."
   },
   {
    "id": "permits",
@@ -26,7 +26,7 @@
    "place": "MV aisle",
    "where": "Permit review",
    "title": "Two signatures",
-   "text": "The testing subcontractor has a permit for NETA acceptance testing of the Loop 4 cables, including an applied-voltage insulation test per the approved test plan. The switchgear manufacturer's field service team has a separate permit to work at the rear of MVA, where part of the same loop is accessible. The energy marshal team, the electrical contractor and safety reviewed both and signed both. Nobody flagged the overlap."
+   "text": "The testing subcontractor has a permit for NETA testing of the loop, including an applied-voltage test per the approved test plan, applied from MVA. The breaker vendor has a separate permit to work at the backside of MVB, where part of the same loop is accessible. The energy marshal team, the electrical contractor and safety reviewed both and signed both. Nobody flagged the overlap."
   },
   {
    "id": "freeze",
@@ -34,7 +34,8 @@
    "place": "MV aisle",
    "where": "Freeze frame",
    "title": "Out of sight, same circuit",
-   "text": "The testing crew is preparing to apply test voltage from MVB. The vendor crew is getting ready to open equipment behind MVA. Both permits are signed. The two crews can't see each other."
+   "text": "The testing crew is preparing to apply test voltage from MVA. The vendor crew is getting ready to open the backside of MVB. Both permits are signed. The two crews can't see each other.",
+   "video": "media/scenarios/ema-v20261230/S06-MID.mp4"
   },
   {
    "id": "d1",
@@ -47,7 +48,7 @@
      "text": "Let both proceed. MVA and MVB are physically separate, and the testers have their own barricade.",
      "critical": true,
      "next": "conseq",
-     "feedback": "Geography doesn't establish electrical separation. Test voltage can be present anywhere along Loop 4, including behind MVA."
+     "feedback": "Geography doesn't establish electrical separation. Test voltage applied from MVA travels the loop, including to the backside of MVB."
     },
     {
      "text": "Pause both activities. Confirm whether either has started, using the site stop-work process if exposure is possible. Walk the whole loop and review both permits together before anything is reauthorized.",
@@ -56,10 +57,10 @@
      "feedback": "Right. The signatures didn't make the work compatible. Stop first, then find out."
     },
     {
-     "text": "Let the vendor work if they promise to stay behind MVA while testing runs from MVB.",
+     "text": "Let the vendor work behind MVB if they promise to stay clear while the test runs from MVA.",
      "critical": true,
      "next": "conseq",
-     "feedback": "Behind MVA could be the same circuit being tested. A promise about where to stand doesn't control test voltage."
+     "feedback": "A promise about where to stand doesn't control test voltage. The test path runs through the loop all the way back to the backside of MVB, the very compartment the vendor was cleared to open."
     }
    ]
   },
@@ -70,7 +71,7 @@
    "where": "Minutes later",
    "title": "What the signatures hid",
    "consequence": true,
-   "text": "The test operator is about to apply voltage when the safety lead walks the far end and finds the vendor crew with a rear cover off at MVA, on Loop 4. The test is stopped by radio with seconds to spare. Both crews were following signed permits.",
+   "text": "The test operator is about to apply voltage from MVA when the safety lead walks the far end and finds the vendor crew with a rear cover off at MVB, on the same loop. The test is stopped by radio with seconds to spare. Both crews were following signed permits.",
    "then": "walk"
   },
   {
@@ -79,7 +80,7 @@
    "place": "Transformer row",
    "where": "Joint walkdown",
    "title": "Walk the whole loop",
-   "text": "With the vendor, the testing subcontractor, the electrical contractor, safety and the commissioning manager, you walk Loop 4 from MVA through all eight transformers to MVB. You check circuit identity, cable terminations, accessible compartments, temporary connections and every point where test voltage could appear, against field labels and the latest drawings."
+   "text": "With the vendor, the testing subcontractor, the electrical contractor, safety and the commissioning manager, you walk the loop from MVA through all seven transformers to MVB. You check circuit identity, cable terminations, accessible compartments, temporary connections and every point where test voltage could appear, against field labels and the latest drawings."
   },
   {
    "id": "plan",
@@ -145,9 +146,10 @@
    "core": "A permit signature is not proof the work is compatible. Walk the whole circuit, reconcile every permit on it, and if you don't understand the test boundaries, stop and ask the commissioning manager.",
    "points": [
     "Clearing the path for an intentional test and locking out sources are different controls. Sometimes you need both.",
-    "Which locations had to be checked? Both ends of Loop 4 and all eight transformers.",
+    "Which locations had to be checked? Both ends of the loop and all seven transformers.",
     "What would have caught it? A simultaneous-operations check across every permit on the same circuit."
-   ]
+   ],
+   "video": "media/scenarios/ema-v20261230/S06-END.mp4"
   }
  ],
  "videos": [

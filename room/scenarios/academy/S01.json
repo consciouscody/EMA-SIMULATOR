@@ -26,7 +26,8 @@
    "place": "CPP-XFMR-4.2C",
    "where": "Electrical corridor",
    "title": "The hidden dependency",
-   "text": "Opening the nearest feeder might appear simple. But an operating hall may depend on parts of this distribution network, and alternate or test sources may create unexpected exposure."
+   "text": "Opening the nearest feeder might appear simple. But an operating hall may depend on parts of this distribution network, and alternate or test sources may create unexpected exposure.",
+   "video": "media/scenarios/ema-v20261230/S01-MID.mp4"
   },
   {
    "id": "d1",
@@ -138,7 +139,8 @@
     "What changed the decision? The live hall and the test in progress, not the transformer itself.",
     "Who owned the risk? Operations, the client and the designated approval authority, after qualified review.",
     "What evidence was missing? Field status of every source, including test sources."
-   ]
+   ],
+   "video": "media/scenarios/ema-v20261230/S01-END-OFFICE-v2.mp4"
   }
  ],
  "videos": [

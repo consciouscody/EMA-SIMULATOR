@@ -18,7 +18,8 @@
    "place": "MV yard",
    "where": "Start of shift · MV yard",
    "title": "MVB reads low",
-   "text": "At the start of the shift you're told the MVB medium-voltage lineup (MVSG-B in this yard) is showing unusually low voltage. The site normally shares load between MVA and MVB. Last time something like this happened, it was the potential transformer measurement path or a monitoring configuration, not real low voltage. That history is a clue, not a diagnosis."
+   "text": "At the start of the shift you're told the MVB medium-voltage lineup (MVSG-B in this yard) is showing unusually low voltage. The site normally shares load between MVA and MVB. Last time something like this happened, it was the potential transformer measurement path or a monitoring configuration, not real low voltage. That history is a clue, not a diagnosis.",
+   "video": "media/scenarios/ema-v20261230/S04-MID.mp4"
   },
   {
    "id": "d1",
@@ -131,7 +132,8 @@
     "What separates real undervoltage from a PT or monitoring fault? Independent, authorized checks, not history.",
     "Who controls each switching step at the utility boundary? The utility on its side, the site's switching authority on ours.",
     "What would make you stop and re-plan? Any party's requirements not reconciled, or any credible source not accounted for."
-   ]
+   ],
+   "video": "media/scenarios/ema-v20261230/S04-END.mp4"
   }
  ],
  "videos": [

@@ -399,7 +399,7 @@ body.clean #td { display: grid !important; }
 #scnCard.bad { border-left-color: #d8473a; }
 #scnCard h3 { margin: 0; font: 700 22px/1.1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; }
 #scnCard p { margin: 0; font-size: 15px; line-height: 1.5; }
-#scnCard video, #scnModal video { width: 100%; border-radius: 6px; background: #000; }
+#scnCard video, #scnModal video { width: 100%; border-radius: 6px; background: #000; } #scnCard .vfail, #scnModal .vfail { margin: 6px 0; font-size: 13px; opacity: .8; } #scnCard video.scnclip, #scnModal video.scnclip { max-height: min(40vh, 360px); object-fit: contain; } #scnCard { box-sizing: border-box; max-height: calc(100vh - 24px); overflow-y: auto; }
 #scn .ey { font: 600 11px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--hazard); }
 #scnModal .ey { color: #8a5a00; } #scnModal .ey.freeze { color: #b3261e; }
 #scn .dots { display: flex; gap: 4px; } #scn .dots i { flex: 1; height: 4px; border-radius: 2px; background: rgba(127,127,127,.35); } #scn .dots i.on { background: #2f7d4f; } #scn .dots i.cur { background: var(--hazard); }
@@ -2608,9 +2608,14 @@ window.__dbg = { get pos() { return [rig.position.x, rig.position.z]; }, get ins
 window.__ready = true;
 
 // ================================================================ Academy scenario engine (decision scenarios inside the room)
-const SCN = { list: ['S01', 'S02', 'S04', 'S05', 'S06', 'S07'], data: {}, cur: null, i: 0, answers: [], modal: false, t0: 0, chosen: null, passed: new Set(), seen: new Set(), travel: null, vdest: 0 };
+const SCN = { list: ['S01', 'S02', 'S04', 'S05', 'S06', 'S07', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16'], data: {}, cur: null, i: 0, answers: [], modal: false, t0: 0, chosen: null, passed: new Set(), seen: new Set(), travel: null, vdest: 0 };
 const scnEl = document.getElementById('scn'), scnCard = document.getElementById('scnCard'), scnModal = document.getElementById('scnModal'), scnBox = document.getElementById('scnBox');
 const sesc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Scenario clips: field clip (MID) rides on the scene before a decision, office debrief (END) on the final debrief step. Failure never blocks Continue.
+const scnVidTag = (src, label) => `<video class="scnclip" src="${sesc(String(src).includes('#') ? src : src + '#t=0.1')}" controls playsinline preload="metadata" aria-label="${sesc(label)}"></video>`;
+const scnTryPlay = root => { const v = root && root.querySelector('video.scnclip'); if (v) { try { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } catch {} } };
+const scnStopClips = () => { document.querySelectorAll('video.scnclip').forEach(v => { try { v.pause(); } catch {} }); };
+document.addEventListener('error', e => { const v = e.target; if (v && v.tagName === 'VIDEO' && v.classList.contains('scnclip')) { v.hidden = true; if (!v.nextElementSibling || !v.nextElementSibling.classList.contains('vfail')) v.insertAdjacentHTML('afterend', '<p class="vfail">The clip could not load. You can keep going.</p>'); } }, true);
 const RES_KEY = 'ema-scn-results-v1', NAME_KEY = 'ema-scn-name';
 function scnResults() { try { return JSON.parse(localStorage.getItem(RES_KEY) || '[]'); } catch { return []; } }
 function scnSave(r) { try { const a = scnResults(); a.push(r); localStorage.setItem(RES_KEY, JSON.stringify(a.slice(-100))); } catch {} }
@@ -2618,8 +2623,8 @@ function scnName() { try { return localStorage.getItem(NAME_KEY) || ''; } catch 
 async function scnLoad(id) { if (!SCN.data[id]) { const r = await fetch(`scenarios/academy/${id}.json`); if (!r.ok) throw new Error(id); SCN.data[id] = await r.json(); } return SCN.data[id]; }
 addEventListener('keydown', e => { if (!SCN.modal) return; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyF'].includes(e.code) && !e.target.matches('input')) e.stopImmediatePropagation(); if (e.code === 'Escape') { e.stopImmediatePropagation(); } }, true);
 function scnFreeze(on) { el.style.filter = on ? 'saturate(0.25) brightness(0.7)' : ''; el.style.transition = 'filter .6s'; }
-function scnModalOpen(html, wide) { SCN.modal = true; keys.clear(); hideCard(); scnBox.className = 'sb' + (wide ? ' wide' : ''); scnBox.innerHTML = html; scnModal.hidden = false; scnCard.hidden = true; const f = scnBox.querySelector('.go, button'); if (f) f.focus({ preventScroll: true }); }
-function scnModalClose() { SCN.modal = false; scnModal.hidden = true; }
+function scnModalOpen(html, wide) { scnStopClips(); SCN.modal = true; keys.clear(); hideCard(); scnBox.className = 'sb' + (wide ? ' wide' : ''); scnBox.innerHTML = html; scnModal.hidden = false; scnCard.hidden = true; const f = scnBox.querySelector('.go, button'); if (f) f.focus({ preventScroll: true }); }
+function scnModalClose() { scnStopClips(); SCN.modal = false; scnModal.hidden = true; }
 async function scnPicker() {
   const res = scnResults(); const items = [];
   for (const id of SCN.list) { try { const s = await scnLoad(id); const best = res.filter(r => r.id === id).sort((a, b) => b.pct - a.pct)[0]; items.push(`<button class="pick" data-scn="${id}"><span class="lv">${sesc(s.level)} · ${s.minutes} min</span><b>${sesc(s.id)} · ${sesc(s.title)}</b><span>${best ? `Best: ${best.pct}% · ${best.pass ? 'Passed' : 'Not passed'}` : 'Not attempted'}</span></button>`); } catch { items.push(`<div class="pick off">${id} could not load</div>`); } }
@@ -2649,7 +2654,7 @@ function scnTravelCard() {
   const a = scnCard.querySelector('.arw'), m = scnCard.querySelector('.dist'); if (a) a.style.transform = `rotate(${deg}deg)`; if (m) m.textContent = `${d} m`;
 }
 function scnGo(i) {
-  SCN.i = i; const st = SCN.cur.steps[i]; if (!st) return scnFinish(); document.body.classList.add('scnon');
+  scnStopClips(); SCN.i = i; const st = SCN.cur.steps[i]; if (!st) return scnFinish(); document.body.classList.add('scnon');
   const pl = PLACES.find(p => p.name === st.place);
   if (pl && Math.hypot(rig.position.x - pl.p[0], rig.position.z - pl.p[1]) > 3.2) {
     scnModalClose(); scnFreeze(false); SCN.travel = { i, pl, t0: Date.now() }; SCNB.g.position.set(pl.p[0], 0, pl.p[1]); SCNB.g.visible = true;
@@ -2686,9 +2691,9 @@ function scnRender(i, pl) {
     scnModalClose(); scnFreeze(false);
     scnCard.className = 'sc' + (st.consequence ? ' bad' : '');
     scnCard.innerHTML = `${prog}<div class="ey">${sesc(SCN.cur.id)} · ${sesc(st.where || '')}</div><h3>${sesc(st.title)}</h3><p>${sesc(st.text)}</p>
-      ${st.video ? `<video src="${sesc(st.video)}" controls playsinline preload="metadata"></video>` : ''}
+      ${st.video ? scnVidTag(st.video, `${SCN.cur.id} field clip`) : ''}
       <div class="row"><button class="sbtn" data-a="quit">Leave</button><span class="sp"></span><button class="sbtn go" data-a="next">Continue</button></div>`;
-    scnCard.hidden = false; scnCard.querySelector('.go').focus({ preventScroll: true });
+    scnCard.hidden = false; scnCard.querySelector('.go').focus({ preventScroll: true }); scnTryPlay(scnCard);
   } else if (st.type === 'decide') {
     scnFreeze(true); SCN.chosen = null;
     setTimeout(() => scnModalOpen(`${prog}<div class="ey freeze">Decision freeze · ${sesc(SCN.cur.id)}</div><h2>${sesc(st.question)}</h2>
@@ -2701,10 +2706,10 @@ function scnRender(i, pl) {
       <div id="scnFb"><div class="row"><span class="sp"></span><button class="sbtn go" data-a="check">Check my answer</button></div></div>`), pl ? 900 : 0);
   } else if (st.type === 'debrief') {
     scnFreeze(false);
-    setTimeout(() => scnModalOpen(`${prog}<div class="ey">${sesc(st.title)}</div>
-      ${st.video ? `<video src="${sesc(st.video)}" controls playsinline preload="metadata"></video>` : `<div class="vslot"><b>The instructor video goes here</b><span>Drop the clip in and it plays at this exact moment.</span></div>`}
+    setTimeout(() => { scnModalOpen(`${prog}<div class="ey">${sesc(st.title)}</div>
+      ${st.video ? scnVidTag(st.video, `${SCN.cur.id} office debrief`) : `<div class="vslot"><b>The instructor video goes here</b><span>Drop the clip in and it plays at this exact moment.</span></div>`}
       <blockquote>${sesc(st.core)}</blockquote><ul>${st.points.map(p => `<li>${sesc(p)}</li>`).join('')}</ul>
-      <div class="row"><span class="sp"></span><button class="sbtn go" data-a="finish">See my result</button></div>`, true), pl ? 900 : 0);
+      <div class="row"><span class="sp"></span><button class="sbtn go" data-a="finish">See my result</button></div>`, true); scnTryPlay(scnBox); }, pl ? 900 : 0);
   }
 }
 function scnAnswer(k) {
@@ -2752,7 +2757,7 @@ function scnHistory() {
     <table><thead><tr><th>Scenario</th><th>Date</th><th>Score</th><th>Result</th></tr></thead><tbody>${res.map((r, k) => `<tr><td><button class="lnk" data-hist="${res.length - 1 - k}">${sesc(r.id)} · ${sesc(r.title)}</button></td><td>${new Date(r.date).toLocaleDateString()}</td><td>${r.pct}%</td><td class="${r.pass ? 'ok' : 'crit'}">${r.pass ? 'Passed' : 'Not passed'}</td></tr>`).join('')}</tbody></table>
     <div class="row"><button class="sbtn" data-a="picker">Back</button></div>`, true);
 }
-function scnQuit() { document.body.classList.remove('scnon'); SCN.cur = null; SCN.travel = null; SCNB.g.visible = false; scnCard.hidden = true; scnModalClose(); scnFreeze(false); }
+function scnQuit() { scnStopClips(); document.body.classList.remove('scnon'); SCN.cur = null; SCN.travel = null; SCNB.g.visible = false; scnCard.hidden = true; scnModalClose(); scnFreeze(false); }
 document.getElementById('scnOpen').addEventListener('click', () => { scnPicker().catch(e => console.error('scn picker', e)); });
 scnEl.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -2776,7 +2781,7 @@ scnEl.addEventListener('click', e => {
 });
 SCN.list.forEach(id => scnLoad(id).catch(() => {}));
 window.__scn = { open: scnPicker, start: scnStart, go: scnGo, answer: scnAnswer, check: scnCheck, after: scnAfter, finish: scnFinish, get state() { return { id: SCN.cur && SCN.cur.id, i: SCN.i, answers: SCN.answers }; } };
-{ const m = /^#(s0\d)$/i.exec(location.hash); if (m) setTimeout(() => scnStart(m[1].toUpperCase()), 1500); else if (!location.hash && !/nohub/.test(location.search)) setTimeout(() => { if (!SCN.cur && !SCN.modal) scnPicker().catch(() => {}); }, 900); }
+{ const m = /^#(s\d{2})$/i.exec(location.hash); if (m && SCN.list.includes(m[1].toUpperCase())) setTimeout(() => scnStart(m[1].toUpperCase()), 1500); else if (m) { /* unknown scenario id: stay quiet, same as before */ } else if (!location.hash && !/nohub/.test(location.search)) setTimeout(() => { if (!SCN.cur && !SCN.modal) scnPicker().catch(() => {}); }, 900); }
 // ==== LOTO loop core (pure logic, no DOM) ==== BEGIN LOTO CORE
 const LOTO_GATES = [
   { id: 'G1', name: 'Prepare and notify', need: 'Work request reviewed and affected people notified' },
@@ -4292,8 +4297,8 @@ ecsSync();
     else if (b.dataset.k) { load(+b.dataset.k); play(); } paint(); });
   $('#rVol').addEventListener('input', e => { a.volume = +e.target.value; try { localStorage.setItem('ema-radio-vol', a.volume); } catch {} });
   // scenario videos come first: the radio pauses while one plays and picks back up after "Back to the job"
-  document.addEventListener('play', e => { if (e.target.id === 'scnVid' && !a.paused) { wasPlaying = true; a.pause(); } }, true);
-  document.addEventListener('click', e => { if (e.target.closest('[data-a="vdone"]') && wasPlaying) { wasPlaying = false; setTimeout(play, 300); } }, true);
+  document.addEventListener('play', e => { const t = e.target; if (t && t.tagName === 'VIDEO' && (t.id === 'scnVid' || t.classList.contains('scnclip')) && !a.paused) { wasPlaying = true; a.pause(); } }, true);
+  document.addEventListener('click', e => { if (e.target.closest('[data-a="vdone"],[data-a="next"],[data-a="finish"],[data-a="quit"]') && wasPlaying) { wasPlaying = false; setTimeout(play, 300); } }, true);
   fetch('media/music/playlist.json').then(r => r.ok ? r.json() : []).catch(() => []).then(j => { list = Array.isArray(j) ? j.filter(s => s && s.file && s.title) : [];
     $('#rL').innerHTML = list.length ? list.map((s, k) => `<li><button type="button" data-k="${k}">${esc(s.title)}</button></li>`).join('') : '<li class="empty">No songs yet. Add MP3 files and they show up here.</li>'; paint(); });
   const add = () => { const t = document.getElementById('tools'); if (!t || document.getElementById('radioBtn')) return; const b = document.createElement('button'); b.id = 'radioBtn'; b.className = 'btn'; b.type = 'button'; b.textContent = 'Radio'; b.setAttribute('aria-pressed', 'false');
