@@ -574,7 +574,11 @@ body.ecson #pfKey { display: none; }
   <button class="btn" id="lvOpen">Equipment lessons</button><button class="btn" id="lotoOpen">LOTO loop</button><button class="btn" id="logOpen">Score &amp; log</button><button class="btn" id="scnOpen">Scenarios</button><button class="btn" id="q" aria-pressed="true" title="Toggle ambient occlusion and shadows">High quality</button>
   <span id="vrslot"></span>
 </div>
-<div id="birdZoom" class="hud" aria-label="Bird's-eye zoom"><button class="btn" id="birdIn" title="Zoom in">+</button><button class="btn" id="birdOut" title="Zoom out">−</button></div>
+<div id="birdZoom" class="hud" aria-label="3D view controls">
+  <button class="btn" id="birdCampus" type="button" aria-pressed="false" title="See the entire modeled campus">Full campus</button>
+  <div class="birdPair"><button class="btn" id="birdLeft" aria-label="Rotate left" title="Rotate left">↶</button><button class="btn" id="birdRight" aria-label="Rotate right" title="Rotate right">↷</button></div>
+  <div class="birdPair"><button class="btn" id="birdIn" aria-label="Zoom in" title="Zoom in">+</button><button class="btn" id="birdOut" aria-label="Zoom out" title="Zoom out">−</button></div>
+</div>
 
 <div id="card" class="hud" hidden>
   <button class="btn close" id="cardClose" aria-label="Close inspection card">✕</button>
@@ -925,6 +929,36 @@ const pickables = [];
 function register(obj, info) { obj.userData.info = info; obj.traverse(o => { if (o.isMesh) pickables.push(o); }); }
 
 // ---------------------------------------------------------------- the room shell
+// Cutaway tags apply ONLY to architectural shell elements; equipment, trays,
+// wires, power-flow meshes and collision boundaries remain the original scene.
+const cutShell = [];
+function cutTag(mesh, mode) {
+  mesh.userData.cutawayRole = mode;
+  const item = { mesh, mode, wasVisible: true, proxy: null };
+  cutShell.push(item);
+  // A thin low section preserves the actual near-wall footprint, including door gaps.
+  // The source mesh/material are never edited. The cap appears in cutaway only.
+  if (mode === 'near' && mesh.geometry.type === 'PlaneGeometry') {
+    const { width, height } = mesh.geometry.parameters;
+    const bottom = mesh.position.y - height / 2;
+    if (bottom < 0.08 && height > 0.45) {
+      const h = Math.min(0.48, height);
+      const material = mesh.material.clone(); material.side = THREE.DoubleSide;
+      const proxy = new THREE.Mesh(new THREE.BoxGeometry(width, h, 0.09), material);
+      proxy.position.copy(mesh.position); proxy.position.y = bottom + h / 2;
+      proxy.rotation.copy(mesh.rotation); proxy.castShadow = false; proxy.receiveShadow = true;
+      proxy.visible = false; mesh.parent.add(proxy); item.proxy = proxy;
+    }
+  }
+  return mesh;
+}
+function cutShellSet(on) {
+  for (const item of cutShell) {
+    if (on) { item.wasVisible = item.mesh.visible; item.mesh.visible = false; }
+    else item.mesh.visible = item.wasVisible;
+    if (item.proxy) item.proxy.visible = on && item.wasVisible;
+  }
+}
 const ROOM = { x0: -10, x1: 10, z0: -4, z1: 4.2, h: 6 };
 {
   const floorTex = concreteTex(); floorTex.repeat.set(5, 2.05);
@@ -934,16 +968,16 @@ const ROOM = { x0: -10, x1: 10, z0: -4, z1: 4.2, h: 6 };
   box(scene, 20, 0.002, 0.006, mat.black, 0, 0.001, -1.2, false);
   const wallMat = mat.wall;
   const back = new THREE.Mesh(new THREE.PlaneGeometry(20, 6), wallMat); back.position.set(0, 3, ROOM.z0); back.receiveShadow = true; scene.add(back);
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(20, 6), wallMat); front.position.set(0, 3, ROOM.z1); front.rotation.y = Math.PI; front.receiveShadow = true; scene.add(front);
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(20, 6), wallMat); front.position.set(0, 3, ROOM.z1); front.rotation.y = Math.PI; front.receiveShadow = true; scene.add(front); cutTag(front, 'near');
   const left = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 6), wallMat); left.position.set(ROOM.x0, 3, 0.1); left.rotation.y = Math.PI / 2; left.receiveShadow = true; scene.add(left);
   // right wall, with the open double door to the corridor (z -3.15 → -1.25, 2.3 m high)
-  for (const [w, hh, y, z] of [[0.85, 6, 3, -3.575], [5.45, 6, 3, 1.475], [1.9, 3.7, 4.15, -2.2]]) { const right = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), wallMat); right.position.set(ROOM.x1, y, z); right.rotation.y = -Math.PI / 2; right.receiveShadow = true; scene.add(right); }
+  for (const [w, hh, y, z] of [[0.85, 6, 3, -3.575], [5.45, 6, 3, 1.475], [1.9, 3.7, 4.15, -2.2]]) { const right = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), wallMat); right.position.set(ROOM.x1, y, z); right.rotation.y = -Math.PI / 2; right.receiveShadow = true; scene.add(right); cutTag(right, 'near'); }
   for (const z of [ROOM.z0 + 0.003, ROOM.z1 - 0.003]) box(scene, 20, 0.1, 0.004, new THREE.MeshStandardMaterial({ color: 0x6e4a3a, roughness: 0.9 }), 0, 0.05, z, false);
   const dt = deckTex(); dt.repeat.set(60, 1);
   const deck = new THREE.Mesh(new THREE.PlaneGeometry(20, 8.2), new THREE.MeshStandardMaterial({ map: dt, roughness: 0.6, metalness: 0.4 }));
-  deck.rotation.x = Math.PI / 2; deck.position.set(0, ROOM.h, 0.1); scene.add(deck);
-  for (let x = -9; x <= 9; x += 2.25) { box(scene, 0.14, 0.55, 8.2, mat.steel, x, ROOM.h - 0.3, 0.1, false); box(scene, 0.3, 0.02, 8.2, mat.steel, x, ROOM.h - 0.57, 0.1, false); }
-  for (const z of [-2.5, 0.2, 2.8]) box(scene, 20, 0.35, 0.12, mat.steel, 0, ROOM.h - 0.75, z, false);
+  deck.rotation.x = Math.PI / 2; deck.position.set(0, ROOM.h, 0.1); scene.add(deck); cutTag(deck, 'roof');
+  for (let x = -9; x <= 9; x += 2.25) { cutTag(box(scene, 0.14, 0.55, 8.2, mat.steel, x, ROOM.h - 0.3, 0.1, false), 'roof'); cutTag(box(scene, 0.3, 0.02, 8.2, mat.steel, x, ROOM.h - 0.57, 0.1, false), 'roof'); }
+  for (const z of [-2.5, 0.2, 2.8]) cutTag(box(scene, 20, 0.35, 0.12, mat.steel, 0, ROOM.h - 0.75, z, false), 'roof');
 }
 
 // ---------------------------------------------------------------- overhead: trays, conduit, lights
@@ -1582,28 +1616,135 @@ const vrBtn = VRButton.createButton(renderer); document.getElementById('vrslot')
 
 // ---------------------------------------------------------------- navigation
 const player = { yaw: -Math.PI / 2, pitch: -0.05 };
-// bird's-eye view: same scene, camera lifted above the player (Sims-style cutaway: overhead pieces hide)
-const bird = { on: false, a: 0.95, d: 9, hidden: null, fogFar: 34 };
+// Isometric cutaway: an independent orthographic view of the existing scene.
+// +X/+Z is a fixed 45-degree azimuth; 35.264 degrees elevation is true isometric.
+// The perspective camera stays on the actual rig; no clone, no teleport.
+const cutCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 380);
+const cutDir = new V3(1, 1, 1).normalize(), cutRight = new V3(1, 0, -1).normalize();
+const cutUp = new V3().crossVectors(cutDir, cutRight).normalize();
+const cutTarget = new V3(), cutProject = new V3(), cutGround = new V3();
+const CUT_DISTANCE = 180;
+const bird = { on: false, zoom: 1, region: '', span: 0, campus: false, azimuth: 45 };
+const CUT_CAMPUS = ['Campus overview', -11, 51, -8, 132, 10];
+function cutRotate(delta) {
+  bird.azimuth = THREE.MathUtils.clamp(bird.azimuth + delta, 25, 65);
+  const a = THREE.MathUtils.degToRad(bird.azimuth), elev = Math.atan(1/Math.sqrt(2));
+  cutDir.set(Math.sin(a)*Math.cos(elev), Math.sin(elev), Math.cos(a)*Math.cos(elev)).normalize();
+  cutRight.set(Math.cos(a), 0, -Math.sin(a)).normalize();
+  cutUp.crossVectors(cutDir, cutRight).normalize();
+}
+function cutCampus(on) {
+  bird.campus=!!on; bird.zoom=1; updateCutCamera();
+  cutHint.textContent=bird.campus?'Full campus · Select a labeled area to walk there · Rotate / zoom': '3D cutaway · WASD / joystick to walk · Rotate / zoom using view controls';
+  const b=document.getElementById('birdCampus');
+  if(b) { b.setAttribute('aria-pressed',String(bird.campus)); b.textContent=bird.campus?'Room view':'Full campus'; }
+}
+let cutComposer = null;
+const cutBackground = new THREE.Color(0xd5dadf);
+function activeCamera() { return bird.on && !renderer.xr.isPresenting ? cutCamera : camera; }
+// These extents are the actual room/corridor/bay shell bounds and the actual
+// outdoor route. Frame the occupied region rather than cloning the whole site.
+// The long exterior route follows the player's actual x/z in a readable segment.
+function cutRegion(x, z) {
+  if (z > 4.05 && x > 16.4) {
+    if (z < 17.3) return ['MV yard', 17.6, 43.5, 4, 18, 6.4];
+    if (z < 75) return ['Transformer row', 33, 49, Math.max(4, z - 13), Math.min(76, z + 13), 9];
+    return ['Generator row', 33, 49, Math.max(74, z - 13), Math.min(132, z + 13), 9];
+  }
+  if (x < 9.7) return ['Electrical Room 4.2C', ROOM.x0, ROOM.x1, ROOM.z0, ROOM.z1, ROOM.h];
+  if (x < 16.4) return ['Corridor', 9.4, 17, -4, 0.5, 3];
+  return ['Equipment Bay', 16.4, 30.4, -7, 4, 5];
+}
+function cutZoom(factor) { bird.zoom = Math.max(0.65, Math.min(3.5, bird.zoom * factor)); }
+function updateCutCamera() {
+  const p = rig.position;
+  const [name, x0, x1, z0, z1, h] = bird.campus ? CUT_CAMPUS : cutRegion(p.x, p.z);
+  bird.region = name;
+  cutTarget.set((x0 + x1) / 2, h / 2, (z0 + z1) / 2);
+  let maxX = 0, maxY = 0;
+  // fit all 8 corners in true view-space, including upper equipment;
+  // the extra margin leaves room for labels and foreground cut wall thickness.
+  for (const x of [x0, x1]) for (const y of [0, h]) for (const z of [z0, z1]) {
+    cutProject.set(x, y, z).sub(cutTarget);
+    maxX = Math.max(maxX, Math.abs(cutProject.dot(cutRight)));
+    maxY = Math.max(maxY, Math.abs(cutProject.dot(cutUp)));
+  }
+  const aspect = Math.max(0.1, innerWidth / Math.max(1, innerHeight));
+  // Fit uses the actual zone center before zoom; zoomed framing follows the player.
+  const half = Math.max(maxY, maxX / aspect) * (bird.campus ? 1.30 : 1.25) / bird.zoom;
+  const t = bird.campus ? 0 : Math.max(0, Math.min(1, (bird.zoom - 1) / 1.4));
+  cutGround.set(p.x, 0.75, p.z); cutTarget.lerp(cutGround, t);
+  bird.span = half;
+  cutCamera.left = -half * aspect; cutCamera.right = half * aspect;
+  cutCamera.top = half; cutCamera.bottom = -half;
+  cutCamera.position.copy(cutTarget).addScaledVector(cutDir, CUT_DISTANCE);
+  cutCamera.lookAt(cutTarget); cutCamera.updateProjectionMatrix(); cutCamera.updateMatrixWorld(true);
+}
+const cutLabels = document.createElement('div'); cutLabels.id = 'cutLabels'; cutLabels.setAttribute('aria-label','Campus locations');
+document.body.appendChild(cutLabels);
+const cutLabelDefs = [
+  ['Electrical Room 4.2C', 0, 1.4, -0.15, 'Entrance'], ['Corridor', 13.2, 1, -2.2, null],
+  ['Equipment Bay', 23.4, 1.1, -1.5, 'Equipment bay'], ['MV yard', 29.3, 1, 11, 'MV yard'],
+  ['Transformer row', 38, 1.2, 35, 'Transformer row'], ['Generator row', 38.6, 1.2, 100, 'Generator row'],
+];
+const cutLabelNodes = cutLabelDefs.map(([name,x,y,z,place]) => {
+  const node = document.createElement(place?'button':'span'); node.textContent = name; cutLabels.appendChild(node);
+  if(place) {
+    node.type='button'; node.title='Walk to '+name;
+    node.addEventListener('click', () => {
+      if(!bird.on || !bird.campus || inspecting || boardOpen || JOB.open || window.__careerOpen) return;
+      const dest=PLACES.find(p=>p.name===place);
+      if(dest) { cutCampus(false); goTo(dest); }
+    });
+  }
+  return { node, pos: new V3(x,y,z), place };
+});
+const cutHint = document.createElement('div'); cutHint.id = 'cutHint'; cutHint.textContent = '3D cutaway · WASD / joystick to walk · Drag to turn character · Rotate and zoom using the view controls'; document.body.appendChild(cutHint);
+function updateCutLabels() {
+  for (const item of cutLabelNodes) {
+    cutProject.copy(item.pos).project(cutCamera);
+    const show = (!bird.campus || item.place) && cutProject.z >= -1 && cutProject.z <= 1 && Math.abs(cutProject.x) < 0.88 && Math.abs(cutProject.y) < 0.84;
+    item.node.hidden = !show;
+    if(item.place) { item.node.disabled=!bird.campus; item.node.tabIndex=bird.campus?0:-1; }
+    if (show) { item.node.style.left = ((cutProject.x + 1) * 50) + '%'; item.node.style.top = ((1 - cutProject.y) * 50) + '%'; }
+  }
+}
+function getCutComposer() {
+  if (!cutComposer) {
+    cutComposer = new EffectComposer(renderer);
+    cutComposer.addPass(new RenderPass(scene, cutCamera));
+    // GTAO's r160 path expects a perspective view; retain original POV AO,
+    // and use existing physical lighting/shadows + output pass in cutaway.
+    cutComposer.addPass(new OutputPass());
+    cutComposer.setSize(innerWidth, innerHeight);
+  }
+  return cutComposer;
+}
 const birdMark = new THREE.Group(); birdMark.visible = false; rig.add(birdMark);
 {
   const m = new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.5 });
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 1.0, 6, 14), m); body.position.y = 0.75; birdMark.add(body);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.55, 40), new THREE.MeshBasicMaterial({ color: 0xf2b705, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; birdMark.add(ring);
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.4, 4), m); nose.rotation.x = -Math.PI / 2; nose.position.set(0, 1.1, -0.35); birdMark.add(nose);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.55, 40), new THREE.MeshBasicMaterial({ color: 0xf2b705, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.035; birdMark.add(ring);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.4, 4), m); nose.rotation.x = -Math.PI / 2; nose.position.set(0, 0.10, -0.65); birdMark.add(nose);
 }
 function birdSet(on) {
-  bird.on = on; birdMark.visible = on;
-  if (on && !bird.hidden) {
-    bird.hidden = []; const bx = new THREE.Box3();
-    scene.traverse(o => { if (!o.isMesh || !o.visible) return; let p = o; while (p) { if (p === rig) return; p = p.parent; } bx.setFromObject(o); if (bx.min.y > 2.6 && isFinite(bx.min.y)) bird.hidden.push(o); });
-  }
-  (bird.hidden || []).forEach(o => { o.visible = !on; });
-  if (scene.fog) scene.fog.far = on ? 70 : bird.fogFar;
-  if (!on) { camera.position.set(0, EYE, 0); bird.hidden = null; }
-  const b = document.getElementById('birdBtn'); if (b) { b.setAttribute('aria-pressed', on); b.textContent = on ? 'Walk view' : "Bird's-eye view"; }
+  on = !!on;
+  if (renderer.xr.isPresenting && on) return;
+  if (bird.on === on) return;
+  bird.on = on; birdMark.visible = on; cutShellSet(on);
+  if (on) { cutRotate(45 - bird.azimuth); cutCampus(false); }
+  // The POV camera has never moved off the player rig; restore its live pose.
+  camera.position.set(0, EYE, 0); camera.rotation.set(player.pitch, player.yaw, 0);
+  const b = document.getElementById('birdBtn'); if (b) { b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'POV walk view' : '3D cutaway'; }
   document.body.classList.toggle('birdon', on);
 }
-window.__bird = { set: birdSet, state: bird };
+// XR always uses the original perspective rig, never the cutaway camera.
+renderer.xr.addEventListener('sessionstart', () => birdSet(false));
+window.__bird = { set: birdSet, state: bird, zoom: cutZoom,
+  campus: cutCampus, rotate: cutRotate, get cameraType() { return activeCamera().type; },
+  get cameraPose() { return activeCamera().position.toArray(); },
+  get playerPose() { return { position: rig.position.toArray(), yaw: player.yaw, pitch: player.pitch }; },
+  get shell() { return cutShell.map(x => ({ role: x.mode, visible: x.mesh.visible, proxyVisible: x.proxy?.visible || false })); }
+};
 rig.position.set(-9.1, 0, -1.4);
 const BOUND = { x0: -9.55, x1: 9.5, z0: -3.25, z1: 1.0 };
 const keys = new Set();
@@ -1617,7 +1758,7 @@ el.addEventListener('pointerdown', e => { drag = { id: e.pointerId, x: e.clientX
 el.addEventListener('pointermove', e => {
   if (!drag || drag.id !== e.pointerId) return;
   const k = e.pointerType === 'touch' ? 0.006 : 0.0042;
-  player.yaw -= (e.clientX - drag.x) * k; if (bird.on) bird.a = Math.max(0.45, Math.min(1.5, bird.a + (e.clientY - drag.y) * k)); else player.pitch -= (e.clientY - drag.y) * k;
+  player.yaw -= (e.clientX - drag.x) * k; if (!bird.on) player.pitch -= (e.clientY - drag.y) * k;
   player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch)); drag.x = e.clientX; drag.y = e.clientY;
 });
 el.addEventListener('pointerup', e => {
@@ -1626,7 +1767,7 @@ el.addEventListener('pointerup', e => {
   if (moved < 8 && dt < 500) pickAt(e.clientX, e.clientY);
 });
 el.addEventListener('pointercancel', () => { drag = null; });
-el.addEventListener('wheel', e => { e.preventDefault(); if (bird.on) { bird.d = Math.max(4, Math.min(20, bird.d * (1 + e.deltaY * 0.001))); return; } const f = new V3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw)); moveBy(f.multiplyScalar(-e.deltaY * 0.0025)); }, { passive: false });
+el.addEventListener('wheel', e => { e.preventDefault(); if (bird.on) { cutZoom(Math.exp(-e.deltaY * 0.001)); return; } const f = new V3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw)); moveBy(f.multiplyScalar(-e.deltaY * 0.0025)); }, { passive: false });
 
 const joy = document.getElementById('joy'); const knob = joy.querySelector('i'); const joyVec = { x: 0, y: 0 };
 if (coarse) joy.hidden = false;
@@ -1751,9 +1892,17 @@ function updatePrompt() {
 const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
 function findInfo(o) { while (o) { if (o.userData.info) return o; o = o.parent; } return null; }
 function pickAt(cx, cy) {
-  ndc.set((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(pickables, false)[0];
-  if (!hit || hit.distance > 9) { hideCard(); return; }
+  const rect = el.getBoundingClientRect();
+  ndc.set(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+  ray.setFromCamera(ndc, activeCamera());
+  const hit = ray.intersectObjects(pickables, false).find(h => {
+    for (let o = h.object; o; o = o.parent) if (!o.visible) return false;
+    return true;
+  });
+  // In cutaway the lens is ~80 m away; retain the existing 9 m *player*
+  // reach instead of using lens distance (or allowing unlimited remote actions).
+  const reach = hit && (bird.on ? hit.point.distanceTo(cutGround.set(rig.position.x, EYE, rig.position.z)) : hit.distance);
+  if (!hit || reach > 9) { hideCard(); return; }
   select(findInfo(hit.object));
 }
 const card = document.getElementById('card');
@@ -2559,7 +2708,11 @@ renderJobHud();
 window.__job = JOB; window.__jobApi = { startJob, openJob, advance, step: () => jstep(), JOBS, renderJobHud };
 
 // ---------------------------------------------------------------- loop
-function onResize() { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
+function onResize() {
+  camera.aspect = innerWidth / Math.max(1, innerHeight); camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+  cutComposer?.setSize(innerWidth, innerHeight); if (bird.on) updateCutCamera();
+}
 addEventListener('resize', onResize);
 applyQuality();
 const clock = new THREE.Clock();
@@ -2586,20 +2739,32 @@ renderer.setAnimationLoop(() => {
     if (tween.t >= 1) { if (tween.next && tween.next.length) { const n = tween.next; tween = { ...n[0], next: n.slice(1), after: tween.after }; } else { const t = tween.after; tween = null; if (t) select(findInfo(t())); } }
   }
   const sp = (keys.has('ShiftLeft') ? 3.2 : 1.7) * dt;
-  fwd.set(-Math.sin(player.yaw), 0, -Math.cos(player.yaw)); right.set(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
+  if (bird.on) { fwd.set(-cutDir.x, 0, -cutDir.z).normalize(); right.copy(cutRight); }
+  else { fwd.set(-Math.sin(player.yaw), 0, -Math.cos(player.yaw)); right.set(Math.cos(player.yaw), 0, -Math.sin(player.yaw)); }
   const mv = new V3();
   if (keys.has('KeyW') || keys.has('ArrowUp')) mv.add(fwd); if (keys.has('KeyS') || keys.has('ArrowDown')) mv.sub(fwd);
-  if (keys.has('KeyD')) mv.add(right); if (keys.has('KeyA')) mv.sub(right);
-  if (keys.has('ArrowLeft') || keys.has('KeyQ')) player.yaw += 1.6 * dt; if (keys.has('ArrowRight') || keys.has('KeyE')) player.yaw -= 1.6 * dt;
+  if (keys.has('KeyD') || (bird.on && keys.has('ArrowRight'))) mv.add(right); if (keys.has('KeyA') || (bird.on && keys.has('ArrowLeft'))) mv.sub(right);
+  if ((!bird.on && keys.has('ArrowLeft')) || keys.has('KeyQ')) player.yaw += 1.6 * dt;
+  if ((!bird.on && keys.has('ArrowRight')) || keys.has('KeyE')) player.yaw -= 1.6 * dt;
   mv.addScaledVector(fwd, -joyVec.y).addScaledVector(right, joyVec.x);
-  if (mv.lengthSq() > 0 && !inspecting && !boardOpen && !JOB.open) { if (mv.length() > 1) mv.normalize(); moveBy(mv.multiplyScalar(sp)); tween = null; }
-  if (bird.on) { const r = bird.d * Math.cos(bird.a); camera.position.set(Math.sin(player.yaw) * r, EYE + bird.d * Math.sin(bird.a), Math.cos(player.yaw) * r); camera.rotation.set(-bird.a, player.yaw, 0); birdMark.rotation.y = player.yaw; }
-  else camera.rotation.set(player.pitch, player.yaw, 0);
+  if (mv.lengthSq() > 0 && !inspecting && !boardOpen && !JOB.open) {
+    // Isometric controls are screen-relative; the real avatar faces travel.
+    // POV mode retains its exact original movement and turning behavior.
+    if (bird.on) player.yaw = Math.atan2(-mv.x, -mv.z);
+    if (mv.length() > 1) mv.normalize(); moveBy(mv.multiplyScalar(sp)); tween = null;
+  }
+  camera.rotation.set(player.pitch, player.yaw, 0);
+  if (bird.on) { birdMark.rotation.y = player.yaw; updateCutCamera(); updateCutLabels(); }
   updatePrompt();
   if (window.__bay) window.__bay.tick(wdt); if (window.__pf) window.__pf.tick(wdt); if (window.__scnTick) window.__scnTick(wdt);
   if (jobMarker.visible) { jobMarker.rotation.y += dt * 1.5; jobMarker.children[1].position.y = 2.45 + Math.sin(clock.elapsedTime * 3) * 0.08; }
   if (JOB.active && JOB.mode === 'learn' && !JOB.open && jstep() && jstep().st) { jobMarker.position.copy(STATIONS[jstep().st].at); jobMarker.visible = true; } else if (JOB.active && JOB.mode !== 'practice') jobMarker.visible = false;
-  if (high) composer.render(); else renderer.render(scene, camera);
+  if (bird.on) {
+    // Presentation-only background/fog: never override zone-specific POV state.
+    const bg = scene.background, fog = scene.fog; scene.background = cutBackground; scene.fog = null;
+    try { if (high) getCutComposer().render(); else renderer.render(scene, cutCamera); }
+    finally { scene.background = bg; scene.fog = fog; }
+  } else if (high) composer.render(); else renderer.render(scene, camera);
 });
 requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('loading').remove()));
 window.__goTo = i => goTo(PLACES[i]);
@@ -3416,25 +3581,25 @@ const BAY = { pads: [], doors: [], walk: null };
   };
   // corridor: x 10 → 16.4, z -3.15 → -1.25, ceiling 2.9
   const cx = 13.2, cl = 6.4;
-  plane(cl, 1.9, floorM, cx, 0.003, -2.2, 0, -Math.PI / 2); plane(cl, 1.9, ceilM, cx, 2.9, -2.2, 0, Math.PI / 2);
-  plane(cl, 2.9, wallM, cx, 1.45, -3.15, 0); plane(cl, 2.9, wallM, cx, 1.45, -1.25, Math.PI);
+  plane(cl, 1.9, floorM, cx, 0.003, -2.2, 0, -Math.PI / 2); cutTag(plane(cl, 1.9, ceilM, cx, 2.9, -2.2, 0, Math.PI / 2), 'roof');
+  plane(cl, 2.9, wallM, cx, 1.45, -3.15, 0); cutTag(plane(cl, 2.9, wallM, cx, 1.45, -1.25, Math.PI), 'near');
   for (const z of [-2.95, -1.45]) box(scene, cl, 0.004, 0.06, yel, cx, 0.004, z, false);
   for (let x = 10.8; x < 16; x += 1.1) { const a = box(scene, 0.32, 0.004, 0.06, yel, x, 0.005, -2.2, false); a.rotation.y = 0.6; const b = box(scene, 0.32, 0.004, 0.06, yel, x, 0.005, -2.2 + 0.18, false); b.rotation.y = -0.6; }
   light(12.0, -2.2, 2.88, 1.6); light(15.0, -2.2, 2.88, 1.6);
   const cs = signMesh(1.6, 0.42, [['EQUIPMENT BAY  →', 30], ['Exploded equipment · training rooms', 15, '#c9d6cc']]); cs.position.set(13.2, 1.95, -3.14); scene.add(cs);
-  const cs2 = signMesh(1.6, 0.42, [['←  ELECTRICAL ROOM 4.2C', 26], ['LOTO loop · scenarios · one-line', 15, '#c9d6cc']]); cs2.position.set(13.2, 1.95, -1.26); cs2.rotation.y = Math.PI; scene.add(cs2);
+  const cs2 = signMesh(1.6, 0.42, [['←  ELECTRICAL ROOM 4.2C', 26], ['LOTO loop · scenarios · one-line', 15, '#c9d6cc']]); cs2.position.set(13.2, 1.95, -1.26); cs2.rotation.y = Math.PI; scene.add(cs2); cutTag(cs2, 'near-decoration');
   // room-side sign over the open door
-  const rs = RL.sign(1.9, 0.5, { arrow: 'up', lines: [['EQUIPMENT BAY · MV YARD', 30], ['Training rooms · Transformer row', 19, 'sub']] }); rs.position.set(9.985, 2.95, -2.2); rs.rotation.y = -Math.PI / 2; scene.add(rs);
+  const rs = RL.sign(1.9, 0.5, { arrow: 'up', lines: [['EQUIPMENT BAY · MV YARD', 30], ['Training rooms · Transformer row', 19, 'sub']] }); rs.position.set(9.985, 2.95, -2.2); rs.rotation.y = -Math.PI / 2; scene.add(rs); cutTag(rs, 'near-decoration');
   // bay: x 16.4 → 30.4, z -7 → 4, ceiling 5
   const bx = 23.4, bz = -1.5, bw = 14, bd = 11, bh = 5;
-  plane(bw, bd, floorM, bx, 0.002, bz, 0, -Math.PI / 2); plane(bw, bd, ceilM, bx, bh, bz, 0, Math.PI / 2);
-  plane(bw, bh, wallM, bx, bh / 2, -7, 0); plane(12.25, bh, wallM, 22.525, bh / 2, 4, Math.PI); plane(0.45, bh, wallM, 30.175, bh / 2, 4, Math.PI); plane(1.3, bh - 2.4, wallM, 29.3, 2.4 + (bh - 2.4) / 2, 4, Math.PI); plane(bd, bh, wallM, 30.4, bh / 2, bz, -Math.PI / 2);
-  plane(3.85, bh, wallM, 16.4, bh / 2, -5.075, Math.PI / 2); plane(5.25, bh, wallM, 16.4, bh / 2, 1.375, Math.PI / 2); plane(1.9, bh - 2.9, wallM, 16.4, 2.9 + (bh - 2.9) / 2, -2.2, Math.PI / 2);
+  plane(bw, bd, floorM, bx, 0.002, bz, 0, -Math.PI / 2); cutTag(plane(bw, bd, ceilM, bx, bh, bz, 0, Math.PI / 2), 'roof');
+  plane(bw, bh, wallM, bx, bh / 2, -7, 0); cutTag(plane(12.25, bh, wallM, 22.525, bh / 2, 4, Math.PI), 'near'); cutTag(plane(0.45, bh, wallM, 30.175, bh / 2, 4, Math.PI), 'near'); cutTag(plane(1.3, bh - 2.4, wallM, 29.3, 2.4 + (bh - 2.4) / 2, 4, Math.PI), 'near'); cutTag(plane(bd, bh, wallM, 30.4, bh / 2, bz, -Math.PI / 2), 'near');
+  cutTag(plane(3.85, bh, wallM, 16.4, bh / 2, -5.075, Math.PI / 2), 'near'); cutTag(plane(5.25, bh, wallM, 16.4, bh / 2, 1.375, Math.PI / 2), 'near'); cutTag(plane(1.9, bh - 2.9, wallM, 16.4, 2.9 + (bh - 2.9) / 2, -2.2, Math.PI / 2), 'near');
   for (const z of [-3.6, 0.5]) box(scene, 12.8, 0.004, 0.08, yel, 23.6, 0.004, z, false);
   for (const x of [19.4, 23.4, 27.4]) for (const z of [-5.3, 2.2]) light(x, z, bh - 0.04, 2.0);
   light(23.4, -1.6, bh - 0.04, 2.0);
   const bs = signMesh(3.2, 0.7, [['EQUIPMENT BAY', 34], ['Walk up to a model and it comes apart. Tap any part.', 13, '#c9d6cc', F.plate]]); bs.position.set(bx, 3.7, -6.98); scene.add(bs);
-  const bs2 = signMesh(3.2, 0.5, [['Training models · fictional equipment · not a procedure', 16, '#ffffff', F.plate]], { bg: '#1b2a41' }); bs2.position.set(bx, 3.7, 3.98); bs2.rotation.y = Math.PI; scene.add(bs2);
+  const bs2 = signMesh(3.2, 0.5, [['Training models · fictional equipment · not a procedure', 16, '#ffffff', F.plate]], { bg: '#1b2a41' }); bs2.position.set(bx, 3.7, 3.98); bs2.rotation.y = Math.PI; scene.add(bs2); cutTag(bs2, 'near-decoration');
 
   // ---- six life-size exploded models on floor pads
   const spots = [[19.4, -5.3, 0], [23.4, -5.3, 0], [27.4, -5.3, 0], [19.4, 2.2, Math.PI], [23.4, 2.2, Math.PI], [27.4, 2.2, Math.PI]];
@@ -3572,10 +3737,11 @@ const YARD = { obstacles: [], beacon: null };
   RL.padBox(conc, 4.6, 0.12, 16.6, 21.0, 0.06, 12.2);               // transformer pad
   RL.padBox(conc, 1.6, 0.12, 2.6, 34.4, 0.06, 6.3);                 // route look: path from the switchgear pad to the transformer walkway
   // building exterior: the bay's outside walls, tall, with the yard door
-  plane(12.25, 10, facadeM, 22.525, 5, 4.03, 0); plane(0.45, 10, facadeM, 30.18, 5, 4.03, 0); plane(1.3, 7.6, facadeM, 29.3, 6.2, 4.03, 0);
-  plane(11, 10, facadeM, 30.43, 5, -1.5, Math.PI / 2);
-  for (let x = 17.5; x < 30; x += 2.6) box(scene, 0.06, 9.6, 0.08, new THREE.MeshStandardMaterial({ color: 0xbab3a5, roughness: 0.8 }), x, 5, 4.07, false);
-  { const win = new THREE.MeshStandardMaterial({ color: 0x2a3a4c, roughness: 0.15, metalness: 0.6 }); box(scene, 5.0, 2.4, 0.2, black, 22.5, 6.8, 4.12); box(scene, 4.6, 2.0, 0.05, win, 22.5, 6.8, 4.23); for (let i = 1; i < 5; i++) box(scene, 0.05, 2.0, 0.08, black, 20.2 + i * 0.92, 6.8, 4.25, false); }
+  // Exterior facades duplicate the bay wall footprint; hide them, not equipment roofs.
+  cutTag(plane(12.25, 10, facadeM, 22.525, 5, 4.03, 0), 'facade'); cutTag(plane(0.45, 10, facadeM, 30.18, 5, 4.03, 0), 'facade'); cutTag(plane(1.3, 7.6, facadeM, 29.3, 6.2, 4.03, 0), 'facade');
+  cutTag(plane(11, 10, facadeM, 30.43, 5, -1.5, Math.PI / 2), 'facade');
+  for (let x = 17.5; x < 30; x += 2.6) cutTag(box(scene, 0.06, 9.6, 0.08, new THREE.MeshStandardMaterial({ color: 0xbab3a5, roughness: 0.8 }), x, 5, 4.07, false), 'facade');
+  { const win = new THREE.MeshStandardMaterial({ color: 0x2a3a4c, roughness: 0.15, metalness: 0.6 }); cutTag(box(scene, 5.0, 2.4, 0.2, black, 22.5, 6.8, 4.12), 'facade'); cutTag(box(scene, 4.6, 2.0, 0.05, win, 22.5, 6.8, 4.23), 'facade'); for (let i = 1; i < 5; i++) cutTag(box(scene, 0.05, 2.0, 0.08, black, 20.2 + i * 0.92, 6.8, 4.25, false), 'facade'); }
   // the yard door (open), frame and sign
   { const d = new THREE.Group(); d.position.set(29.3, 0, 4.03); scene.add(d); box(d, 1.36, 0.08, 0.14, greyD, 0, 2.4, 0); for (const s of [-1, 1]) box(d, 0.08, 2.4, 0.14, greyD, s * 0.64, 1.2, 0);
     box(d, 0.05, 2.3, 1.2, greyD, 0.62, 1.15, 0.62); }
@@ -3942,6 +4108,9 @@ window.__pf = { tick: pfTick, set: pfSet, explode: exSet, segs: PF.segs, get on(
     const hd = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), skin); hd.position.set(0, 1.58, 0); g.add(hd);
     const ht = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), hat); ht.position.set(0, 1.62, 0); g.add(ht); cyl(g, 0.17, 0.015, hat, 0, 1.62, 0.02, 16);
     return g; };
+  // Reuse the current scene's crew model on the real player rig, distinguished
+  // by the blue vest and yellow floor indicator. It is not an extra NPC.
+  birdMark.add(worker(0, 0, 0, blue, white));
   const crew = (g, title, rows, note) => register(g, { kind: 'Crew on site', title, state: 'spare', rows, note });
   crew(worker(2.3, -1.1, Math.PI + 0.4, orangeV, white, 1), 'Commissioning agent · UPS-4.2C IST', [['Doing', 'Integrated systems test on UPS-4.2C (fictional)']], 'Commissioning tests energize and operate equipment on purpose. The energy control team knows every test in progress before approving any other work nearby.');
   crew(worker(42.0, 62.4, -Math.PI / 2, hiVis, yellow, 1), 'Electrical crew · XFMR-T11 terminations', [['Doing', 'Terminating secondary cables on a transformer that is not energized'], ['Next door', 'XFMR-T10 · energized for commissioning']], 'Working on dead equipment next to live equipment is the normal state of a construction site. The crew works under the energy control plan, their own locks and a verified absence of voltage, not under the status board.');
@@ -4637,18 +4806,35 @@ ecsSync();
 <style>
 #birdBtn { background: #f2b705; color: #141414; border-color: #f2b705; }
 #birdZoom { position: fixed; right: 12px; top: 50%; transform: translateY(-50%); display: none; flex-direction: column; gap: 8px; z-index: 6; }
-#birdZoom .btn { width: 48px; height: 48px; font-size: 24px; font-weight: 800; padding: 0; }
+#birdZoom .birdPair { display:flex; gap:5px; justify-content:flex-end; }
+#birdZoom .birdPair .btn { width:44px; height:44px; font-size:21px; font-weight:800; padding:0; }
+#birdCampus { height:40px; font-size:11px; padding:8px; }
+body.birdon #hint { display:none; }
+body.birdon #cutLabels button:not(:disabled) { pointer-events:auto; cursor:pointer; border-color:#f2b705; color:#15202c; }
+body.birdon #cutLabels button:focus-visible { outline:3px solid #f2b705; outline-offset:2px; }
+body.birdon #cutLabels button:disabled { pointer-events:none; opacity:1; }
+body.birdon #cutLabels button[hidden] { display:none; }
+@media(max-width:760px) { #birdZoom{right:8px;gap:4px} #birdZoom .birdPair .btn{width:40px;height:40px;} #birdCampus{height:37px;} }
 body.birdon #birdZoom { display: flex; }
 body.clean #birdZoom { display: none !important; }
+#cutLabels, #cutHint { display:none; pointer-events:none; }
+body.birdon #cutLabels { display:block; position:fixed; inset:0; z-index:4; }
+#cutLabels span, #cutLabels button { position:absolute; transform:translate(-50%, -50%); color:#1b2a41; background:#fff; border:1px solid #b6c0cb; padding:5px 9px; border-radius:5px; box-shadow:0 2px 6px #0003; font:700 12px/1.25 system-ui,sans-serif; white-space:nowrap; }
+#cutLabels span[hidden] { display:none; }
+body.birdon #cutHint { display:block; position:fixed; left:50%; bottom:calc(69px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); z-index:5; background:#17232de6; color:white; padding:7px 11px; border-radius:6px; text-align:center; font:600 11px/1.4 system-ui,sans-serif; max-width:68vw; }
+body.clean #cutLabels, body.clean #cutHint { display:none!important; }
 </style>
 <script>
 (() => {
   const add = () => { const t = document.getElementById('tools'); if (!t || document.getElementById('birdBtn') || !window.__bird) return false;
-    const b = document.createElement('button'); b.id = 'birdBtn'; b.className = 'btn'; b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.textContent = "Bird's-eye view"; b.title = "Lift the camera above you (V)";
+    const b = document.createElement('button'); b.id = 'birdBtn'; b.className = 'btn'; b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.textContent = '3D cutaway'; b.title = 'Toggle orthographic 3D cutaway / POV (V)';
     b.addEventListener('click', () => window.__bird.set(!window.__bird.state.on)); t.insertBefore(b, t.firstChild); return true; };
   const tryAdd = () => { if (!add()) setTimeout(tryAdd, 300); }; tryAdd();
-  const z = f => { const B = window.__bird; if (B) B.state.d = Math.max(4, Math.min(20, B.state.d * f)); };
-  document.getElementById('birdIn').addEventListener('click', () => z(0.8)); document.getElementById('birdOut').addEventListener('click', () => z(1.25));
+  const z = f => { const B = window.__bird; if (B) B.zoom(f); };
+  document.getElementById('birdCampus').addEventListener('click',()=>{const B=window.__bird; if(B) B.campus(!B.state.campus);});
+  document.getElementById('birdLeft').addEventListener('click',()=>window.__bird?.rotate(-10));
+  document.getElementById('birdRight').addEventListener('click',()=>window.__bird?.rotate(10));
+  document.getElementById('birdIn').addEventListener('click', () => z(1.25)); document.getElementById('birdOut').addEventListener('click', () => z(0.8));
   addEventListener('keydown', e => { if (e.code === 'KeyV' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') && window.__bird) window.__bird.set(!window.__bird.state.on); });
 })();
 </script>
